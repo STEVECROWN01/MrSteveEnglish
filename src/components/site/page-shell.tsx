@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Header } from "./header";
 import { Footer } from "./footer";
+import { SmoothScroll } from "./smooth-scroll";
 import { usePageEffects, useSectionScroll } from "@/lib/router";
 
 /**
@@ -39,6 +40,9 @@ export function PageShell({
   if (focused) {
     return (
       <div className="app-shell flex min-h-screen flex-col overflow-x-clip bg-white">
+        {/* Task 92 : défilement fluide à élan (Lenis) — actif sur TOUTES
+            les pages, tunnel bienvenue compris. */}
+        <SmoothScroll />
         <main
           id="main-content"
           tabIndex={-1}
@@ -52,6 +56,9 @@ export function PageShell({
 
   return (
     <div className="app-shell flex min-h-screen flex-col overflow-x-clip bg-white">
+      {/* Task 92 : défilement fluide à élan (Lenis) — actif sur TOUTES
+          les pages. */}
+      <SmoothScroll />
       <Header />
       <main
         id="main-content"

@@ -1,17 +1,4 @@
 {
-  "/assets/HERO-01.webp": {
-    "natural": [
-      1916,
-      821
-    ],
-    "variants": [
-      480,
-      768,
-      1200,
-      1920,
-      2560
-    ]
-  },
   "/assets/PROBLEME-01.webp": {
     "natural": [
       900,
@@ -19,9 +6,7 @@
     ],
     "variants": [
       480,
-      800,
-      1152,
-      1800
+      800
     ]
   },
   "/assets/METHOD-01.webp": {
@@ -31,9 +16,7 @@
     ],
     "variants": [
       480,
-      768,
-      1152,
-      1800
+      768
     ]
   },
   "/assets/METHODE-01-rigide.webp": {
@@ -67,9 +50,7 @@
     ],
     "variants": [
       480,
-      768,
-      1152,
-      1800
+      768
     ]
   },
   "/assets/APROPOS-AMBIANCE.webp": {

@@ -198,9 +198,28 @@ export function Footer({
                 ))}
               </ul>
             </nav>
-            <Link href="/inscription" data-wa-cta className="btn btn-primary t-btn">
-              {CTA_LABELS.decouvrirCourt}
-            </Link>
+            {/* TASK 92 (instruction propriétaire — « rétro » : « ajoute un
+                bouton et un deuxième CTA "voir témoignages"… ce bouton
+                sera à gauche et le bouton actuel sera à droite ») :
+                « Voir témoignages » À GAUCHE (mène à /resultats où vivent
+                les témoignages réels), « Découvrir le programme » À
+                DROITE — même ligne sur bureau, empilés témoignages-premier
+                sur mobile. Le bouton principal garde data-wa-cta (sticky). */}
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/resultats"
+                className="btn btn-secondary-dark t-btn text-center"
+              >
+                Voir témoignages
+              </Link>
+              <Link
+                href="/inscription"
+                data-wa-cta
+                className="btn btn-primary t-btn text-center"
+              >
+                {CTA_LABELS.decouvrirCourt}
+              </Link>
+            </div>
           </div>
         </div>
 

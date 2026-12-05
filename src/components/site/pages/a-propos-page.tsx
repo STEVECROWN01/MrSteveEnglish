@@ -32,14 +32,14 @@ export function AProposPage() {
                 visage reste entier). TASK 89 : variantes directionnelles
                 comme le pre-launch — portrait à gauche, texte à droite. */}
             <Reveal variant="left" className="relative mx-auto w-full max-w-[26rem] lg:mx-0">
-              <div className="relative aspect-[2/3] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
+              <div className="group relative aspect-[2/3] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
                 <ResponsiveImage
                   src="/assets/APROPOS-PORTRAIT.webp"
                   alt="Portrait professionnel de Stevens Akpovi, coach d'anglais, en costume noir et lunettes, dans un intérieur moderne"
                   fill
                   priority
                   sizes="(max-width: 639px) 92vw, 480px"
-                  className="object-cover"
+                  className="img-zoom object-cover"
                 />
               </div>
             </Reveal>
@@ -84,13 +84,13 @@ export function AProposPage() {
         <Container>
           {/* Image horizontale — mobile / tablette uniquement */}
           <Reveal className="lg:hidden">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[12px]">
+            <div className="group relative aspect-[16/9] overflow-hidden rounded-[12px]">
               <ResponsiveImage
                 src="/assets/APROPOS-AMBIANCE.webp"
                 alt="Casque audio et ordinateur portable ouvert sur une visioconférence, lumière naturelle de fin d'après-midi"
                 fill
                 sizes="(max-width: 1023px) 92vw, 88vw"
-                className="object-cover"
+                className="img-zoom object-cover"
               />
             </div>
           </Reveal>
@@ -132,13 +132,13 @@ export function AProposPage() {
             {/* Image verticale — desktop uniquement, à droite du texte
                 (Task 27 : APROPOS-AMBIANCE-02, format portrait) */}
             <Reveal variant="right" delay={120} className="hidden lg:block">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
+              <div className="group relative aspect-[4/5] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
                 <ResponsiveImage
                   src="/assets/APROPOS-AMBIANCE-02.webp"
                   alt="Bureau lumineux de coaching en ligne : ordinateur en visioconférence, casque, carnet et tasse — l'environnement des séances avec Stevens"
                   fill
                   sizes="352px"
-                  className="object-cover"
+                  className="img-zoom object-cover"
                 />
               </div>
             </Reveal>

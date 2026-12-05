@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useInView, usePrefersReducedMotion } from "@/lib/motion";
 import { CTA_LABELS, OFFRE } from "@/lib/site";
@@ -80,7 +81,10 @@ const HERO_RESERVE = "tu perds tes mots.";
 const TYPE_MS = 75; // frappe : ~1,3 s pour la phrase la plus longue
 const DELETE_MS = 40; // effacement : retour arrière plus rapide
 const HOLD_MS = 3000; // tenue APRÈS la fin de la frappe (instruction)
-const FIRST_TYPE_DELAY_MS = 700; // laisse la ligne hero-d2 se révéler
+/* TASK 92 : la première frappe attend la fin de la CASCADE DE MOTS du
+   titre (mots 150→570 ms + 550 ms d'animation ≈ 1 120 ms) — elle
+   démarre à 1 150 ms, après que le titre entier est posé. */
+const FIRST_TYPE_DELAY_MS = 1150;
 
 function HeroTypewriter() {
   const [index, setIndex] = useState(0);
@@ -150,86 +154,228 @@ function HeroTypewriter() {
   );
 }
 
-/* — Hero : l'image HERO-01 couvre la totalité de la section (plein
-     cadre, edge-to-edge) et passe derrière la barre de navigation
-     transparente (instruction propriétaire : au sommet, le header est
-     sans fond). Le texte est posé SUR l'image (overlay), aligné à
-     gauche dans la zone sombre, ancré vers le bas.
-     Typo : taille DA §6 RESTAURÉE à pleine échelle (instruction
-     propriétaire : titre redevenu trop petit après le calibrage
-     précédent) — un léger plafond lié à la hauteur d'écran (7,1svh)
-     garde le hero dans le premier écran sur les portables bas (le
-     contenu hero est plus court qu'avant : sous-titre d'une ligne
-     d'esprit, ligne programme compacte). — */
+/* — TASK 92 : NOUVEAU HERO — layout copié de SteveMarketing
+     (instruction propriétaire : reproduire leur section hero en
+     conservant notre texte, SANS le header) :
+     BUREAU : grille deux colonnes — texte à gauche, IMAGE À DROITE sur
+     sa PLAQUE GRISE inclinée 2,5° (l'image ne couvre plus le fond, elle
+     est À CÔTÉ du texte) ; MOBILE : titre → image → texte (même ordre
+     que la référence).
+     CASCADE DE MOTS (copie) : chaque mot du titre apparaît en fondu +
+     montée 0,9 em, 550 ms, cadence 35 ms — démarre au premier rendu,
+     sans attendre l'hydratation. La machine à écrire est conservée
+     (première frappe recalée à 1 150 ms, après la cascade).
+     CHORÉGRAPHIE DU BLOC VISUEL (copie, globals.css .hero-anim-*) :
+     0-1 s la plaque surgit d'un point en rebond ; 1-2 s l'image
+     arrive depuis la droite et se pose dessus ; 2-3 s le badge nom
+     « Stevens AKPOVI » apparaît en fondu pendant que le BLOC D'AVIS
+     CLIENTS (copie de leur bloc d'avis — avatars empilés + 5 étoiles
+     jaunes + texte) est JETÉ sur l'image pour l'épingler (coin
+     bas-gauche) ; ensuite balancement continu du bloc épinglé
+     (.mockup-sway). PAS de mockup épinglé (instruction) — c'est le bloc
+     d'avis qui est épinglé, dans un box, avec nos DONNÉES RÉELLES :
+     les 3 avatars des témoignages publiés (/resultats), texte « 3
+     apprenants témoignent », lien vers /resultats.
+     FOND : noir plein + nappes maison rouge/bleu (langage des sections
+     noires du site) — le header transparent garde son texte blanc.
+     IMAGE : l'ancien HERO-01 de fond est supprimé du site — remplacé
+     par l'image du hero de la landing pre-launch (portrait du
+     fondateur, nette — Task 85), ratio natif sans recadrage, priority.
+     prefers-reduced-motion : tout apparaît immédiatement. — */
+
+/* Cascade de mots (copie de l'animation « reveal-fold-word » du site de
+   référence) : chaque mot est un span inline-block ; le décalage
+   (base + i × 35 ms) est posé en inline — la cascade démarre dès le
+   premier rendu. L'espace entre les mots reste un espace texte normal
+   (hors des spans) : les retours à la ligne du h1 sont inchangés. */
+function HeroWords({ text, base }: { text: string; base: number }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((mot, i) => (
+        <Fragment key={i}>
+          <span className="hero-word" style={{ animationDelay: `${base + i * 35}ms` }}>
+            {mot}
+          </span>
+          {/* L'espace vit HORS du span inline-block : un espace final
+              DANS un inline-block est rogné par le traitement des
+              blancs (chaque inline-block est son propre contexte de
+              formatage) — l'espace texte entre les blocs, lui, est
+              préservé (réduit à un seul) : les mots restent espacés. */}
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/* Étoile d'avis — remplie, jaune (même teinte #FACC15 que la référence). */
+function EtoileAvis() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="#FACC15" aria-hidden="true">
+      <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+    </svg>
+  );
+}
+
+/* Bloc d'avis clients (copie du DESIGN de preuve sociale de la
+   référence : avatars empilés + 5 étoiles jaunes) épinglé SUR l'image
+   — dans un box (instruction : « on va mettre dans un box, dans un
+   bloc qu'on va épingler sur notre image »). DONNÉES RÉELLES : les 3
+   avatars des témoignages publiés sur /resultats, texte « 3 apprenants
+   témoignent », le bloc ENTIERS est un lien vers /resultats. w-fit :
+   la largeur du box est exactement son contenu (aucune coupure de
+   texte). Balancement continu .mockup-sway autour du point d'appui
+   haut — comme une vraie image épinglée au mur. */
+const AVIS_AVATARS = [
+  { src: "/assets/AVATAR-SARAH-128.webp", alt: "Sarah" },
+  { src: "/assets/AVATAR-DAVID-128.webp", alt: "David" },
+  { src: "/assets/AVATAR-MICHAEL-128.webp", alt: "Michael" },
+] as const;
+
 function Hero() {
   return (
-    <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-      {/* Image — couvre tout le hero */}
-      <div className="absolute inset-0">
-        <ResponsiveImage
-          src="/assets/HERO-01.webp"
-          alt="Stevens AKPOVI, coach d'anglais, souriant, assis à une table dans un intérieur chaleureux"
-          fill
-          priority
-          /* Netteté haute densité (instruction propriétaire) : le hero
-             recadre un visuel paysage dans un viewport portrait — le crop
-             amplifie l'étirement, d'où des tailles surfaites (300vw mobile /
-             200vw tablette) qui forcent la variante 2560w sur les écrans
-             DPR 2–3 (mobile : 2,1× plus de pixels qu'avant). Desktop
-             100vw → 2560w (100 Ko, plus légère que l'originale). */
-          sizes="(max-width: 640px) 300vw, (max-width: 1024px) 200vw, 100vw"
-          className="object-cover object-[75%_center] lg:object-center"
-        />
-        {/* Overlays de lisibilité : voile renforcé côté gauche (zone du
-            texte) qui s'éclaircit vers le sujet à droite, fondu bas
-            (texte mobile) et voile haut (navigation) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/35"
-        />
-      </div>
+    <section className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-16 pt-24 text-white lg:pb-24 lg:pt-32">
+      {/* Nappes maison rouge/bleu (langage des sections noires du site) */}
+      <div
+        aria-hidden="true"
+        className="blob-drift pointer-events-none absolute left-[-6%] top-[-10%] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="blob-drift-alt pointer-events-none absolute bottom-[-14%] right-[-6%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
+      />
 
-      {/* Texte sur l'image — aligné à gauche, calé vers le bas.
-          Colonne élargie à 33rem (instruction propriétaire : titre
-          plus grand sans ajouter de lignes — les phrases cassent
-          moins) ; espacements compactés pour garantir 0px de
-          débordement sur les portables bas. */}
-      <Container className="relative w-full pb-24 pt-28 lg:pb-16 lg:pt-20 [@media(max-height:750px)]:pb-16 [@media(max-height:750px)]:pt-24 [@media(max-height:750px)]:lg:pb-12 [@media(max-height:750px)]:lg:pt-16 [@media(min-height:1050px)]:lg:pb-48">
-        <div className="max-w-[33rem]">
-          {/* Pleine taille DA (64px+) sur écrans standard ; plafond léger
-              min(4.5rem, 8.15svh) — titre encore un peu agrandi
-              (instruction propriétaire, 2e demande) — pour que le titre
-              multi-lignes tienne dans le premier écran des portables bas —
-              1080p garde 72px nets. Mobile : clamp rehaussé
-              (2.5rem → 4.5rem, pente 3.6vw). */}
-          <h1 className="t-h1 text-white text-[length:clamp(2.5rem,1.7rem+3.6vw,4.5rem)] lg:text-[length:min(4.5rem,8.15svh)]">
-            <span className="hero-line hero-d1 block">
-              Tu comprends l&apos;anglais depuis des années.
-            </span>
-            <span className="hero-line hero-d2 block">
-              Mais dès qu&apos;il faut parler,
-              <span className="sr-only"> ta gorge se noue.</span>
-            </span>
-            <HeroTypewriter />
-          </h1>
-          {/* Sous-titre (instruction propriétaire — nouveau) */}
-          <p className="hero-line hero-d3 t-body mt-4 text-white/85 lg:mt-4">
-            En 03 mois, transforme ton anglais que tu comprends en anglais
-            que tu oses vraiment parler avec confiance.
-          </p>
-          <div className="hero-line hero-d4 mt-5 lg:mt-5">
-            <span data-wa-cta className="inline-flex">
-              <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
-            </span>
+      <Container className="relative w-full">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-16 lg:gap-y-6">
+          {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
+          <div className="order-1 lg:col-start-1 lg:row-start-1">
+            <h1 className="t-h1 text-white text-[length:clamp(2.5rem,1.6rem+3vw,4rem)]">
+              <span className="block">
+                <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
+              </span>
+              <span className="block">
+                <HeroWords text="Mais dès qu&rsquo;il faut parler," base={430} />
+                <span className="sr-only"> ta gorge se noue.</span>
+              </span>
+              <HeroTypewriter />
+            </h1>
           </div>
-          {/* Ligne programme sous le CTA (instruction propriétaire) */}
-          <p className="hero-line hero-d5 t-caption mt-4 text-white/75">
-            {OFFRE.resumeSousCta}
-          </p>
+
+          {/* ---------- Bloc visuel : plaque + image + avis épinglé ----------
+              Enveloppe w-fit : exactement la largeur de l'image — le
+              débord du bloc d'avis (gauche) se réfère à l'image
+              elle-même. */}
+          <div className="order-2 mt-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+            <div className="relative mx-auto w-fit">
+              {/* PLAQUE GRISE derrière l'image (débord uniforme 12 px,
+                  inclinée 2,5°) — animation 0-1 s : elle surgit sur
+                  place depuis un point, en grossissant subitement
+                  (rebond croissant). */}
+              <div aria-hidden="true" className="absolute -inset-3">
+                <div className="hero-anim-plate h-full w-full">
+                  <div className="h-full w-full rotate-[2.5deg] rounded-[2rem] bg-[#e4e4e4] opacity-[0.16]" />
+                </div>
+              </div>
+
+              {/* IMAGE — animation 1-2 s : elle arrive depuis la droite
+                  et se pose sur la plaque. Image du hero de la landing
+                  pre-launch (l'ancien HERO-01 de fond est supprimé du
+                  site), ratio natif 1672×941 sans recadrage. */}
+              <div className="hero-anim-img">
+                <figure className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)]">
+                  <ResponsiveImage
+                    src="/assets/prelaunch/mrsteve-portrait-hero.png"
+                    alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
+                    width={1672}
+                    height={941}
+                    priority
+                    sizes="(max-width: 1023px) 92vw, 640px"
+                    className="block h-auto w-full"
+                  />
+                </figure>
+              </div>
+
+              {/* Mention épinglée « Stevens AKPOVI » (coin bas-droit) —
+                  apparition en fondu à 2 s, avec point vert + halo. */}
+              <span className="hero-anim-name absolute bottom-3 right-3 z-10">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-medium leading-none text-white backdrop-blur-sm">
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.95)]"
+                    aria-hidden="true"
+                  />
+                  <span>Stevens AKPOVI</span>
+                </span>
+              </span>
+
+              {/* BLOC D'AVIS ÉPINGLÉ (coin bas-gauche, calé au bord
+                  gauche de l'image sur mobile, débord -7 % à gauche sur
+                  bureau) — animation 2-3 s : jeté sur l'image en rebond,
+                  puis balancement continu. */}
+              <div className="hero-anim-avis absolute -bottom-4 left-0 z-10 w-fit lg:-bottom-5 lg:-left-[7%]">
+                <div className="mockup-sway">
+                  <Link
+                    href="/resultats"
+                    className="flex w-fit items-center gap-2 rounded-full bg-black/75 py-1.5 pl-2 pr-3 text-white backdrop-blur-sm transition-colors duration-[240ms] hover:bg-black/90"
+                  >
+                    {/* Avatars empilés — les 3 témoignages publiés */}
+                    <span className="flex -space-x-1.5">
+                      {AVIS_AVATARS.map((a, i) => (
+                        <img
+                          key={a.src}
+                          src={a.src}
+                          alt=""
+                          width={20}
+                          height={20}
+                          loading="lazy"
+                          decoding="async"
+                          className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+                          style={{ zIndex: 3 - i }}
+                        />
+                      ))}
+                    </span>
+                    {/* 5 étoiles jaunes */}
+                    <span className="flex items-center gap-0.5" aria-hidden="true">
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                    </span>
+                    <span className="text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white">
+                      3 apprenants témoignent
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ---------- Texte bas : sous-titre, CTA, ligne programme
+              (bureau : colonne gauche, rangée 2 ; mobile : après l'image) ---------- */}
+          <div className="order-3 mt-6 lg:col-start-1 lg:row-start-2 lg:mt-0">
+            {/* Sous-titre (instruction propriétaire) — délais recalés
+                sur la cascade du titre (qui court jusqu'à ~1 120 ms). */}
+            <p
+              className="hero-line t-body max-w-xl text-white/85"
+              style={{ animationDelay: "700ms" }}
+            >
+              En 03 mois, transforme ton anglais que tu comprends en anglais
+              que tu oses vraiment parler avec confiance.
+            </p>
+            <div className="hero-line mt-5" style={{ animationDelay: "880ms" }}>
+              <span data-wa-cta className="inline-flex">
+                <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
+              </span>
+            </div>
+            {/* Ligne programme sous le CTA (instruction propriétaire) */}
+            <p
+              className="hero-line t-caption mt-4 text-white/75"
+              style={{ animationDelay: "1040ms" }}
+            >
+              {OFFRE.resumeSousCta}
+            </p>
+          </div>
         </div>
       </Container>
     </section>
@@ -296,14 +442,14 @@ function ProblemeAgitation() {
           <Reveal variant="left">
             {/* Image — à gauche du texte (apprenante bloquée, feuille
                 froissée : l'agitation du problème) */}
-            <div className="relative mx-auto w-full max-w-[25rem] overflow-hidden rounded-[12px] lg:mx-0">
+            <div className="group relative mx-auto w-full max-w-[25rem] overflow-hidden rounded-[12px] lg:mx-0">
               <ResponsiveImage
                 src="/assets/PROBLEME-01.webp"
                 alt="Apprenante démotivée : menton posé sur la main devant ses livres de grammaire anglaise, feuille froissée sur le bureau"
                 width={900}
                 height={1125}
                 sizes="(max-width: 1023px) 92vw, 400px"
-                className="h-auto w-full"
+                className="img-zoom h-auto w-full"
               />
             </div>
           </Reveal>
@@ -430,13 +576,13 @@ function Solution() {
           {/* Image METHOD-01 — même hauteur que le bloc à sa gauche sur
               desktop (lg:h-full + object-cover 60 %). Mobile : 2:3. */}
           <Reveal variant="right" delay={120}>
-            <div className="relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] lg:mx-0 lg:aspect-auto lg:h-full">
+            <div className="group relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] lg:mx-0 lg:aspect-auto lg:h-full">
               <ResponsiveImage
                 src="/assets/METHOD-01.webp"
                 alt="Apprenante souriante en pleine séance de coaching d'anglais en ligne, concentrée sur son écran — tasse « Small Steps Big Progress » posée sur le bureau"
                 fill
                 sizes="352px"
-                className="object-cover object-[60%_center]"
+                className="img-zoom object-cover object-[60%_center]"
               />
             </div>
           </Reveal>
@@ -523,13 +669,13 @@ function PourquoiCaMarchaitPas() {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:gap-8">
           {ANCIENNES_METHODES.map((carte, i) => (
             <Reveal key={carte.eyebrow} variant="zoom" delay={(i % 2) * 120}>
-              <figure className="relative flex min-h-[21rem] flex-col justify-end overflow-hidden rounded-[12px] sm:min-h-[23rem] lg:min-h-[24rem]">
+              <figure className="group relative flex min-h-[21rem] flex-col justify-end overflow-hidden rounded-[12px] sm:min-h-[23rem] lg:min-h-[24rem]">
                 <ResponsiveImage
                   src={carte.image}
                   alt={carte.alt}
                   fill
                   sizes="(max-width: 639px) 92vw, (max-width: 1023px) 60vw, 566px"
-                  className="object-cover"
+                  className="img-zoom object-cover"
                 />
                 <div
                   aria-hidden="true"
@@ -703,13 +849,13 @@ function AvantApres() {
         <div className="mt-10 grid items-stretch gap-6 lg:mt-14 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
           {/* AVANT */}
           <Reveal variant="left">
-            <figure className="relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
+            <figure className="group relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
               <ResponsiveImage
                 src="/assets/PROBLEME-01.webp"
                 alt="Apprenante bloquée : menton posé sur la main devant ses livres, feuille froissée — l'anglais compris mais pas parlé"
                 fill
                 sizes="(max-width: 1023px) 180vw, 44vw"
-                className="object-cover [filter:grayscale(35%)]"
+                className="img-zoom object-cover [filter:grayscale(35%)]"
               />
               <div
                 aria-hidden="true"
@@ -752,13 +898,13 @@ function AvantApres() {
 
           {/* APRÈS */}
           <Reveal variant="right" delay={120}>
-            <figure className="relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
+            <figure className="group relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
               <ResponsiveImage
                 src="/assets/METHOD-01.webp"
                 alt="Apprenante épanouie en séance de coaching en ligne, tasse « Small Steps Big Progress » sur le bureau — l'anglais qu'on ose parler"
                 fill
                 sizes="(max-width: 1023px) 180vw, 44vw"
-                className="object-cover"
+                className="img-zoom object-cover"
               />
               <div
                 aria-hidden="true"
@@ -943,13 +1089,13 @@ function PourquoiMoi() {
           {/* Portrait Stevens — nouvelle image POURQUOI-Moi (upload
               propriétaire Task 27) */}
           <Reveal variant="left" className="flex">
-            <div className="relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)] lg:mx-0 lg:aspect-auto lg:h-full lg:max-w-none">
+            <div className="group relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)] lg:mx-0 lg:aspect-auto lg:h-full lg:max-w-none">
               <ResponsiveImage
                 src="/assets/POURQUOI-MOI.webp"
                 alt="Stevens Akpovi, coach d'anglais, en costume noir et lunettes rondes, dans un intérieur élégant aux tons chauds"
                 fill
                 sizes="(max-width: 1023px) 352px, 384px"
-                className="object-cover"
+                className="img-zoom object-cover"
               />
             </div>
           </Reveal>

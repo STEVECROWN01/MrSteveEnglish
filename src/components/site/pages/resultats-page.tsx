@@ -94,13 +94,13 @@ export function ResultatsPage() {
       <Section>
         <Container>
           <Reveal>
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[12px]">
+            <div className="group relative aspect-[16/9] overflow-hidden rounded-[12px]">
               <ResponsiveImage
                 src="/assets/RESULTATS-CAS.webp"
                 alt="Silhouette de dos avec une valise, face à la baie vitrée d'un aéroport baignée de lumière"
                 fill
                 sizes="(max-width: 1023px) 92vw, 88vw"
-                className="object-cover"
+                className="img-zoom object-cover"
               />
             </div>
           </Reveal>
