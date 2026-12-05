@@ -274,21 +274,23 @@ const AVIS_AVATARS = [
 
 function Hero() {
   return (
-    /* TASK 96 (instructions propriétaire : « le bloc d'avis couvre le
-       visage — décale pour que ça ne couvre plus la personne, tout en
-       restant épinglé dans l'angle supérieur droit » + « augmente la
-       taille de l'image : son top ne dépasse pas son niveau actuel, son
-       bottom arrive presque au bas de l'écran sans le toucher — une
-       légère espace » + « augmente aussi la taille du titre ») :
-       lg:pb-8 (32 px, était pb-20/80 px) = LA légère espace demandée
-       sous l'image ; le hero reste min-h-[100svh] + justify-center —
-       il ne fait JAMAIS plus d'un écran (l'image est dimensionnée par
-       la hauteur disponible, règle #hero .hero-wrap de globals.css) et
-       le centrage ne peut que DESCENDRE l'image (jamais au-dessus de
-       son top actuel). */
+    /* TASK 97 (retours propriétaire : « l'image du hero n'est pas
+       centrée dans le placeholder — c'était centré, tu as décalé ça
+       encore » + « tu as encore diminué l'image » + « augmente la
+       taille du titre, il est trop petit, et il y a trop d'espace
+       entre le titre et la description ») : (1) CADRAGE RECENTRÉ —
+       object-position 50 % au bureau (celui du hero pre-launch, LA
+       référence : « 50 % en horizontal garde le visage centré ») et
+       65 % sur mobile (la coupe large de la même référence) ; (2)
+       l'image prend LA TAILLE DU HERO DE RÉFÉRENCE — 45 % de la
+       colonne, plafonnée par la hauteur d'écran (règle #hero
+       .hero-wrap de globals.css) : son top reste à son niveau actuel
+       (~126 px), son bottom garde TOUJOURS une légère espace avec le
+       bas de l'écran ; (3) le hero reste min-h-[100svh] +
+       justify-center — jamais plus d'un écran. */
     <section
       id="hero"
-      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-4 pt-[76px] text-white lg:pb-8 lg:pt-28"
+      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-4 pt-[76px] text-white lg:pb-2 lg:pt-28"
     >
       {/* Nappes maison rouge/bleu (langage des sections noires du site) */}
       <div
@@ -301,29 +303,32 @@ function Hero() {
       />
 
       <Container className="relative w-full">
-        {/* TASK 96 : lg:items-start (comme le hero pre-launch Task 86) —
-            l'image démarre en HAUT de la grille au niveau de son top
-            actuel (lg:mt-3 la maintient ~12 px sous le padding, son
-            niveau d'avant) et s'étend vers le BAS jusqu'au gap ; le
-            titre démarre aligné sur l'image (avant il flottait centré
-            dans la moitié haute). Colonne image en auto : elle prend
-            exactement la largeur calculée du hero-wrap, le titre garde
-            TOUT le reste — c'est ce qui permet de l'agrandir. */}
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16 lg:gap-y-6">
+        {/* TASK 97 (retour propriétaire : « trop d'espace entre le
+            titre et la description ») : rangées [auto_1fr] — la rangée
+            1 du titre est AUTO : elle épouse EXACTEMENT la hauteur du
+            titre, tout le mou restant part dans la rangée 2 (1fr). La
+            description (rangée 2, alignée en haut) se colle donc sous
+            le titre à gap-y-6 près, et non plus calée en bas de la
+            grille contre le bas de l'image — l'espace titre→description
+            passe de 51-141 px mesurés à ~24 px constants. */}
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6">
           {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
               texte sur les grands écrans — le texte reste ainsi TOUJOURS
               au-dessus d'elle, jamais sous son léger voile gris. */}
           <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1">
-            {/* TASK 96 (instruction : « augmente aussi la taille du
-                titre ») : plancher mobile 1,75 → 2 rem, pente 3 →
-                3,2 vw, plafond maintenu 4 rem (mesuré : à 4,25 rem le
-                titre faisait 10 lignes/714 px et dépassait l'écran
-                1920×1080 de 17 px) — paliers intermédiaires (hauteurs
-                741-860 px) et bureau court dans globals.css pour que
-                le hero reste ENTIÈREMENT visible. */}
-            <h1 className="t-h1 text-white text-[length:clamp(2rem,1.25rem+3.2vw,4rem)]">
+            {/* TASK 97 (retour propriétaire : « le titre est trop
+                petit, je t'avais dit de l'augmenter ») : palier
+                1,2 rem + 3,4 vw, plafond 4,5 rem (72 px — était
+                4 rem) : +10 à +13 % mesurés au bureau ; l'image plus
+                étroite (45 % de la colonne, comme la référence) rend
+                la colonne du titre PLUS LARGE (~570 px) — le titre
+                gagne deux fois : plus gros ET mieux logé. Paliers
+                intermédiaires (hauteurs ≤ 860 px, tablette, bureau
+                court) dans globals.css pour que le hero reste
+                ENTIÈREMENT visible. */}
+            <h1 className="t-h1 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)]">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
               </span>
@@ -367,20 +372,16 @@ function Hero() {
               </div>
 
               {/* IMAGE — animation 1-2 s : elle arrive depuis la droite et
-                  se pose sur la plaque. TASK 96 (instructions
-                  propriétaire : « le bloc d'avis couvre le visage, ça
-                  chevauche la tête du personnage — décale pour que ça
-                  ne le couvre plus » + « augmente la taille de l'image
-                  en hauteur comme en largeur ») : MÊME master net que
-                  le hero pre-launch, mais le CADRAGE horizontal est
-                  décalé vers la droite (object-position 100 % mobile /
-                  66 % bureau, était 65 % / 50 %) : le personnage vit
-                  désormais à GAUCHE du cadre et le coin supérieur DROIT
-                  montre le mur blanc + la plante de la source — c'est
-                  LÀ que le bloc d'avis s'épingle sans toucher la tête
-                  (mesuré sur la source : visage x 0,44-0,58, tête
-                  0,41-0,60 ; à 66 % la tête finit à ~53 % du cadre,
-                  avant le bord gauche du bloc). La boîte 4:3 mobile /
+                  se pose sur la plaque. TASK 97 (retour propriétaire :
+                  « l'image n'est pas centrée dans le bloc, dans le
+                  placeholder — c'était centré, tu as décalé ça encore ») :
+                  MÊME master net que le hero pre-launch, cadrage
+                  RECENTRÉ — object-position 50 % au bureau / 65 % sur
+                  mobile, EXACTEMENT les valeurs du hero de référence
+                  (prelaunch-page : « 50 % en horizontal garde le visage
+                  centré, 65 % conservé sur mobile où la coupe est plus
+                  large ») : la personne vit AU CENTRE du cadre, comme
+                  avant le décalage de la Task 96. La boîte 4:3 mobile /
                   4:5 bureau est inchangée (celle du hero pre-launch). */}
               <div className="hero-anim-img">
                 <figure
@@ -391,8 +392,8 @@ function Hero() {
                     alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
                     fill
                     priority
-                    sizes="(min-width: 1024px) min(52vw, 700px), 92vw"
-                    className="object-cover [object-position:100%_35%] lg:[object-position:66%_35%]"
+                    sizes="(min-width: 1024px) min(45vw, 518px), 92vw"
+                    className="object-cover [object-position:65%_35%] lg:[object-position:50%_35%]"
                   />
                 </figure>
               </div>
@@ -409,32 +410,27 @@ function Hero() {
                 </span>
               </span>
 
-              {/* BLOC D'AVIS ÉPINGLÉ — TASK 96 (instructions
-                  propriétaire : « le bloc couvre le visage, ça
-                  chevauche la tête — décale légèrement pour que le
-                  bloc ne couvre PAS la personne, tout en restant
-                  épinglé sur l'image dans l'angle supérieur droit ») :
-                  toujours épinglé DANS la photo, angle SUPÉRIEUR
-                  DROIT, mais le bloc est RESSERRÉ vers le coin
+              {/* BLOC D'AVIS ÉPINGLÉ — TASK 97 (retours propriétaire :
+                  « l'image doit être centrée dans le placeholder » +
+                  « le bloc ne couvre pas la personne ») : épinglé DANS
+                  la photo, angle SUPÉRIEUR DROIT, RESSERRÉ vers le coin
                   (right-3/top-3 mobile 12 px, lg:right-4/lg:top-4
-                  bureau 16 px — l'espace d'avant laissait le bloc
-                  s'avancer vers le visage) ET le cadrage de la photo
-                  est décalé pour que la personne vive à gauche (voir
-                  IMAGE ci-dessus) : le coin haut-droit est le mur
-                  blanc + la plante, le bloc ne touche plus la tête.
-                  Sur écran bureau court (≤ 740 px de haut, image
-                  ~400-480 px) le tier globals.css resserre en plus
-                  l'épinglage à 6 px. Contenu compacté sur mobile
-                  (avatars 16 px / texte 9,5 px, re-passés à 20 px /
-                  10 px dès 640 px) pour que le bloc reste léger face
-                  à la photo 4:3. NETTETÉ (Task 95, conservé) : AUCUN
-                  transform permanent — l'animation d'arrivée
-                  hero-throw-avis se termine sur transform: none, fond
-                  opaque bg-black/85 SANS backdrop-blur. Structure
-                  conservée (Task 93) : avatars empilés + 5 étoiles
-                  ligne 1, « +03 apprenants témoignent » ligne 2 DESSOUS
-                  les étoiles, lien /resultats. Classe hero-avis :
-                  cible des paliers de compacité (globals.css). */}
+                  bureau 16 px — 6 px sur écran bureau ≤ 740 px). Avec le
+                  cadrage recentré (50 %) la tête vit au centre-haut du
+                  cadre : le bloc reste dans le MUR VIDE du coin
+                  haut-droit, au-dessus du sommet du crâne — le bord
+                  gauche du bloc reste au-dessus de la ligne de cheveux
+                  (vérifié au navigateur multi-viewports). Contenu
+                  compacté sur mobile (avatars 16 px / texte 9,5 px,
+                  re-passés à 20 px / 10 px dès 640 px). NETTETÉ
+                  (Task 95, conservé) : AUCUN transform permanent —
+                  l'animation d'arrivée hero-throw-avis se termine sur
+                  transform: none, fond opaque bg-black/85 SANS
+                  backdrop-blur. Structure conservée (Task 93) : avatars
+                  empilés + 5 étoiles jaunes ligne 1, « +03 apprenants
+                  témoignent » ligne 2 DESSOUS les étoiles, lien
+                  /resultats. Classe hero-avis : cible des paliers de
+                  compacité (globals.css). */}
               <div className="hero-anim-avis hero-avis absolute right-3 top-3 z-10 w-fit lg:right-4 lg:top-4">
                   <Link
                     href="/resultats"
@@ -479,7 +475,9 @@ function Hero() {
           </div>
 
           {/* ---------- Texte bas : sous-titre, CTA, ligne programme
-              (bureau : colonne gauche, rangée 2 ; mobile : après l'image).
+              (bureau : colonne gauche, rangée 2 — TASK 97 : collé SOUS
+              le titre grâce aux rangées [auto_1fr] ; mobile : après
+              l'image).
               lg:relative + lg:z-10 : voir bloc titre — le texte reste
               au-dessus du débord gauche de la plaque carrée.
               TASK 94 : classes hero-bas / hero-desc — cibles des

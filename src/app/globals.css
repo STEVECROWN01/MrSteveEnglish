@@ -1310,29 +1310,31 @@ body[data-listbox-open] .sticky-cta {
    dépasser le hero (titre + image + textes) au-delà d'un écran tablette
    — l'enveloppe passe à 84 % de la colonne : TOUT le hero reste
    entièrement visible sans défilement, l'image reste grande.
-   TASK 96 : le titre de base est passé à plancher 2 rem + 3,2 vw — sur
-   tablette empilée (iPad portrait) il faut un clamp dédié (plafond
-   2,5 rem) pour que le hero reste dans un écran. */
+   TASK 97 (retour propriétaire : « le titre est trop petit ») : pente
+   portée à 3 vw et plafond 2,75 rem — +10 % mesuré sur tablette,
+   le hero reste dans un écran. */
 @media (min-width: 640px) and (max-width: 1023px) {
   #hero .hero-wrap {
     width: 84%;
   }
   #hero h1 {
-    font-size: clamp(1.75rem, 1.1rem + 2.8vw, 2.5rem);
+    font-size: clamp(1.875rem, 1.1rem + 3vw, 2.75rem);
   }
 }
 /* BUREAU COURT (hauteur ≤ 740 px) — TASK 95 (instruction propriétaire :
    « si la taille du titre ne permet pas que tout soit visible, il faut
    la revoir — mais pas trop diminuer ») : sur les écrans bureau peu
-   hauts, le titre 5 lignes à 3 vw + l'image ne tenaient plus — titre
-   resserré (plafond 2,25 rem), sous-titre resserré ; l'image suit déjà
-   la hauteur disponible via la règle ci-dessous.
-   TASK 96 : épinglage du bloc d'avis resserré à 6 px du coin sur ces
-   écrans (image ~400-480 px — l'angle doit rester franc pour que le
-   bloc ne s'avance pas sur la tête dégagée à gauche du cadrage). */
+   hauts, le titre + l'image ne tenaient plus — titre resserré,
+   sous-titre resserré ; l'image suit déjà la hauteur disponible via la
+   règle ci-dessous.
+   TASK 97 (retour propriétaire : « le titre est trop petit ») : pente
+   2,4 vw et plafond 2,75 rem (était 2,25) — +22 % mesuré à 1280×720
+   (36 → 44 px) ; l'image plus étroite (45 % de la colonne, comme la
+   référence) libère la colonne du titre : tout tient toujours.
+   Épinglage du bloc d'avis resserré à 6 px du coin sur ces écrans. */
 @media (min-width: 1024px) and (max-height: 740px) {
   #hero h1 {
-    font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    font-size: clamp(1.5rem, 1.05rem + 2.4vw, 2.75rem);
   }
   #hero .hero-desc {
     line-height: 1.45;
@@ -1342,39 +1344,44 @@ body[data-listbox-open] .sticky-cta {
     right: 6px;
   }
 }
-/* BUREAU INTERMÉDIAIRE (hauteur 741–860 px) — TASK 96 : le nouveau
-   titre de base (1,25 rem + 3,2 vw, plafond 4 rem) ne tient pas à
-   côté de l'image AGRANDIE (bottom ~36 px du bas) sur ces hauteurs
-   intermédiaires où la colonne de titre est encore étroite — pente
-   dédiée (2,9 vw) + sous-titre resserré, pour que le hero reste
-   entièrement visible (mesuré : 22-120 px de marge à 1280-1440 px de
-   large). */
+/* BUREAU INTERMÉDIAIRE (hauteur 741–860 px) — TASK 97 (retour
+   propriétaire : « le titre est trop petit, je t'avais dit de
+   l'augmenter ») : pente portée à 3,4 vw (plafond 4 rem) — 63-64 px
+   mesurés à 1366×768/1440×820 (était 58 px, +10 %) ; la colonne du
+   titre est PLUS LARGE depuis que l'image a pris le format de la
+   référence (45 % de la colonne) : titre agrandi, description collée
+   sous le titre (rangées auto_1fr), le hero reste ENTIÈREMENT
+   visible (mesuré navigateur, marge ≥ 20 px). */
 @media (min-width: 1024px) and (min-height: 741px) and (max-height: 860px) {
   #hero h1 {
-    font-size: clamp(1.75rem, 1.15rem + 2.9vw, 4rem);
+    font-size: clamp(1.75rem, 1.2rem + 3.4vw, 4rem);
   }
   #hero .hero-desc {
     line-height: 1.5;
   }
 }
-/* BUREAU — TASK 96 (instructions propriétaire : « augmente la taille de
-   l'image comme la taille de l'image du hero de la référence, jusqu'à
-   ce que sa hauteur ne dépasse pas l'écran, son top ne dépasse pas son
-   niveau actuel, et son bottom arrive PRESQUE au bas de l'écran, sans
-   le toucher — une légère espace entre le bas de l'écran et le bas de
-   l'image ») : la largeur est pilotée par la HAUTEUR disponible :
-   (100svh − 10 rem) × 0,8 — 10 rem (160 px) = top de l'image (~124 px,
-   niveau inchangé : pt-28 + lg:mt-3 + air de centrage) + gap bas
-   32 px (lg:pb-8) + 4 px d'air. La hauteur de l'image ≈ 100svh − 160 :
-   son bottom arrive à ~36 px du bas de l'écran, et comme le hero est
-   justifié au centre (jamais au-dessus), le top ne peut que rester à
-   son niveau ou descendre. Plafonds de largeur : 42 rem (672 px —
-   préserve la colonne du titre sur les écrans hauts) et 100vw − 32 rem
-   (garde ≥ ~400 px au titre sur les fenêtres 1024-1200).
+/* BUREAU — TASK 97 (retour propriétaire : « tu as encore diminué
+   l'image » + référence permanente : « comme la taille de l'image du
+   projet de référence ») : l'image prend EXACTEMENT le format du hero
+   de RÉFÉRENCE (le hero pre-launch) — 45 % de la colonne intérieure
+   (max-w 1200 − 2×24 px de gouttière) = 518 px — à la place du
+   pilotage par la seule hauteur. Le troisième terme garde la
+   contrainte de la Task 96 : (100svh − 8,75 rem) × 0,8 — 8,75 rem
+   (140 px) = top de l'image (~124 px, niveau inchangé) + ~16 px de
+   légère espace avec le bas de l'écran : sur les écrans courts
+   (1366×768, 1280×720) la hauteur disponible prend la main et le
+   bottom s'arrête TOUJOURS à ~16 px du bas — jamais collé ; sur les
+   écrans plus grands c'est le format de la référence (518 px) qui
+   s'installe, exactement comme le hero pre-launch rendu sur le même
+   écran. Le top ne dépasse JAMAIS son niveau actuel : le hero est
+   justifié au centre (jamais au-dessus), il ne peut que rester ou
+   descendre. lg:pb-2 (8 px) côté JSX : le hero (image + texte)
+   tient dans l'écran avec de la marge, la « légère espace » est
+   portée par la formule, plus par le padding.
    0,8 = largeur/hauteur du ratio 4:5. */
 @media (min-width: 1024px) {
   #hero .hero-wrap {
-    width: min(42rem, 100vw - 32rem, (100svh - 10rem) * 0.8);
+    width: min(518px, (100vw - 48px) * 0.45, (100svh - 8.75rem) * 0.8);
   }
 }
 /* Téléphones en PAYSAGE (largeur < 1024 px, hauteur ≤ 480 px) :
