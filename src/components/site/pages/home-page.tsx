@@ -195,6 +195,27 @@ function HeroTypewriter() {
      IMAGE : l'ancien HERO-01 de fond est supprimé du site — remplacé
      par l'image du hero de la landing pre-launch (portrait du
      fondateur, nette — Task 85).
+     TASK 94 (instructions propriétaire) : (1) LE HERO RESTE
+     ENTIÈREMENT VISIBLE SANS DÉFILEMENT sur TOUTES les tailles
+     d'écran (bureau, tablette, mobile) — la section garde
+     min-h-[100svh] + justify-center (elle ne fait jamais plus d'un
+     écran) et le contenu est compacté pour Y TENIR : paddings
+     resserrés (pt-76/pb-6 mobile, lg:pt-28/lg:pb-8 bureau — le
+     débord bureau de l'ancienne combinaison pt-32+pb-24+image 72svh
+     dépassait l'écran sur les ordinateurs de 768 px de haut), titre
+     au plancher mobile abaissé (2,5 → 1,75 rem), gaps resserrés, et
+     TROIS PALIERS DE COMPACITÉ pour téléphones courts (copiés de la
+     référence — voir globals.css #hero) ; (2) l'image du bureau
+     passe en recadrage 3:4 (706×941, fenêtre CONTENANT l'ancienne
+     2:3 — image plus large à hauteur égale, ~72 % de la plaque
+     carrée au lieu de ~64 %) et sa hauteur monte à
+     min(74svh,660px) : l'image est PLUS GRANDE par rapport à la
+     plaque grise derrière elle (le « trop petite » du
+     propriétaire) ; (3) le BLOC D'AVIS est épinglé SUR LA PHOTO
+     ELLE-MÊME (left-4/top-4 mobile, lg:left-5/lg:top-5 bureau —
+     plus aucun débord au-dessus de la photo sur la plaque grise
+     derrière), toujours dans l'angle supérieur gauche, texte
+     « +03 apprenants témoignent » DESSOUS les étoiles.
      prefers-reduced-motion : tout apparaît immédiatement. — */
 
 /* Cascade de mots (copie de l'animation « reveal-fold-word » du site de
@@ -253,7 +274,16 @@ const AVIS_AVATARS = [
 
 function Hero() {
   return (
-    <section className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-16 pt-24 text-white lg:pb-24 lg:pt-32">
+    /* TASK 94 : id="hero" — cible des paliers de compacité (globals.css).
+       min-h-[100svh] + justify-center : la section ne fait JAMAIS plus
+       d'un écran — elle grandirait au-delà seulement si le contenu
+       dépassait, ce que les paliers de compacité empêchent. Les
+       paddings sont les dégagements du header fixe (h-16 bureau
+       mobile / 72 px bureau) — en dessous d'eux le contenu se centre. */
+    <section
+      id="hero"
+      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-6 pt-[76px] text-white lg:pb-8 lg:pt-28"
+    >
       {/* Nappes maison rouge/bleu (langage des sections noires du site) */}
       <div
         aria-hidden="true"
@@ -265,14 +295,20 @@ function Hero() {
       />
 
       <Container className="relative w-full">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-16 lg:gap-y-6">
+        {/* TASK 94 : gap-6 (mobile) — hérisson resserré pour tenir à
+            l'écran ; colonnes et alignements inchangés. */}
+        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-16 lg:gap-y-6">
           {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
               texte sur les grands écrans — le texte reste ainsi TOUJOURS
               au-dessus d'elle, jamais sous son léger voile gris. */}
           <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1">
-            <h1 className="t-h1 text-white text-[length:clamp(2.5rem,1.6rem+3vw,4rem)]">
+            {/* TASK 94 : plancher mobile abaissé (2,5 → 1,75 rem) —
+                sur téléphone le titre de 5 lignes à 40 px était la
+                première cause de défilement ; le plafond 4 rem du
+                bureau est inchangé. */}
+            <h1 className="t-h1 text-white text-[length:clamp(1.75rem,1.1rem+3vw,4rem)]">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
               </span>
@@ -286,18 +322,27 @@ function Hero() {
 
           {/* ---------- Bloc visuel : plaque + image + avis épinglé ----------
               Enveloppe w-fit : exactement la largeur de l'image visible —
-              le côté de la plaque carrée (bureau) et le débord du bloc
-              d'avis (gauche) se réfèrent à l'image elle-même. */}
-          <div className="order-2 mt-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <div className="relative mx-auto w-fit">
+              le côté de la plaque carrée (bureau) et les inset de l'avis
+              se réfèrent à l'image elle-même. Classe hero-visual :
+              cible des paliers de compacité (globals.css). */}
+          <div className="hero-visual order-2 mt-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+            {/* hero-wrap : enveloppe w-fit dont la largeur suit l'image —
+                les paliers de compacité (globals.css) règlent SA largeur
+                (et non celle de l'img : une largeur % posée sur l'img
+                se résout de façon circulaire à travers w-fit/w-full,
+                elle ne rétrécit pas la plaque ni le bloc d'avis — la
+                plaque -inset-3 suit l'enveloppe, tout se réduit d'un
+                bloc). */}
+            <div className="hero-wrap relative mx-auto w-fit">
               {/* Preload du portrait VERTICAL (mécanique référence) : le
                   lien media ne télécharge l'image que sur les écrans
                   ≥ 1024 px — sur mobile, ni le preload ni l'img
-                  (lazy + display:none) ne partent. */}
+                  (lazy + display:none) ne partent. TASK 94 : fichier
+                  3:4 (706×941). */}
               <link
                 rel="preload"
                 as="image"
-                href="/assets/prelaunch/mrsteve-portrait-hero-vertical.webp"
+                href="/assets/prelaunch/mrsteve-portrait-hero-vertical-34.webp"
                 media="(min-width: 1024px)"
                 fetchPriority="high"
               />
@@ -325,31 +370,36 @@ function Hero() {
               {/* IMAGE — animation 1-2 s : elle arrive depuis la droite
                   et se pose sur la plaque. Deux figures, une seule
                   visible (Task 93, copie référence) :
-                  — BUREAU : le recadrage VERTICAL 2:3 de notre photo de
-                    hero (mrsteve-portrait-hero-vertical, 627×941, fenêtre
-                    centrée sur la personne — verdict de cadrage VLM BON,
-                    mains visibles, buste propre), hauteur
-                    min(72svh,640px), w-auto, AUCUN srcset (mécanique
-                    référence : un seul fichier webp 47 Ko, preloadé par
-                    le lien media ci-dessus) ;
+                  — BUREAU : le recadrage VERTICAL 3:4 de notre photo de
+                    hero (Task 94 — mrsteve-portrait-hero-vertical-34,
+                    706×941, fenêtre centrée sur la personne qui
+                    CONTIENT strictement l'ancienne 2:3 de Task 93),
+                    hauteur min(74svh,640px)→min(74svh,660px) (Task 94 :
+                    image PLUS GRANDE par rapport à la plaque grise —
+                    ~72 % de sa largeur au lieu de ~64 %), w-auto,
+                    AUCUN srcset (mécanique référence : un seul fichier
+                    webp 53 Ko, preloadé par le lien media ci-dessus) ;
                   — MOBILE/TABLETTE : la photo HORIZONTALE d'origine
                     (mrsteve-portrait-hero, Task 85 — son srcset maison
                     sert les candidats responsives), pleine largeur,
                     hauteur naturelle, plaque rectangulaire.
                   Celle qui est masquée est display:none + loading=lazy :
-                  jamais téléchargée sur l'autre écran. */}
+                  jamais téléchargée sur l'autre écran.
+                  Classe hero-portrait (figure bureau) : cible des
+                  paliers de compacité (globals.css) — la photo
+                  horizontale mobile est la figure :not(.hero-portrait). */}
               <div className="hero-anim-img">
-                {/* Portrait vertical — BUREAU EXCLUSIVEMENT */}
-                <figure className="relative hidden overflow-hidden rounded-[1.75rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:block">
+                {/* Portrait vertical 3:4 — BUREAU EXCLUSIVEMENT */}
+                <figure className="hero-portrait relative hidden overflow-hidden rounded-[1.75rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:block">
                   <img
-                    src="/assets/prelaunch/mrsteve-portrait-hero-vertical.webp"
+                    src="/assets/prelaunch/mrsteve-portrait-hero-vertical-34.webp"
                     alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
-                    width={627}
+                    width={706}
                     height={941}
                     loading="lazy"
                     fetchPriority="high"
                     decoding="async"
-                    className="block h-[min(72svh,640px)] w-auto object-cover object-top"
+                    className="block h-[min(74svh,660px)] w-auto object-cover object-top"
                   />
                 </figure>
 
@@ -381,17 +431,21 @@ function Hero() {
                 </span>
               </span>
 
-              {/* BLOC D'AVIS ÉPINGLÉ — TASK 93 (instruction
-                  propriétaire) : ANGLE SUPÉRIEUR GAUCHE de l'image (et
-                  plus le bas-gauche), calé au bord gauche sur mobile,
-                  débord -7 % à gauche sur bureau — animation 2-3 s :
-                  jeté sur l'image en rebond, puis balancement
-                  continu. */}
-              <div className="hero-anim-avis absolute -top-4 left-0 z-10 w-fit lg:-top-5 lg:-left-[7%]">
+              {/* BLOC D'AVIS ÉPINGLÉ — TASK 94 (instruction propriétaire :
+                  « ça devait être épinglé sur la photo ELLE-MÊME ») :
+                  épinglé DANS la photo, angle SUPÉRIEUR GAUCHE, à
+                  l'intérieur de ses bords avec une marge nettement
+                  visible (left-4/top-4 mobile, lg:left-5/lg:top-5
+                  bureau — plus AUCUN débord au-dessus de la photo sur la
+                  plaque grise derrière, et le coin arrondi de la photo
+                  reste dégagé) — animation 2-3 s : jeté sur l'image en
+                  rebond, puis balancement continu. Classe hero-avis :
+                  cible des paliers de compacité (globals.css). */}
+              <div className="hero-anim-avis hero-avis absolute left-4 top-4 z-10 w-fit lg:left-5 lg:top-5">
                 <div className="mockup-sway">
                   <Link
                     href="/resultats"
-                    className="flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/75 py-1.5 pl-2.5 pr-3 text-white backdrop-blur-sm transition-colors duration-[240ms] hover:bg-black/90"
+                    className="hero-avis-link flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/75 py-1.5 pl-2.5 pr-3 text-white backdrop-blur-sm transition-colors duration-[240ms] hover:bg-black/90"
                   >
                     {/* Première ligne : avatars empilés (les 3
                         témoignages publiés) + 5 étoiles jaunes */}
@@ -435,12 +489,14 @@ function Hero() {
           {/* ---------- Texte bas : sous-titre, CTA, ligne programme
               (bureau : colonne gauche, rangée 2 ; mobile : après l'image).
               lg:relative + lg:z-10 : voir bloc titre — le texte reste
-              au-dessus du débord gauche de la plaque carrée. ---------- */}
-          <div className="order-3 mt-6 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0">
+              au-dessus du débord gauche de la plaque carrée.
+              TASK 94 : classes hero-bas / hero-desc — cibles des
+              paliers de compacité (globals.css). ---------- */}
+          <div className="hero-bas order-3 mt-4 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0">
             {/* Sous-titre (instruction propriétaire) — délais recalés
                 sur la cascade du titre (qui court jusqu'à ~1 120 ms). */}
             <p
-              className="hero-line t-body max-w-xl text-white/85"
+              className="hero-line hero-desc t-body max-w-xl text-white/85"
               style={{ animationDelay: "700ms" }}
             >
               En 03 mois, transforme ton anglais que tu comprends en anglais
