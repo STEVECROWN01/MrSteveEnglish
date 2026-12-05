@@ -1213,6 +1213,19 @@ body[data-listbox-open] .sticky-cta {
    ratio 4:3 mobile / 4:5 bureau, même image que le hero pre-launch) ; .hero-bas (texte bas), .hero-desc
    (sous-titre), .hero-avis / .hero-avis-link (bloc d'avis
    épinglé sur la photo). — */
+/* TÉLÉPHONES ÉTROITS (≤ 400 px) — TASK 96 : le plancher 2 rem du titre
+   de base (+ 3,2 vw) fait déborder le hero empilé sur les téléphones
+   étroits (mesuré : +11 px à 390×844, +49 px à 360×780 — la 1re phrase
+   du titre saute à 3 lignes) : retour aux valeurs Task 94 (plancher
+   1,75 rem, pente 3 vw) sur ces largeurs, éprouvées pour tenir — le
+   hero reste ENTIÈREMENT visible, l'augmentation du titre garde les
+   écrans ≥ 401 px et les tablettes. */
+@media (max-width: 400px) {
+  #hero h1 {
+    font-size: clamp(1.75rem, 1.1rem + 3vw, 4rem);
+  }
+}
+
 /* Palier 1 — téléphones courts (hauteur ≤ 700 px : 360×640,
    375×667, 390×844 sous chrome…) : l'ENVELOPPE de l'image passe à
    65 % de la largeur (centrée — plaque, avis et badge suivent), le
@@ -1296,10 +1309,16 @@ body[data-listbox-open] .sticky-cta {
 /* TABLETTE (640–1023 px) — TASK 95 : l'image 4:3 pleine largeur ferait
    dépasser le hero (titre + image + textes) au-delà d'un écran tablette
    — l'enveloppe passe à 84 % de la colonne : TOUT le hero reste
-   entièrement visible sans défilement, l'image reste grande. */
+   entièrement visible sans défilement, l'image reste grande.
+   TASK 96 : le titre de base est passé à plancher 2 rem + 3,2 vw — sur
+   tablette empilée (iPad portrait) il faut un clamp dédié (plafond
+   2,5 rem) pour que le hero reste dans un écran. */
 @media (min-width: 640px) and (max-width: 1023px) {
   #hero .hero-wrap {
     width: 84%;
+  }
+  #hero h1 {
+    font-size: clamp(1.75rem, 1.1rem + 2.8vw, 2.5rem);
   }
 }
 /* BUREAU COURT (hauteur ≤ 740 px) — TASK 95 (instruction propriétaire :
@@ -1307,7 +1326,10 @@ body[data-listbox-open] .sticky-cta {
    la revoir — mais pas trop diminuer ») : sur les écrans bureau peu
    hauts, le titre 5 lignes à 3 vw + l'image ne tenaient plus — titre
    resserré (plafond 2,25 rem), sous-titre resserré ; l'image suit déjà
-   la hauteur disponible via la règle ci-dessous. */
+   la hauteur disponible via la règle ci-dessous.
+   TASK 96 : épinglage du bloc d'avis resserré à 6 px du coin sur ces
+   écrans (image ~400-480 px — l'angle doit rester franc pour que le
+   bloc ne s'avance pas sur la tête dégagée à gauche du cadrage). */
 @media (min-width: 1024px) and (max-height: 740px) {
   #hero h1 {
     font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
@@ -1315,17 +1337,44 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-desc {
     line-height: 1.45;
   }
+  #hero .hero-avis {
+    top: 6px;
+    right: 6px;
+  }
 }
-/* BUREAU — TASK 95 : largeur de l'image plafonnée par la HAUTEUR
-   disponible. L'image garde le format du hero pre-launch (boîte 4:5,
-   largeur de colonne ≈ 517 px) TANT QUE l'écran est assez haut, et se
-   réduit en largeur (jamais rognée) sur les écrans moins hauts pour
-   que le hero reste ENTIÈREMENT visible sans défilement, quel que
-   soit l'appareil. 0,8 = largeur/hauteur du ratio 4:5 ;
-   13,5 rem = padding haut (112 px) + bas (80 px) + marge d'air. */
+/* BUREAU INTERMÉDIAIRE (hauteur 741–860 px) — TASK 96 : le nouveau
+   titre de base (1,25 rem + 3,2 vw, plafond 4 rem) ne tient pas à
+   côté de l'image AGRANDIE (bottom ~36 px du bas) sur ces hauteurs
+   intermédiaires où la colonne de titre est encore étroite — pente
+   dédiée (2,9 vw) + sous-titre resserré, pour que le hero reste
+   entièrement visible (mesuré : 22-120 px de marge à 1280-1440 px de
+   large). */
+@media (min-width: 1024px) and (min-height: 741px) and (max-height: 860px) {
+  #hero h1 {
+    font-size: clamp(1.75rem, 1.15rem + 2.9vw, 4rem);
+  }
+  #hero .hero-desc {
+    line-height: 1.5;
+  }
+}
+/* BUREAU — TASK 96 (instructions propriétaire : « augmente la taille de
+   l'image comme la taille de l'image du hero de la référence, jusqu'à
+   ce que sa hauteur ne dépasse pas l'écran, son top ne dépasse pas son
+   niveau actuel, et son bottom arrive PRESQUE au bas de l'écran, sans
+   le toucher — une légère espace entre le bas de l'écran et le bas de
+   l'image ») : la largeur est pilotée par la HAUTEUR disponible :
+   (100svh − 10 rem) × 0,8 — 10 rem (160 px) = top de l'image (~124 px,
+   niveau inchangé : pt-28 + lg:mt-3 + air de centrage) + gap bas
+   32 px (lg:pb-8) + 4 px d'air. La hauteur de l'image ≈ 100svh − 160 :
+   son bottom arrive à ~36 px du bas de l'écran, et comme le hero est
+   justifié au centre (jamais au-dessus), le top ne peut que rester à
+   son niveau ou descendre. Plafonds de largeur : 42 rem (672 px —
+   préserve la colonne du titre sur les écrans hauts) et 100vw − 32 rem
+   (garde ≥ ~400 px au titre sur les fenêtres 1024-1200).
+   0,8 = largeur/hauteur du ratio 4:5. */
 @media (min-width: 1024px) {
   #hero .hero-wrap {
-    width: min(100%, calc((100svh - 13.5rem) * 0.8));
+    width: min(42rem, 100vw - 32rem, (100svh - 10rem) * 0.8);
   }
 }
 /* Téléphones en PAYSAGE (largeur < 1024 px, hauteur ≤ 480 px) :
@@ -1356,8 +1405,8 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-bas {
     margin-top: 0.25rem;
   }
-  #hero .hero-avis-link {
-    transform: scale(0.85);
-    transform-origin: top left;
-  }
+  /* TASK 96 : le scale() sur .hero-avis-link est RETIRÉ — un élément
+     sous transform permanent est rasterisé et son texte floute
+     (leçon Task 95 appliquée ici aussi) ; le bloc garde sa taille
+     pleine et nette, le paysage reste un meilleur effort. */
 }
