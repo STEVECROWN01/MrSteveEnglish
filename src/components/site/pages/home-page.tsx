@@ -244,10 +244,17 @@ function HeroWords({ text, base }: { text: string; base: number }) {
   );
 }
 
-/* Étoile d'avis — remplie, jaune (même teinte #FACC15 que la référence). */
+/* Étoile d'avis — remplie, jaune (même teinte #FACC15 que la référence).
+   TASK 98 : taille FLUIDE via classes CSS (10 px sur mobile, 12 px ≥ 640) —
+   le svg garde son viewBox 24 et se met à l'échelle par width/height CSS. */
 function EtoileAvis() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="#FACC15" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="#FACC15"
+      aria-hidden="true"
+      className="h-2.5 w-2.5 sm:h-3 sm:w-3"
+    >
       <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
     </svg>
   );
@@ -274,20 +281,23 @@ const AVIS_AVATARS = [
 
 function Hero() {
   return (
-    /* TASK 97 (retours propriétaire : « l'image du hero n'est pas
-       centrée dans le placeholder — c'était centré, tu as décalé ça
-       encore » + « tu as encore diminué l'image » + « augmente la
-       taille du titre, il est trop petit, et il y a trop d'espace
-       entre le titre et la description ») : (1) CADRAGE RECENTRÉ —
-       object-position 50 % au bureau (celui du hero pre-launch, LA
-       référence : « 50 % en horizontal garde le visage centré ») et
-       65 % sur mobile (la coupe large de la même référence) ; (2)
-       l'image prend LA TAILLE DU HERO DE RÉFÉRENCE — 45 % de la
-       colonne, plafonnée par la hauteur d'écran (règle #hero
-       .hero-wrap de globals.css) : son top reste à son niveau actuel
-       (~126 px), son bottom garde TOUJOURS une légère espace avec le
-       bas de l'écran ; (3) le hero reste min-h-[100svh] +
-       justify-center — jamais plus d'un écran. */
+    /* TASK 98 (retours propriétaire, MOBILE) : « l'image du hero, sur
+       mobile, doit être horizontale avec la même taille [que la
+       référence] » + « les éléments épinglés sur l'image ne doivent pas
+       couvrir le visage du personnage » + « utilise ton expertise pour
+       rendre le hero responsive » + « SURTOUT PAS le titre en dessous de
+       l'image » : (1) l'image mobile reste HORIZONTALE 4:3 PLEINE
+       LARGEUR de la colonne — les paliers qui la réduisaient à 65/60/55 %
+       (image flottante avec marges latérales) sont SUPPRIMÉS, seule la
+       compacité du TEXTE est resserrée sur les téléphones courts
+       (globals.css) ; (2) le BLOC D'AVIS est compacté sur mobile
+       (avatars 12 px, étoiles 10 px, texte 9 px replié sur 2 lignes →
+       bloc ~110 px) pour dégager le visage — vérité terrain OpenCV :
+       cheveux jusqu'à 55,5 % du cadre au crop 65 %, l'ancien bloc
+       (~147 px) démarrait à 50-55 % → chevauchait — désormais le bloc
+       démarre à 61-65 % du cadre → 19-33 px de dégagement mesurés ;
+       (3) l'ordre mobile est INCHANGÉ : TITRE → IMAGE → texte bas — le
+       titre reste AU-DESSUS de l'image. */
     <section
       id="hero"
       className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-4 pt-[76px] text-white lg:pb-2 lg:pt-28"
@@ -311,7 +321,7 @@ function Hero() {
             le titre à gap-y-6 près, et non plus calée en bas de la
             grille contre le bas de l'image — l'espace titre→description
             passe de 51-141 px mesurés à ~24 px constants. */}
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6">
+        <div className="hero-grid grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6">
           {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
@@ -437,9 +447,12 @@ function Hero() {
                     className="hero-avis-link flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
                   >
                     {/* Première ligne : avatars empilés (les 3
-                        témoignages publiés) + 5 étoiles jaunes */}
-                    <span className="flex items-center gap-2">
-                      <span className="flex -space-x-1.5">
+                        témoignages publiés) + 5 étoiles jaunes — TASK 98 :
+                        taille compacte sur mobile (avatars 12 px, 20 px
+                        ≥ 640 px) pour que le bloc tienne le coin haut-droit
+                        sans toucher le visage. */}
+                    <span className="flex items-center gap-1.5 sm:gap-2">
+                      <span className="flex -space-x-1 sm:-space-x-1.5">
                         {AVIS_AVATARS.map((a, i) => (
                           <img
                             key={a.src}
@@ -449,7 +462,7 @@ function Hero() {
                             height={20}
                             loading="lazy"
                             decoding="async"
-                            className="relative h-4 w-4 rounded-full border-[1.5px] border-black object-cover sm:h-5 sm:w-5"
+                            className="relative h-3 w-3 rounded-full border-[1.5px] border-black object-cover sm:h-5 sm:w-5"
                             style={{ zIndex: 3 - i }}
                           />
                         ))}
@@ -465,8 +478,19 @@ function Hero() {
                     {/* TASK 93 (instruction propriétaire) : le texte vit
                         DESSOUS les étoiles (et plus sur la même ligne) —
                         « +03 » : convention éditoriale du site (03 mois,
-                        03 séances…). */}
-                    <span className="text-[9.5px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[10px]">
+                        03 séances…). TASK 98 : sur MOBILE le texte passe
+                        à 9 px et se REPLIE sur 2 lignes (« +03 apprenants »
+                        / « témoignent ») pour tenir le bloc dans le coin
+                        haut-droit SANS toucher le visage — vérité terrain
+                        OpenCV : les cheveux atteignent 55,5 % du cadre au
+                        crop 65 %, l'ancien bloc d'une ligne (~147 px)
+                        démarrait à 50-55 % du cadre sur les téléphones
+                        320-390 px → il chevauchait la tête ; le bloc
+                        compact (~110 px) démarre à 61-65 % → 19-33 px de
+                        dégagement. ≥ 640 px : texte 10 px sur une ligne
+                        (comme avant). Classe hero-avis-text : cible du
+                        palier ≤ 340 px (globals.css). */}
+                    <span className="hero-avis-text max-w-[4.5rem] text-[9px] font-medium leading-[1.35] tracking-[0.02em] text-white sm:max-w-none sm:text-[10px] sm:leading-[1.4]">
                       +03 apprenants témoignent
                     </span>
                   </Link>
@@ -492,14 +516,16 @@ function Hero() {
               En 03 mois, transforme ton anglais que tu comprends en anglais
               que tu oses vraiment parler avec confiance.
             </p>
-            <div className="hero-line mt-5" style={{ animationDelay: "880ms" }}>
+            <div className="hero-line hero-cta mt-5" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
                 <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
               </span>
             </div>
-            {/* Ligne programme sous le CTA (instruction propriétaire) */}
+            {/* Ligne programme sous le CTA (instruction propriétaire) —
+                classe hero-caption : cible des paliers de compacité
+                (globals.css, téléphones courts). */}
             <p
-              className="hero-line t-caption mt-4 text-white/75"
+              className="hero-line hero-caption t-caption mt-4 text-white/75"
               style={{ animationDelay: "1040ms" }}
             >
               {OFFRE.resumeSousCta}

@@ -1227,19 +1227,31 @@ body[data-listbox-open] .sticky-cta {
 }
 
 /* Palier 1 — téléphones courts (hauteur ≤ 700 px : 360×640,
-   375×667, 390×844 sous chrome…) : l'ENVELOPPE de l'image passe à
-   65 % de la largeur (centrée — plaque, avis et badge suivent), le
-   titre au plancher 1,5 rem, interligne et marges resserrés. */
+   375×667, 390×640…) : TASK 98 (retour propriétaire : « l'image du
+   hero, sur mobile, doit être horizontale avec la même taille [que la
+   référence] ») : l'image reste PLEINE LARGEUR (les anciens paliers
+   qui la réduisaient à 65 % — image flottante avec marges — sont
+   SUPPRIMÉS) ; pour que TOUT le hero tienne à l'écran SANS toucher à
+   sa largeur, le ratio de la photo passe de 4:3 à 16:10 sur ces
+   écrans courts (image horizontale pleine largeur, simplement moins
+   haute) ; le TEXTE se resserre aussi (padding haut réduit, titre au
+   plancher 1,5 rem) ; l'écart titre→image ne descend JAMAIS sous
+   14 px — la plaque grise déborde de 12 px au-dessus de la photo et
+   ne doit pas toucher la ligne machine à écrire. */
 @media (max-width: 480px) and (max-height: 700px) {
+  #hero .hero-anim-img figure {
+    aspect-ratio: 1.6;
+  }
   #hero {
+    padding-top: 64px;
     padding-bottom: 8px;
   }
-  #hero .hero-visual {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
+  #hero .hero-grid {
+    gap: 0.875rem;
   }
-  #hero .hero-wrap {
-    width: 65%;
+  #hero .hero-visual {
+    margin-top: 0.125rem;
+    margin-bottom: 0.125rem;
   }
   #hero h1 {
     font-size: clamp(1.5rem, 0.9rem + 3vw, 1.75rem);
@@ -1250,32 +1262,48 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-bas {
     margin-top: 0.375rem;
   }
+  #hero .hero-cta {
+    margin-top: 0.75rem;
+  }
+  #hero .hero-caption {
+    margin-top: 0.5rem;
+  }
 }
 /* Palier 2 — très petits téléphones (≤ 620 px de haut, ex. 320×568)
    et écrans très étroits (≤ 300 px — écran de couverture Galaxy
-   Fold) : enveloppe à 60 %, titre au plancher 1,25 rem, paddings du
-   hero réduits, sous-titre au maximum resserré ; l'avis épinglé se
-   réduit (scale) pour rester DANS la photo rétrécie. */
+   Fold) : image TOUJOURS pleine largeur au ratio 16:10 (encore un peu
+   de hauteur gagnée), texte au maximum resserré (titre au plancher
+   1,25 rem, écart titre→image 14 px minimum) ; l'avis épinglé se
+   resserre à 8 px du coin. */
 @media (max-width: 480px) and (max-height: 620px), (max-width: 300px) {
+  #hero .hero-anim-img figure {
+    aspect-ratio: 1.6; /* 16:10 — forme décimale : le compilateur CSS (lightningcss) laisse tomber « 16/10 » sans espaces, la valeur décimale équivalente passe */
+  }
   #hero {
     padding-top: 64px;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
+  }
+  #hero .hero-grid {
+    gap: 0.875rem;
   }
   #hero .hero-visual {
-    margin-top: 0.375rem;
-    margin-bottom: 0.375rem;
-  }
-  #hero .hero-wrap {
-    width: 60%;
+    margin-top: 0;
+    margin-bottom: 0;
   }
   #hero h1 {
     font-size: clamp(1.25rem, 0.55rem + 3vw, 1.6rem);
   }
   #hero .hero-desc {
-    line-height: 1.4;
+    line-height: 1.3;
   }
   #hero .hero-bas {
     margin-top: 0.25rem;
+  }
+  #hero .hero-cta {
+    margin-top: 0.5rem;
+  }
+  #hero .hero-caption {
+    margin-top: 0.5rem;
   }
   #hero .hero-avis {
     top: 8px;
@@ -1283,20 +1311,17 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 /* Palier 3 — iPhone SE 1re génération et équivalents (320×568) :
-   dernier cran — enveloppe à 55 %, interligne 1,35, marge minimale. */
+   dernier cran — interligne 1,25, marge minimale. */
 @media (max-width: 480px) and (max-height: 580px) {
   #hero {
-    padding-bottom: 2px;
+    padding-bottom: 0;
   }
   #hero .hero-visual {
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
-  }
-  #hero .hero-wrap {
-    width: 55%;
+    margin-top: 0;
+    margin-bottom: 0;
   }
   #hero .hero-desc {
-    line-height: 1.35;
+    line-height: 1.25;
   }
   #hero .hero-bas {
     margin-top: 0.125rem;
@@ -1304,6 +1329,28 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-avis {
     top: 8px;
     right: 8px;
+  }
+}
+/* TASK 98 — PALIER ULTRA-COMPACT (≤ 340 px de large, ex. 320×568,
+   Galaxy Fold fermé) : le bloc d'avis se réduit d'un cran DE PLUS
+   (avatars 10 px, étoiles 9 px, texte 8,5 px sur 2 lignes → bloc
+   ~90 px) pour garder son dégagement du visage sur l'image la plus
+   étroite — vérité terrain OpenCV : les cheveux atteignent 55,5 % du
+   cadre au crop 65 % → sur une image de 250-280 px, le bloc de 90 px
+   démarre à ~60 % du cadre → dégagement préservé. AUCUN scale() /
+   transform permanent (leçon netteté Task 95). */
+@media (max-width: 340px) {
+  #hero .hero-avis img {
+    height: 10px;
+    width: 10px;
+  }
+  #hero .hero-avis svg {
+    height: 9px;
+    width: 9px;
+  }
+  #hero .hero-avis-text {
+    font-size: 8.5px;
+    max-width: 3.75rem;
   }
 }
 /* TABLETTE (640–1023 px) — TASK 95 : l'image 4:3 pleine largeur ferait
