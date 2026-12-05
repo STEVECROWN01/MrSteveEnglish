@@ -5,7 +5,8 @@ import { CarteUrgenceEthique } from "./carte-inaction";
 
 /**
  * Footer (instruction propriétaire) : fond noir, texte blanc, nom
- * « Stevens AKPOVI », icônes sociales dans l'ordre Facebook,
+ * « Mr. Steve English » (Task 93 — renommé du nom du coach vers la
+ * marque, comme dans le header), icônes sociales dans l'ordre Facebook,
  * WhatsApp (qui dirige vers le formulaire d'inscription, le numéro
  * n'est jamais affiché sur le site), YouTube — navigation complète
  * du site, mentions légales.
@@ -145,10 +146,14 @@ export function Footer({
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-[26rem]">
             <p className="font-display text-[1.5rem] font-medium leading-tight">
-              Stevens AKPOVI
+              Mr. Steve English
             </p>
+            {/* Task 93 (instruction propriétaire) : le texte sous le nom
+                perd le préfixe « Coach d'anglais — » — il reste
+                « De Comprendre à Parler™, en 03 mois. » (les mots forts
+                restent rouges, K en exposant). */}
             <p className="t-caption mt-2 text-white/70">
-              Coach d&apos;anglais — De <span className="text-red-button">Comprendre</span> à{" "}
+              De <span className="text-red-button">Comprendre</span> à{" "}
               <span className="text-red-button">Parler</span>
               <sup className="top-[-0.6em] text-[0.6em]">™</sup>, en 03 mois.
             </p>

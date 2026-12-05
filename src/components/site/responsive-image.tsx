@@ -42,6 +42,10 @@ export function ResponsiveImage({
   height?: number;
   priority?: boolean;
   className?: string;
+  /* Task 93 : déclaré explicitement — passé par le hero mobile
+   * (loading reste lazy, la priorité de téléchargement est haute) ;
+   * corrige au passage l'erreur TS2339 baseline de ce fichier. */
+  fetchPriority?: "high" | "auto" | "low" | undefined;
 } & Omit<React.ComponentPropsWithoutRef<"img">, "src" | "alt" | "sizes" | "width" | "height" | "fetchPriority">) {
   const entry = MANIFEST[src];
   const naturalW = entry?.natural[0] ?? width;

@@ -161,6 +161,19 @@ function HeroTypewriter() {
      sa PLAQUE GRISE inclinée 2,5° (l'image ne couvre plus le fond, elle
      est À CÔTÉ du texte) ; MOBILE : titre → image → texte (même ordre
      que la référence).
+     TASK 93 (instruction propriétaire) : FORMAT D'AFFICHAGE DE L'IMAGE
+     EXACTEMENT CELUI DE LA RÉFÉRENCE — au BUREAU le recadrage VERTICAL
+     2:3 de notre photo de hero (627×941, généré sans interpolation
+     depuis le master pre-launch) à hauteur min(72svh,640px), w-auto,
+     sur sa PLAQUE CARRÉE (côté = hauteur de l'image + 24 px, débordant
+     à gauche et à droite) ; sur MOBILE/TABLETTE la photo HORIZONTALE
+     d'origine, pleine largeur sur plaque rectangulaire (débord 12 px)
+     — les DEUX mécaniques copiées de la référence (leur portrait
+     vertical 1024×1536 au bureau / leur photo horizontale 1672×941 en
+     mobile). Les DEUX figures portent loading=lazy : celle qui est
+     display:none n'est jamais téléchargée sur l'autre écran ; un
+     preload media (min-width:1024px) chauffe le portrait vertical des
+     bureaux.
      CASCADE DE MOTS (copie) : chaque mot du titre apparaît en fondu +
      montée 0,9 em, 550 ms, cadence 35 ms — démarre au premier rendu,
      sans attendre l'hydratation. La machine à écrire est conservée
@@ -169,18 +182,19 @@ function HeroTypewriter() {
      0-1 s la plaque surgit d'un point en rebond ; 1-2 s l'image
      arrive depuis la droite et se pose dessus ; 2-3 s le badge nom
      « Stevens AKPOVI » apparaît en fondu pendant que le BLOC D'AVIS
-     CLIENTS (copie de leur bloc d'avis — avatars empilés + 5 étoiles
-     jaunes + texte) est JETÉ sur l'image pour l'épingler (coin
-     bas-gauche) ; ensuite balancement continu du bloc épinglé
+     CLIENTS est JETÉ sur l'image pour l'épingler (coin HAUT-gauche —
+     Task 93) ; ensuite balancement continu du bloc épinglé
      (.mockup-sway). PAS de mockup épinglé (instruction) — c'est le bloc
      d'avis qui est épinglé, dans un box, avec nos DONNÉES RÉELLES :
-     les 3 avatars des témoignages publiés (/resultats), texte « 3
-     apprenants témoignent », lien vers /resultats.
+     les 3 avatars des témoignages publiés (/resultats), avatars +
+     étoiles sur la première ligne, texte « +03 apprenants témoignent »
+     DESSOUS les étoiles (Task 93 : même rangement que le bloc de
+     preuve sociale de la référence), lien vers /resultats.
      FOND : noir plein + nappes maison rouge/bleu (langage des sections
      noires du site) — le header transparent garde son texte blanc.
      IMAGE : l'ancien HERO-01 de fond est supprimé du site — remplacé
      par l'image du hero de la landing pre-launch (portrait du
-     fondateur, nette — Task 85), ratio natif sans recadrage, priority.
+     fondateur, nette — Task 85).
      prefers-reduced-motion : tout apparaît immédiatement. — */
 
 /* Cascade de mots (copie de l'animation « reveal-fold-word » du site de
@@ -221,12 +235,16 @@ function EtoileAvis() {
 /* Bloc d'avis clients (copie du DESIGN de preuve sociale de la
    référence : avatars empilés + 5 étoiles jaunes) épinglé SUR l'image
    — dans un box (instruction : « on va mettre dans un box, dans un
-   bloc qu'on va épingler sur notre image »). DONNÉES RÉELLES : les 3
-   avatars des témoignages publiés sur /resultats, texte « 3 apprenants
-   témoignent », le bloc ENTIERS est un lien vers /resultats. w-fit :
-   la largeur du box est exactement son contenu (aucune coupure de
-   texte). Balancement continu .mockup-sway autour du point d'appui
-   haut — comme une vraie image épinglée au mur. */
+   bloc qu'on va épingler sur notre image »). TASK 93 (instructions
+   propriétaire) : épinglé dans l'ANGLE SUPÉRIEUR GAUCHE de l'image,
+   et le texte « +03 apprenants témoignent » vit DESSOUS les étoiles
+   (avatars + étoiles en première ligne) — même rangement que le bloc
+   de preuve sociale de la référence. DONNÉES RÉELLES : les 3 avatars
+   des témoignages publiés sur /resultats, le bloc ENTIER est un lien
+   vers /resultats. w-fit : la largeur du box est exactement son
+   contenu (aucune coupure de texte). Balancement continu
+   .mockup-sway autour du point d'appui haut — comme une vraie image
+   épinglée au mur. */
 const AVIS_AVATARS = [
   { src: "/assets/AVATAR-SARAH-128.webp", alt: "Sarah" },
   { src: "/assets/AVATAR-DAVID-128.webp", alt: "David" },
@@ -249,7 +267,11 @@ function Hero() {
       <Container className="relative w-full">
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-16 lg:gap-y-6">
           {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
-          <div className="order-1 lg:col-start-1 lg:row-start-1">
+          {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
+              portrait vertical déborde à gauche jusqu'à la colonne de
+              texte sur les grands écrans — le texte reste ainsi TOUJOURS
+              au-dessus d'elle, jamais sous son léger voile gris. */}
+          <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1">
             <h1 className="t-h1 text-white text-[length:clamp(2.5rem,1.6rem+3vw,4rem)]">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
@@ -263,34 +285,85 @@ function Hero() {
           </div>
 
           {/* ---------- Bloc visuel : plaque + image + avis épinglé ----------
-              Enveloppe w-fit : exactement la largeur de l'image — le
-              débord du bloc d'avis (gauche) se réfère à l'image
-              elle-même. */}
+              Enveloppe w-fit : exactement la largeur de l'image visible —
+              le côté de la plaque carrée (bureau) et le débord du bloc
+              d'avis (gauche) se réfèrent à l'image elle-même. */}
           <div className="order-2 mt-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
             <div className="relative mx-auto w-fit">
-              {/* PLAQUE GRISE derrière l'image (débord uniforme 12 px,
-                  inclinée 2,5°) — animation 0-1 s : elle surgit sur
-                  place depuis un point, en grossissant subitement
-                  (rebond croissant). */}
-              <div aria-hidden="true" className="absolute -inset-3">
-                <div className="hero-anim-plate h-full w-full">
-                  <div className="h-full w-full rotate-[2.5deg] rounded-[2rem] bg-[#e4e4e4] opacity-[0.16]" />
+              {/* Preload du portrait VERTICAL (mécanique référence) : le
+                  lien media ne télécharge l'image que sur les écrans
+                  ≥ 1024 px — sur mobile, ni le preload ni l'img
+                  (lazy + display:none) ne partent. */}
+              <link
+                rel="preload"
+                as="image"
+                href="/assets/prelaunch/mrsteve-portrait-hero-vertical.webp"
+                media="(min-width: 1024px)"
+                fetchPriority="high"
+              />
+              {/* PLAQUE GRISE derrière l'image — animation 0-1 s : elle
+                  surgit sur place depuis un point, en grossissant
+                  subitement (rebond croissant). MOBILE/TABLETTE : débord
+                  uniforme de 12 px autour de la photo horizontale.
+                  BUREAU (Task 93, copie référence) : FORMAT CARRÉ —
+                  l'enveloppe occupe exactement la surface de l'image et
+                  centre son contenu (flex) ; la plaque animée a pour côté
+                  la HAUTEUR de l'image + 24 px (aspect-square), elle
+                  déborde donc à gauche et à droite du portrait vertical
+                  sans jamais être découpée. Le centrage se fait en flex —
+                  AUCUN translate sur l'élément animé, dont l'animation
+                  (transform: scale) resterait sinon en conflit avec lui. */}
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 lg:inset-0 lg:flex lg:items-center lg:justify-center"
+              >
+                <div className="hero-anim-plate h-full w-full lg:aspect-square lg:h-[calc(100%+1.5rem)] lg:w-auto lg:shrink-0">
+                  <div className="h-full w-full rotate-[2.5deg] rounded-[2rem] bg-[#e4e4e4]/90 opacity-[0.16] sm:rotate-[3deg]" />
                 </div>
               </div>
 
               {/* IMAGE — animation 1-2 s : elle arrive depuis la droite
-                  et se pose sur la plaque. Image du hero de la landing
-                  pre-launch (l'ancien HERO-01 de fond est supprimé du
-                  site), ratio natif 1672×941 sans recadrage. */}
+                  et se pose sur la plaque. Deux figures, une seule
+                  visible (Task 93, copie référence) :
+                  — BUREAU : le recadrage VERTICAL 2:3 de notre photo de
+                    hero (mrsteve-portrait-hero-vertical, 627×941, fenêtre
+                    centrée sur la personne — verdict de cadrage VLM BON,
+                    mains visibles, buste propre), hauteur
+                    min(72svh,640px), w-auto, AUCUN srcset (mécanique
+                    référence : un seul fichier webp 47 Ko, preloadé par
+                    le lien media ci-dessus) ;
+                  — MOBILE/TABLETTE : la photo HORIZONTALE d'origine
+                    (mrsteve-portrait-hero, Task 85 — son srcset maison
+                    sert les candidats responsives), pleine largeur,
+                    hauteur naturelle, plaque rectangulaire.
+                  Celle qui est masquée est display:none + loading=lazy :
+                  jamais téléchargée sur l'autre écran. */}
               <div className="hero-anim-img">
-                <figure className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)]">
+                {/* Portrait vertical — BUREAU EXCLUSIVEMENT */}
+                <figure className="relative hidden overflow-hidden rounded-[1.75rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:block">
+                  <img
+                    src="/assets/prelaunch/mrsteve-portrait-hero-vertical.webp"
+                    alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
+                    width={627}
+                    height={941}
+                    loading="lazy"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="block h-[min(72svh,640px)] w-auto object-cover object-top"
+                  />
+                </figure>
+
+                {/* Photo horizontale — MOBILE ET TABLETTE : plaque
+                    rectangulaire horizontale, pleine largeur, hauteur
+                    naturelle. */}
+                <figure className="relative overflow-hidden rounded-[1.25rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:hidden">
                   <ResponsiveImage
                     src="/assets/prelaunch/mrsteve-portrait-hero.png"
                     alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
                     width={1672}
                     height={941}
-                    priority
-                    sizes="(max-width: 1023px) 92vw, 640px"
+                    fetchPriority="high"
+                    sizes="(max-width: 1023px) 92vw"
                     className="block h-auto w-full"
                   />
                 </figure>
@@ -308,42 +381,50 @@ function Hero() {
                 </span>
               </span>
 
-              {/* BLOC D'AVIS ÉPINGLÉ (coin bas-gauche, calé au bord
-                  gauche de l'image sur mobile, débord -7 % à gauche sur
-                  bureau) — animation 2-3 s : jeté sur l'image en rebond,
-                  puis balancement continu. */}
-              <div className="hero-anim-avis absolute -bottom-4 left-0 z-10 w-fit lg:-bottom-5 lg:-left-[7%]">
+              {/* BLOC D'AVIS ÉPINGLÉ — TASK 93 (instruction
+                  propriétaire) : ANGLE SUPÉRIEUR GAUCHE de l'image (et
+                  plus le bas-gauche), calé au bord gauche sur mobile,
+                  débord -7 % à gauche sur bureau — animation 2-3 s :
+                  jeté sur l'image en rebond, puis balancement
+                  continu. */}
+              <div className="hero-anim-avis absolute -top-4 left-0 z-10 w-fit lg:-top-5 lg:-left-[7%]">
                 <div className="mockup-sway">
                   <Link
                     href="/resultats"
-                    className="flex w-fit items-center gap-2 rounded-full bg-black/75 py-1.5 pl-2 pr-3 text-white backdrop-blur-sm transition-colors duration-[240ms] hover:bg-black/90"
+                    className="flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/75 py-1.5 pl-2.5 pr-3 text-white backdrop-blur-sm transition-colors duration-[240ms] hover:bg-black/90"
                   >
-                    {/* Avatars empilés — les 3 témoignages publiés */}
-                    <span className="flex -space-x-1.5">
-                      {AVIS_AVATARS.map((a, i) => (
-                        <img
-                          key={a.src}
-                          src={a.src}
-                          alt=""
-                          width={20}
-                          height={20}
-                          loading="lazy"
-                          decoding="async"
-                          className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
-                          style={{ zIndex: 3 - i }}
-                        />
-                      ))}
+                    {/* Première ligne : avatars empilés (les 3
+                        témoignages publiés) + 5 étoiles jaunes */}
+                    <span className="flex items-center gap-2">
+                      <span className="flex -space-x-1.5">
+                        {AVIS_AVATARS.map((a, i) => (
+                          <img
+                            key={a.src}
+                            src={a.src}
+                            alt=""
+                            width={20}
+                            height={20}
+                            loading="lazy"
+                            decoding="async"
+                            className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+                            style={{ zIndex: 3 - i }}
+                          />
+                        ))}
+                      </span>
+                      <span className="flex items-center gap-0.5" aria-hidden="true">
+                        <EtoileAvis />
+                        <EtoileAvis />
+                        <EtoileAvis />
+                        <EtoileAvis />
+                        <EtoileAvis />
+                      </span>
                     </span>
-                    {/* 5 étoiles jaunes */}
-                    <span className="flex items-center gap-0.5" aria-hidden="true">
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                    </span>
+                    {/* TASK 93 (instruction propriétaire) : le texte vit
+                        DESSOUS les étoiles (et plus sur la même ligne) —
+                        « +03 » : convention éditoriale du site (03 mois,
+                        03 séances…). */}
                     <span className="text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white">
-                      3 apprenants témoignent
+                      +03 apprenants témoignent
                     </span>
                   </Link>
                 </div>
@@ -352,8 +433,10 @@ function Hero() {
           </div>
 
           {/* ---------- Texte bas : sous-titre, CTA, ligne programme
-              (bureau : colonne gauche, rangée 2 ; mobile : après l'image) ---------- */}
-          <div className="order-3 mt-6 lg:col-start-1 lg:row-start-2 lg:mt-0">
+              (bureau : colonne gauche, rangée 2 ; mobile : après l'image).
+              lg:relative + lg:z-10 : voir bloc titre — le texte reste
+              au-dessus du débord gauche de la plaque carrée. ---------- */}
+          <div className="order-3 mt-6 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0">
             {/* Sous-titre (instruction propriétaire) — délais recalés
                 sur la cascade du titre (qui court jusqu'à ~1 120 ms). */}
             <p

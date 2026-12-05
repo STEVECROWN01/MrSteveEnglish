@@ -13,7 +13,7 @@ import { Container } from "./layout-primitives";
  * (l'image sombre du hero sur l'accueil, le noir de la page Inscription ;
  * texte noir au-dessus des pages claires). Dès le scroll (ou menu ouvert),
  * elle devient noir pur #000000 + bordure white/10 (esthétique Task 13).
- * Logo « Stevens AKPOVI » à gauche, liens à droite + CTA rouge
+ * Logo « Mr. Steve English » à gauche, liens à droite + CTA rouge
  * « Découvrir le programme » vers la page Programme. Mobile : logo +
  * bouton menu (hamburger) — panneau déroulant noir.
  *
@@ -132,9 +132,9 @@ export function Header() {
               "font-display text-[1.25rem] leading-none font-medium tracking-tight transition-colors duration-[240ms] lg:text-[1.375rem]",
               light ? "text-white" : "text-black",
             )}
-            aria-label="Stevens AKPOVI — retour à l'accueil"
+            aria-label="Mr. Steve English — retour à l'accueil"
           >
-            Stevens AKPOVI
+            Mr. Steve English
           </Link>
 
           {/* Liens desktop — toutes les pages (instruction propriétaire) */}
