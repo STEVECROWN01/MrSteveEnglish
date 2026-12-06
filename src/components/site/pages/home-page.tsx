@@ -245,15 +245,16 @@ function HeroWords({ text, base }: { text: string; base: number }) {
 }
 
 /* Étoile d'avis — remplie, jaune (même teinte #FACC15 que la référence).
-   TASK 98 : taille FLUIDE via classes CSS (10 px sur mobile, 12 px ≥ 640) —
-   le svg garde son viewBox 24 et se met à l'échelle par width/height CSS. */
+   TASK 100 : 11 px mobile / 12 px ≥ 640 (le badge vit en flux au-dessus
+   du titre — compactage léger pour que le hero tienne à l'écran) — le
+   svg garde son viewBox 24 et se met à l'échelle par width/height CSS. */
 function EtoileAvis() {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="#FACC15"
       aria-hidden="true"
-      className="h-2.5 w-2.5 sm:h-3 sm:w-3"
+      className="h-[11px] w-[11px] sm:h-3 sm:w-3"
     >
       <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
     </svg>
@@ -281,26 +282,32 @@ const AVIS_AVATARS = [
 
 function Hero() {
   return (
-    /* TASK 98 (retours propriétaire, MOBILE) : « l'image du hero, sur
-       mobile, doit être horizontale avec la même taille [que la
-       référence] » + « les éléments épinglés sur l'image ne doivent pas
-       couvrir le visage du personnage » + « utilise ton expertise pour
-       rendre le hero responsive » + « SURTOUT PAS le titre en dessous de
-       l'image » : (1) l'image mobile reste HORIZONTALE 4:3 PLEINE
-       LARGEUR de la colonne — les paliers qui la réduisaient à 65/60/55 %
-       (image flottante avec marges latérales) sont SUPPRIMÉS, seule la
-       compacité du TEXTE est resserrée sur les téléphones courts
-       (globals.css) ; (2) le BLOC D'AVIS est compacté sur mobile
-       (avatars 12 px, étoiles 10 px, texte 9 px replié sur 2 lignes →
-       bloc ~110 px) pour dégager le visage — vérité terrain OpenCV :
-       cheveux jusqu'à 55,5 % du cadre au crop 65 %, l'ancien bloc
-       (~147 px) démarrait à 50-55 % → chevauchait — désormais le bloc
-       démarre à 61-65 % du cadre → 19-33 px de dégagement mesurés ;
-       (3) l'ordre mobile est INCHANGÉ : TITRE → IMAGE → texte bas — le
-       titre reste AU-DESSUS de l'image. */
+    /* TASK 100 (retours propriétaire) : « enlève le badge d'avis client
+       qui est épinglé sur l'image dans le hero et mets-le plutôt
+       AU-DESSUS DU TITRE » + « sur mobile l'image doit être en PREMIÈRE
+       position dans la section, ensuite le titre, ensuite la
+       description, etc. » + « rassure-toi qu'il y a de l'espace entre
+       l'image et le titre, entre le titre et la description et entre la
+       description et le CTA sur mobile » : (1) le BLOC D'AVIS n'est plus
+       épinglé sur la photo (coin haut-droit) — il vit en FLUX
+       AU-DESSUS DU TITRE sur TOUTES les tailles : plus de contrainte de
+       coin ni de dégagement du visage, une ligne de texte ; pour que le
+       hero reste ENTIÈREMENT visible sans défilement (instruction
+       permanente) avec les ~70 px du badge en flux : badge compacté
+       < 640 px (avatars 14 px, étoiles 11 px, texte 9,5 px — paliers
+       2/3/≤340 px encore plus serrés dans globals.css), ratio 16:10
+       sur les téléphones ≤ 820 px de haut (globals.css), espacements
+       resserrés d'un cran (gap-5, pb-3, caption mt-3) ;
+       (2) ORDRE MOBILE INVERSÉ : IMAGE (order-1) → badge + TITRE
+       (order-2) → description + CTA (order-3) ;
+       (3) ESPACEMENTS mobile garantis : image→badge/titre = gap 20 px +
+       mt-2 (la plaque qui déborde de 12 px laisse ~16 px nets),
+       badge→titre = mb-2, titre→description = gap 20 px + mt-3,
+       description→CTA = mt-6. L'image horizontale PLEINE LARGEUR
+       (Task 98) est conservée. */
     <section
       id="hero"
-      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-4 pt-[76px] text-white lg:pb-2 lg:pt-28"
+      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-3 pt-[76px] text-white lg:pb-2 lg:pt-28"
     >
       {/* Nappes maison rouge/bleu (langage des sections noires du site) */}
       <div
@@ -333,13 +340,79 @@ function Hero() {
             exactement la valeur de la référence (était 24 px fixes) ;
             (c) marges description→CTA et CTA→ligne programme passent aux
             clamps fluides de la référence (voir hero-cta / hero-caption). */}
-        <div className="hero-grid grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-[clamp(1.25rem,2vw,2.25rem)]">
-          {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
+        <div className="hero-grid grid items-center gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-[clamp(1.25rem,2vw,2.25rem)]">
+          {/* ---------- Titre + badge d'avis (bureau : colonne gauche,
+              haut — mobile : APRÈS l'image, order-2) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
               texte sur les grands écrans — le texte reste ainsi TOUJOURS
               au-dessus d'elle, jamais sous son léger voile gris. */}
-          <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <div className="order-2 mt-2 lg:mt-0 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
+            {/* TASK 100 (instruction propriétaire) : le BLOC D'AVIS
+                clients n'est PLUS épinglé sur l'image — il vit en FLUX
+                AU-DESSUS DU TITRE, preuve sociale d'ouverture de la
+                colonne de texte (mobile comme bureau). Structure
+                conservée (Task 93) : avatars empilés + 5 étoiles jaunes
+                ligne 1, « +03 apprenants témoignent » ligne 2 DESSOUS
+                les étoiles, bloc entier = lien vers /resultats (nos 3
+                témoignages publiés). Plus de contrainte de coin ni de
+                dégagement du visage : tailles confortables sur toutes
+                tailles (avatars 20 px, étoiles 12 px, texte 10 px sur
+                UNE ligne — les replis/compactages de coin Task 98 sont
+                retirés) ; les téléphones courts compactent via les
+                paliers globals.css. NETTETÉ (Task 95, conservé) :
+                AUCUN transform permanent — l'entrée hero-avis-in se
+                termine sur transform: none, fond opaque bg-black/85
+                SANS backdrop-blur. Classe hero-avis : cible des paliers
+                de compacité (globals.css). */}
+            {/* TASK 100 : mb-2 / lg:mb-4 — l'espace entre le badge et le
+                titre ; avatars 14 px / étoiles 11 px / texte 9,5 px sur
+                mobile (badge en flux, léger compactage pour que le hero
+                tienne à l'écran — les téléphones courts compactent
+                davantage via les paliers globals.css). */}
+            <div className="hero-anim-avis hero-avis mb-2 w-fit lg:mb-4">
+              <Link
+                href="/resultats"
+                className="hero-avis-link flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
+              >
+                {/* Première ligne : avatars empilés (les 3 témoignages
+                    publiés) + 5 étoiles jaunes — TASK 100 : 14 px mobile /
+                    20 px ≥ 640 (badge en flux, léger compactage mobile). */}
+                <span className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="flex -space-x-1 sm:-space-x-1.5">
+                    {AVIS_AVATARS.map((a, i) => (
+                      <img
+                        key={a.src}
+                        src={a.src}
+                        alt=""
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        decoding="async"
+                        className="relative h-3.5 w-3.5 rounded-full border-[1.5px] border-black object-cover sm:h-5 sm:w-5"
+                        style={{ zIndex: 3 - i }}
+                      />
+                    ))}
+                  </span>
+                  <span className="flex items-center gap-0.5" aria-hidden="true">
+                    <EtoileAvis />
+                    <EtoileAvis />
+                    <EtoileAvis />
+                    <EtoileAvis />
+                    <EtoileAvis />
+                  </span>
+                </span>
+                {/* TASK 93 (instruction propriétaire) : le texte vit
+                    DESSOUS les étoiles (et plus sur la même ligne) —
+                    « +03 » : convention éditoriale du site (03 mois,
+                    03 séances…). TASK 100 : 9,5 px mobile / 10 px ≥ 640
+                    sur UNE ligne à toutes tailles. Classe hero-avis-text :
+                    cible des paliers de compacité (globals.css). */}
+                <span className="hero-avis-text text-[9.5px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[10px]">
+                  +03 apprenants témoignent
+                </span>
+              </Link>
+            </div>
             {/* TASK 97 (retour propriétaire : « le titre est trop
                 petit, je t'avais dit de l'augmenter ») : palier
                 1,2 rem + 3,4 vw, plafond 4,5 rem (72 px — était
@@ -362,12 +435,15 @@ function Hero() {
             </h1>
           </div>
 
-          {/* ---------- Bloc visuel : plaque + image + avis épinglé ----------
+          {/* ---------- Bloc visuel : plaque + image + badge nom ----------
+              TASK 100 : sur MOBILE l'image est en PREMIÈRE position
+              (order-1) — IMAGE → badge + titre → description → CTA.
               Enveloppe : exactement la largeur de l'image visible — la
-              plaque (-inset-3) et l'avis épinglé se réfèrent à l'IMAGE
-              elle-même. Classe hero-visual : cible des paliers de
-              compacité (globals.css). */}
-          <div className="hero-visual order-2 mt-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-3">
+              plaque (-inset-3) et le badge nom se réfèrent à l'IMAGE
+              elle-même (le bloc d'avis vit désormais AU-DESSUS DU TITRE).
+              Classe hero-visual : cible des paliers de compacité
+              (globals.css). */}
+          <div className="hero-visual order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-3">
             {/* hero-wrap — w-full sur mobile/tablette (pleine largeur de
                 colonne) ; au BUREAU, la largeur est plafonnée par la
                 HAUTEUR d'écran disponible (règle #hero .hero-wrap dans
@@ -375,7 +451,7 @@ function Hero() {
                 entière et reste ENTIÈREMENT visible sans défilement
                 quelle que soit la hauteur d'écran. Les paliers de
                 compacité (globals.css) règlent SA largeur sur les petits
-                écrans — la plaque, l'avis et le badge suivent l'image. */}
+                écrans — la plaque et le badge suivent l'image. */}
             <div className="hero-wrap relative mx-auto w-full">
               {/* PLAQUE GRISE derrière l'image — animation 0-1 s : elle
                   surgit sur place depuis un point, en grossissant
@@ -421,10 +497,11 @@ function Hero() {
                   (b) ZOOM AU SURVOL : group sur la figure + img-zoom sur
                   l'image (scale 1,04, 800 ms — règle .group:hover .img-zoom
                   existante, désactivée au tactile et en reduced-motion).
-                  L'AVIS ÉPINGLÉ et le badge nom vivent HORS de la figure
-                  (frères de .hero-anim-img) : ils ne bougent PAS quand la
-                  photo zoome — l'avis reste épinglé au coin haut-droit,
-                  exactement comme avant. */}
+                  TASK 100 : seul le BADGE NOM « Stevens AKPOVI » vit
+                  encore HORS de la figure (frère de .hero-anim-img) : il
+                  ne bouge PAS quand la photo zoome — le bloc d'avis vit
+                  désormais AU-DESSUS DU TITRE, dans la colonne de
+                  texte, hors du zoom. */}
               <div className="hero-anim-img">
                 <figure
                   className="group relative aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:aspect-[4/5] lg:rounded-[1.75rem]"
@@ -452,88 +529,15 @@ function Hero() {
                 </span>
               </span>
 
-              {/* BLOC D'AVIS ÉPINGLÉ — TASK 97 (retours propriétaire :
-                  « l'image doit être centrée dans le placeholder » +
-                  « le bloc ne couvre pas la personne ») : épinglé DANS
-                  la photo, angle SUPÉRIEUR DROIT, RESSERRÉ vers le coin
-                  (right-3/top-3 mobile 12 px, lg:right-4/lg:top-4
-                  bureau 16 px — 6 px sur écran bureau ≤ 740 px). Avec le
-                  cadrage recentré (50 %) la tête vit au centre-haut du
-                  cadre : le bloc reste dans le MUR VIDE du coin
-                  haut-droit, au-dessus du sommet du crâne — le bord
-                  gauche du bloc reste au-dessus de la ligne de cheveux
-                  (vérifié au navigateur multi-viewports). Contenu
-                  compacté sur mobile (avatars 16 px / texte 9,5 px,
-                  re-passés à 20 px / 10 px dès 640 px). NETTETÉ
-                  (Task 95, conservé) : AUCUN transform permanent —
-                  l'animation d'arrivée hero-throw-avis se termine sur
-                  transform: none, fond opaque bg-black/85 SANS
-                  backdrop-blur. Structure conservée (Task 93) : avatars
-                  empilés + 5 étoiles jaunes ligne 1, « +03 apprenants
-                  témoignent » ligne 2 DESSOUS les étoiles, lien
-                  /resultats. Classe hero-avis : cible des paliers de
-                  compacité (globals.css). */}
-              <div className="hero-anim-avis hero-avis absolute right-3 top-3 z-10 w-fit lg:right-4 lg:top-4">
-                  <Link
-                    href="/resultats"
-                    className="hero-avis-link flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
-                  >
-                    {/* Première ligne : avatars empilés (les 3
-                        témoignages publiés) + 5 étoiles jaunes — TASK 98 :
-                        taille compacte sur mobile (avatars 12 px, 20 px
-                        ≥ 640 px) pour que le bloc tienne le coin haut-droit
-                        sans toucher le visage. */}
-                    <span className="flex items-center gap-1.5 sm:gap-2">
-                      <span className="flex -space-x-1 sm:-space-x-1.5">
-                        {AVIS_AVATARS.map((a, i) => (
-                          <img
-                            key={a.src}
-                            src={a.src}
-                            alt=""
-                            width={20}
-                            height={20}
-                            loading="lazy"
-                            decoding="async"
-                            className="relative h-3 w-3 rounded-full border-[1.5px] border-black object-cover sm:h-5 sm:w-5"
-                            style={{ zIndex: 3 - i }}
-                          />
-                        ))}
-                      </span>
-                      <span className="flex items-center gap-0.5" aria-hidden="true">
-                        <EtoileAvis />
-                        <EtoileAvis />
-                        <EtoileAvis />
-                        <EtoileAvis />
-                        <EtoileAvis />
-                      </span>
-                    </span>
-                    {/* TASK 93 (instruction propriétaire) : le texte vit
-                        DESSOUS les étoiles (et plus sur la même ligne) —
-                        « +03 » : convention éditoriale du site (03 mois,
-                        03 séances…). TASK 98 : sur MOBILE le texte passe
-                        à 9 px et se REPLIE sur 2 lignes (« +03 apprenants »
-                        / « témoignent ») pour tenir le bloc dans le coin
-                        haut-droit SANS toucher le visage — vérité terrain
-                        OpenCV : les cheveux atteignent 55,5 % du cadre au
-                        crop 65 %, l'ancien bloc d'une ligne (~147 px)
-                        démarrait à 50-55 % du cadre sur les téléphones
-                        320-390 px → il chevauchait la tête ; le bloc
-                        compact (~110 px) démarre à 61-65 % → 19-33 px de
-                        dégagement. ≥ 640 px : texte 10 px sur une ligne
-                        (comme avant). Classe hero-avis-text : cible du
-                        palier ≤ 340 px (globals.css). */}
-                    <span className="hero-avis-text max-w-[4.5rem] text-[9px] font-medium leading-[1.35] tracking-[0.02em] text-white sm:max-w-none sm:text-[10px] sm:leading-[1.4]">
-                      +03 apprenants témoignent
-                    </span>
-                  </Link>
-              </div>
             </div>
           </div>
 
           {/* ---------- Texte bas : sous-titre, CTA, ligne programme
               (bureau : colonne gauche, rangée 2 — TASK 97 : collé SOUS
-              le titre grâce aux rangées [auto_1fr] ; mobile : après
-              l'image).
+              le titre grâce aux rangées [auto_1fr] ; mobile : APRÈS le
+              titre — TASK 100 : ordre IMAGE → badge + TITRE →
+              DESCRIPTION + CTA, espacements garantis image→titre,
+              titre→description, description→CTA).
               lg:relative + lg:z-10 : voir bloc titre — le texte reste
               au-dessus du débord gauche de la plaque carrée.
               TASK 94 : classes hero-bas / hero-desc — cibles des
@@ -548,7 +552,7 @@ function Hero() {
               En 03 mois, transforme ton anglais que tu comprends en anglais
               que tu oses vraiment parler avec confiance.
             </p>
-            <div className="hero-line hero-cta mt-5 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
+            <div className="hero-line hero-cta mt-6 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
                 <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
               </span>
@@ -557,7 +561,7 @@ function Hero() {
                 classe hero-caption : cible des paliers de compacité
                 (globals.css, téléphones courts). */}
             <p
-              className="hero-line hero-caption t-caption mt-4 lg:mt-[clamp(0.5rem,1.6vw,1.25rem)] text-white/75"
+              className="hero-line hero-caption t-caption mt-3 lg:mt-[clamp(0.5rem,1.6vw,1.25rem)] text-white/75"
               style={{ animationDelay: "1040ms" }}
             >
               {OFFRE.resumeSousCta}

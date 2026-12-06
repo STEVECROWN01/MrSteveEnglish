@@ -620,10 +620,18 @@
       opacity: 1;
     }
   }
-  @keyframes hero-throw-avis {
+  /* TASK 100 : le bloc d'avis vit désormais AU-DESSUS DU TITRE (en
+     flux, dans la colonne de texte — plus épinglé sur l'image) : sa
+     chorégraphie d'ouverture appartient à la famille .hero-line —
+     fondu + montée légère, délai 150 ms (il ouvre la colonne de texte,
+     avant la cascade des mots du titre). L'ancien « jeté » Task 92/95
+     (translateY(-46px) scale(1.6) rotate(-10deg) — un élément lancé
+     SUR la photo) est retiré avec l'épinglage. L'état final reste
+     transform: none (netteté Task 95). */
+  @keyframes hero-avis-in {
     from {
       opacity: 0;
-      transform: translateY(-46px) scale(1.6) rotate(-10deg);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -649,8 +657,12 @@
   .hero-anim-name {
     animation: hero-name-in 0.6s ease-out 2s both;
   }
+  /* TASK 100 : base opacity 0 + forwards, comme .hero-line (état
+     d'avant-animation) ; prefers-reduced-motion l'affiche immédiatement
+     (bloc .hero-anim-avis ci-dessous dans la garde reduced-motion). */
   .hero-anim-avis {
-    animation: hero-throw-avis 1s cubic-bezier(0.34, 1.56, 0.64, 1) 2s both;
+    opacity: 0;
+    animation: hero-avis-in 600ms var(--ease-std) 150ms forwards;
   }
   .hero-word {
     display: inline-block;
@@ -1205,14 +1217,18 @@ body[data-listbox-open] .sticky-cta {
    moins hauts, la photo horizontale se réduit en largeur (elle reste
    ENTIÈRE — simple réduction, jamais de rognage), le titre, le
    sous-titre et les marges se resserrent par paliers ; la plaque
-   (w-fit) et le bloc d'avis épinglé suivent l'image.
+   (w-fit) suit l'image.
+   TASK 100 : le bloc d'avis vit AU-DESSUS DU TITRE en flux (plus
+   épinglé sur la photo) — les paliers compactent LE BADGE (avatars,
+   étoiles, texte, marge basse) au lieu de le caler au coin, pour que
+   le hero reste ENTIÈREMENT visible sur les téléphones courts.
    Le bloc vit HORS de tout @layer (comme la référence) : un CSS
    non layeré l'emporte sur tous les styles layerés — utilitaires
    Tailwind compris. Structure ciblée : #hero (section) >
    .hero-visual (wrapper image) > figure (photo unifiée Task 95 :
    ratio 4:3 mobile / 4:5 bureau, même image que le hero pre-launch) ; .hero-bas (texte bas), .hero-desc
-   (sous-titre), .hero-avis / .hero-avis-link (bloc d'avis
-   épinglé sur la photo). — */
+   (sous-titre), .hero-avis / .hero-avis-link (bloc d'avis en flux
+   au-dessus du titre, dans la colonne de texte). — */
 /* TÉLÉPHONES ÉTROITS (≤ 400 px) — TASK 96 : le plancher 2 rem du titre
    de base (+ 3,2 vw) fait déborder le hero empilé sur les téléphones
    étroits (mesuré : +11 px à 390×844, +49 px à 360×780 — la 1re phrase
@@ -1226,28 +1242,47 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 
+/* TÉLÉPHONES (≤ 480 px) PEU HAUTS (hauteur ≤ 820 px : 360×780,
+   375×667, 390×640…) — TASK 100 : le bloc d'avis vit désormais EN
+   FLUX AU-DESSUS DU TITRE (~70 px de contenu ajouté à la pile) — le
+   ratio de la photo passe de 4:3 à 16:10 (MÊME mécanisme que les
+   paliers Task 98, PLEINE LARGEUR conservée, simplement moins haute
+   — la référence rend son image mobile ~197 px de haut à 350 px de
+   large) pour que TOUT le hero tienne à l'écran ; les téléphones
+   hauts (390×844, 412×883…) gardent le 4:3 intégral. */
+@media (max-width: 480px) and (max-height: 820px) {
+  #hero .hero-anim-img figure {
+    aspect-ratio: 1.6; /* 16:10 — forme décimale : lightningcss laisse tomber « 16/10 » sans espaces */
+  }
+}
+
 /* Palier 1 — téléphones courts (hauteur ≤ 700 px : 360×640,
    375×667, 390×640…) : TASK 98 (retour propriétaire : « l'image du
    hero, sur mobile, doit être horizontale avec la même taille [que la
    référence] ») : l'image reste PLEINE LARGEUR (les anciens paliers
    qui la réduisaient à 65 % — image flottante avec marges — sont
    SUPPRIMÉS) ; pour que TOUT le hero tienne à l'écran SANS toucher à
-   sa largeur, le ratio de la photo passe de 4:3 à 16:10 sur ces
-   écrans courts (image horizontale pleine largeur, simplement moins
-   haute) ; le TEXTE se resserre aussi (padding haut réduit, titre au
-   plancher 1,5 rem) ; l'écart titre→image ne descend JAMAIS sous
-   14 px — la plaque grise déborde de 12 px au-dessus de la photo et
-   ne doit pas toucher la ligne machine à écrire. */
+   sa largeur, le ratio de la photo passe au 16:9 NATIF de la référence
+   (la référence mobile rend l'image maître 1672×941 en h-auto —
+   Task 100 : le badge d'avis en flux au-dessus du titre ajoute ~50 px,
+   le cran 16:10 ne suffit plus) ; le TEXTE se resserre aussi (padding
+   haut réduit, titre au plancher 1,5 rem) ; TASK 100 (ordre inversé
+   IMAGE → TITRE) : l'écart image→texte ne descend JAMAIS sous 14 px
+   nets — la plaque grise (débord réduit à 6 px sur ce palier) ne doit
+   pas toucher le badge d'avis / le titre. */
 @media (max-width: 480px) and (max-height: 700px) {
   #hero .hero-anim-img figure {
-    aspect-ratio: 1.6;
+    aspect-ratio: 1.778; /* 16:9 — ratio natif de la référence mobile (1672×941) — forme décimale (lightningcss laisse tomber « 16/9 » sans espaces) */
   }
   #hero {
     padding-top: 64px;
     padding-bottom: 8px;
   }
+  #hero .hero-wrap > div.absolute {
+    inset: -6px; /* plaque : débord 12 → 6 px sur ce palier court */
+  }
   #hero .hero-grid {
-    gap: 0.875rem;
+    gap: 0.75rem;
   }
   #hero .hero-visual {
     margin-top: 0.125rem;
@@ -1257,34 +1292,45 @@ body[data-listbox-open] .sticky-cta {
     font-size: clamp(1.5rem, 0.9rem + 3vw, 1.75rem);
   }
   #hero .hero-desc {
-    line-height: 1.45;
+    line-height: 1.4;
   }
   #hero .hero-bas {
     margin-top: 0.375rem;
   }
   #hero .hero-cta {
-    margin-top: 0.75rem;
+    margin-top: 0.625rem;
   }
   #hero .hero-caption {
-    margin-top: 0.5rem;
+    margin-top: 0.375rem;
+  }
+  /* TASK 100 : le badge d'avis mobile (avatars 14 px, texte 9,5 px,
+     définis dans le JSX) est déjà compact — les paliers 2/3/≤340 px
+     ci-dessous le resserrent encore pour les téléphones les plus
+     courts. Sa marge basse est réduite d'un cran sur ce palier. */
+  #hero .hero-avis {
+    margin-bottom: 0.25rem;
   }
 }
 /* Palier 2 — très petits téléphones (≤ 620 px de haut, ex. 320×568)
    et écrans très étroits (≤ 300 px — écran de couverture Galaxy
-   Fold) : image TOUJOURS pleine largeur au ratio 16:10 (encore un peu
-   de hauteur gagnée), texte au maximum resserré (titre au plancher
-   1,25 rem, écart titre→image 14 px minimum) ; l'avis épinglé se
-   resserre à 8 px du coin. */
+   Fold) : image TOUJOURS pleine largeur au ratio 16:9 natif (le cran
+   extrême du Task 100 — le badge en flux exige la hauteur), texte au
+   maximum resserré (titre au plancher 1,25 rem, écart image→texte
+   14 px minimum) ; le badge d'avis en flux se compacte d'un cran
+   (avatars 12 px, texte 9 px). */
 @media (max-width: 480px) and (max-height: 620px), (max-width: 300px) {
   #hero .hero-anim-img figure {
-    aspect-ratio: 1.6; /* 16:10 — forme décimale : le compilateur CSS (lightningcss) laisse tomber « 16/10 » sans espaces, la valeur décimale équivalente passe */
+    aspect-ratio: 1.778; /* 16:9 natif — forme décimale (lightningcss laisse tomber « 16/9 » sans espaces) */
   }
   #hero {
     padding-top: 64px;
     padding-bottom: 2px;
   }
+  #hero .hero-wrap > div.absolute {
+    inset: -6px;
+  }
   #hero .hero-grid {
-    gap: 0.875rem;
+    gap: 0.75rem;
   }
   #hero .hero-visual {
     margin-top: 0;
@@ -1305,9 +1351,20 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-caption {
     margin-top: 0.5rem;
   }
+  /* TASK 100 : badge d'avis (en flux) — compactage du palier 2. */
   #hero .hero-avis {
-    top: 8px;
-    right: 8px;
+    margin-bottom: 0.375rem;
+  }
+  #hero .hero-avis img {
+    height: 12px;
+    width: 12px;
+  }
+  #hero .hero-avis svg {
+    height: 10px;
+    width: 10px;
+  }
+  #hero .hero-avis-text {
+    font-size: 9px;
   }
 }
 /* Palier 3 — iPhone SE 1re génération et équivalents (320×568) :
@@ -1326,18 +1383,14 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-bas {
     margin-top: 0.125rem;
   }
-  #hero .hero-avis {
-    top: 8px;
-    right: 8px;
-  }
+  /* TASK 100 : le badge en flux hérite du compactage du palier 2 —
+     plus AUCUN positionnement top/right (l'épinglage est retiré). */
 }
 /* TASK 98 — PALIER ULTRA-COMPACT (≤ 340 px de large, ex. 320×568,
-   Galaxy Fold fermé) : le bloc d'avis se réduit d'un cran DE PLUS
-   (avatars 10 px, étoiles 9 px, texte 8,5 px sur 2 lignes → bloc
-   ~90 px) pour garder son dégagement du visage sur l'image la plus
-   étroite — vérité terrain OpenCV : les cheveux atteignent 55,5 % du
-   cadre au crop 65 % → sur une image de 250-280 px, le bloc de 90 px
-   démarre à ~60 % du cadre → dégagement préservé. AUCUN scale() /
+   Galaxy Fold fermé) : le badge d'avis (désormais en flux au-dessus
+   du titre — Task 100) se réduit d'un cran DE PLUS (avatars 10 px,
+   étoiles 9 px, texte 8,5 px) pour que le hero reste entièrement
+   visible sur l'écran le plus étroit. AUCUN scale() /
    transform permanent (leçon netteté Task 95). */
 @media (max-width: 340px) {
   #hero .hero-avis img {
@@ -1350,7 +1403,6 @@ body[data-listbox-open] .sticky-cta {
   }
   #hero .hero-avis-text {
     font-size: 8.5px;
-    max-width: 3.75rem;
   }
 }
 /* TABLETTE (640–1023 px) — TASK 95 : l'image 4:3 pleine largeur ferait
@@ -1378,7 +1430,8 @@ body[data-listbox-open] .sticky-cta {
    2,4 vw et plafond 2,75 rem (était 2,25) — +22 % mesuré à 1280×720
    (36 → 44 px) ; l'image plus étroite (45 % de la colonne, comme la
    référence) libère la colonne du titre : tout tient toujours.
-   Épinglage du bloc d'avis resserré à 6 px du coin sur ces écrans. */
+   TASK 100 : le badge d'avis vit en flux au-dessus du titre (plus
+   d'épinglage au coin — la règle top/right de ce palier est retirée). */
 @media (min-width: 1024px) and (max-height: 740px) {
   #hero h1 {
     font-size: clamp(1.5rem, 1.05rem + 2.4vw, 2.75rem);
@@ -1386,42 +1439,88 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-desc {
     line-height: 1.45;
   }
-  #hero .hero-avis {
-    top: 6px;
-    right: 6px;
-  }
 }
-/* BUREAU INTERMÉDIAIRE (hauteur 741–860 px) — TASK 97 (retour
+/* BUREAU INTERMÉDIAIRE (hauteur 741–880 px) — TASK 97 (retour
    propriétaire : « le titre est trop petit, je t'avais dit de
-   l'augmenter ») : pente portée à 3,4 vw (plafond 4 rem) — 63-64 px
+   l'augmenter ») : pente 3,4 vw (plafond 4 rem) — 63-64 px
    mesurés à 1366×768/1440×820 (était 58 px, +10 %) ; la colonne du
    titre est PLUS LARGE depuis que l'image a pris le format de la
    référence (45 % de la colonne) : titre agrandi, description collée
    sous le titre (rangées auto_1fr), le hero reste ENTIÈREMENT
-   visible (mesuré navigateur, marge ≥ 20 px). */
+   visible (mesuré navigateur, marge ≥ 20 px).
+   TASK 100 : le badge d'avis en flux AU-DESSUS DU TITRE ajoute ~66 px
+   à la colonne texte, qui devient plus haute que l'image sur ces
+   bureaux → plafond ABAISSÉ 4,25 → 3,875 rem (62 px) + ensemble
+   compacte TASK 100 ci-dessous : le hero reste entièrement visible
+   (l'instruction permanente « aucun contenu ne doit être caché pour
+   nécessiter un scroll » prime, comme l'autorisation propriétaire
+   Task 95 : « si la taille du titre ne permet pas que tout soit
+   visible, il faut la revoir — mais pas trop diminuer »). */
 @media (min-width: 1024px) and (min-height: 741px) and (max-height: 880px) {
   #hero h1 {
-    font-size: clamp(1.75rem, 1.2rem + 3.7vw, 4.25rem);
+    font-size: clamp(1.75rem, 1.2rem + 3.7vw, 3.875rem);
   }
   #hero .hero-desc {
     line-height: 1.5;
   }
 }
+/* TASK 100 — ENSEMBLE COMPACTE « BUREAU CONTRAINT » (hauteur ≤ 1050 px) :
+   le badge d'avis en flux au-dessus du titre ajoute ~66 px à la colonne
+   texte — sur les bureaux peu hauts (768-1050 px) elle dépassait
+   l'image et le hero débordait l'écran (+44 px mesurés à 1366×768,
+   +22 à 1440×900, +66 à 1536×864, +16 à 1680×1050) : badge compacté
+   (avatars 14 px, texte 9,5 px, marge 12 px), rythme resserré d'un
+   cran (row-gap 20 px au lieu du clamp 2vw 25-36 px, CTA 16 px,
+   caption 14 px) et padding haut 96 px (lg:pt-24). Les bureaux hauts
+   (≥ 1051 px — 1920×1080, 1920×1200…) gardent le rythme AÉRÉ de la
+   référence (Task 99). */
+@media (min-width: 1024px) and (max-height: 1050px) {
+  #hero {
+    padding-top: 96px;
+  }
+  #hero .hero-grid {
+    row-gap: 20px;
+  }
+  #hero .hero-cta {
+    margin-top: 16px;
+  }
+  #hero .hero-caption {
+    margin-top: 14px;
+  }
+  #hero .hero-avis {
+    margin-bottom: 12px;
+  }
+  #hero .hero-avis img {
+    height: 14px;
+    width: 14px;
+  }
+  #hero .hero-avis svg {
+    height: 11px;
+    width: 11px;
+  }
+  #hero .hero-avis-text {
+    font-size: 9.5px;
+  }
+}
 /* TASK 99 (retour propriétaire : « le titre, encore un peu plus
-   grand ») : NOUVEAU palier bureau GRAND (hauteur ≥ 881 px — la
-   majorité des écrans bureau) : pente 3,7 vw, plafond 5 rem
+   grand ») : palier bureau GRAND : pente 3,7 vw, plafond 5 rem
    (80 px — était 4,5 rem/72 px) : +11 % mesurés à 1920×1080,
    +6 % à 1440×900. MESURÉ EXACT : 1920×1080, 1920×1200,
-   1680×1050, 1440×900 (section = viewport exact). Le palier
-   intermédiaire ci-dessus est ÉTENDU 741-880 px (était 860) avec
-   plafond ABAISSÉ 4,25 rem (était 4,5) — SANS ça, le titre
-   72-76 px faisait déborder le hero de +20 px à 1536×864 et
-   +29 px à 1440×820 (mesuré navigateur) : cap 4,25 rem → tout
-   rentre (864/820 vérifiés fits=true). Les paliers CONTRAINTS
-   restent inchangés (bureau ≤ 740 px de haut, tablette, mobile —
-   équilibre Task 94/98) : le hero reste ENTIÈREMENT visible
-   partout, vérifié au navigateur multi-viewports. */
-@media (min-width: 1024px) and (min-height: 881px) {
+   1680×1050, 1440×900 (section = viewport exact).
+   TASK 100 : le palier est SCINDÉ en 881-950 (plafond 4,25 rem +
+   ensemble compacte ci-dessus — le badge en flux sinon faisait déborder
+   1440×900/1600×900) et ≥ 951 (plafond 5 rem intégral, rythme de la
+   référence). Le palier intermédiaire ci-dessus (741-880) est
+   abaissé à 3,875 rem pour la même raison. Les paliers CONTRAINTS
+   restent (bureau ≤ 740 px de haut, tablette, mobile — équilibre
+   Task 94/98) : le hero reste ENTIÈREMENT visible partout, vérifié
+   au navigateur multi-viewports. */
+@media (min-width: 1024px) and (min-height: 881px) and (max-height: 950px) {
+  #hero h1 {
+    font-size: clamp(2rem, 1.2rem + 3.7vw, 4.25rem);
+  }
+}
+@media (min-width: 1024px) and (min-height: 951px) {
   #hero h1 {
     font-size: clamp(2rem, 1.2rem + 3.7vw, 5rem);
   }
