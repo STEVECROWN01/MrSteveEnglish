@@ -1303,12 +1303,26 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-caption {
     margin-top: 0.375rem;
   }
-  /* TASK 100 : le badge d'avis mobile (avatars 14 px, texte 9,5 px,
-     définis dans le JSX) est déjà compact — les paliers 2/3/≤340 px
-     ci-dessous le resserrent encore pour les téléphones les plus
-     courts. Sa marge basse est réduite d'un cran sur ce palier. */
+  /* TASK 101 — PALIER 1 : le rythme de la base (badge 20 px + mb 12 px
+     + caption mt 16 px) est trop riche pour ces écrans courts —
+     compactage de survie : badge à mi-taille (avatars 16 px, étoiles
+     10 px, texte 9,5 px), marge badge→titre au PLANCHER MOBILE de la
+     référence (0,375rem = 6 px — la propre valeur de plancher du mt
+     étoiles→titre du hero de référence). L'image reste PLEINE LARGEUR
+     au 16:9 natif. */
   #hero .hero-avis {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.375rem;
+  }
+  #hero .hero-avis img {
+    height: 16px;
+    width: 16px;
+  }
+  #hero .hero-avis svg {
+    height: 10px;
+    width: 10px;
+  }
+  #hero .hero-avis-text {
+    font-size: 9.5px;
   }
 }
 /* Palier 2 — très petits téléphones (≤ 620 px de haut, ex. 320×568)
@@ -1340,7 +1354,7 @@ body[data-listbox-open] .sticky-cta {
     font-size: clamp(1.25rem, 0.55rem + 3vw, 1.6rem);
   }
   #hero .hero-desc {
-    line-height: 1.3;
+    line-height: 1.25;
   }
   #hero .hero-bas {
     margin-top: 0.25rem;
@@ -1464,42 +1478,27 @@ body[data-listbox-open] .sticky-cta {
     line-height: 1.5;
   }
 }
-/* TASK 100 — ENSEMBLE COMPACTE « BUREAU CONTRAINT » (hauteur ≤ 1050 px) :
-   le badge d'avis en flux au-dessus du titre ajoute ~66 px à la colonne
-   texte — sur les bureaux peu hauts (768-1050 px) elle dépassait
-   l'image et le hero débordait l'écran (+44 px mesurés à 1366×768,
-   +22 à 1440×900, +66 à 1536×864, +16 à 1680×1050) : badge compacté
-   (avatars 14 px, texte 9,5 px, marge 12 px), rythme resserré d'un
-   cran (row-gap 20 px au lieu du clamp 2vw 25-36 px, CTA 16 px,
-   caption 14 px) et padding haut 96 px (lg:pt-24). Les bureaux hauts
-   (≥ 1051 px — 1920×1080, 1920×1200…) gardent le rythme AÉRÉ de la
-   référence (Task 99). */
+/* TASK 101 — ENSEMBLE « BUREAU CONTRAINT » (hauteur ≤ 1050 px) :
+   instruction propriétaire : « le titre, la description, le CTA, le
+   texte en dessous, c'est trop coincé, il n'y a même pas d'espace qui
+   les sépare. Il faut une organisation visuelle très professionnelle ».
+   L'ANCIEN compactage du rythme (row-gap 20 px, CTA 16, caption 14,
+   badge 14/11/9,5 px — créé Task 100 pour loger le badge en flux) est
+   SUPPRIMÉ : le RYTHME FLUIDE DE LA RÉFÉRENCE (gap-y
+   clamp(1.25rem,2vw,2.25rem) + CTA mt clamp(0.625rem,2vw,1.4rem) +
+   caption mt clamp(0.5rem,1.6vw,1.25rem) + badge TAILLE RÉFÉRENCE
+   20/12/10-11 px) s'applique désormais à TOUTES les hauteurs de
+   bureau — EXACTEMENT comme le hero de référence, qui ne resserre
+   JAMAIS son rythme textuel (ses propres paliers de compacité ne
+   touchent ni marges ni badge, seulement la PHOTO et l'interligne).
+   Seul le PADDING HAUT passe à 96 px (le cran Task 100 qui dégage le
+   header fixe) pour conserver la contrainte permanente « hero
+   entièrement visible sans défilement ». Budget MESURÉ en navigateur
+   avant recette : 1366×768 → colonne texte 657 px ≤ 768-96-8 = 664 ;
+   1024×768 → 625 ≤ 664 ; 1440×820 → 761 ≤ 820 ; 1600×900 → 703 ≤ 796. */
 @media (min-width: 1024px) and (max-height: 1050px) {
   #hero {
     padding-top: 96px;
-  }
-  #hero .hero-grid {
-    row-gap: 20px;
-  }
-  #hero .hero-cta {
-    margin-top: 16px;
-  }
-  #hero .hero-caption {
-    margin-top: 14px;
-  }
-  #hero .hero-avis {
-    margin-bottom: 12px;
-  }
-  #hero .hero-avis img {
-    height: 14px;
-    width: 14px;
-  }
-  #hero .hero-avis svg {
-    height: 11px;
-    width: 11px;
-  }
-  #hero .hero-avis-text {
-    font-size: 9.5px;
   }
 }
 /* TASK 99 (retour propriétaire : « le titre, encore un peu plus

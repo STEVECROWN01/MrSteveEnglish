@@ -245,16 +245,22 @@ function HeroWords({ text, base }: { text: string; base: number }) {
 }
 
 /* Étoile d'avis — remplie, jaune (même teinte #FACC15 que la référence).
-   TASK 100 : 11 px mobile / 12 px ≥ 640 (le badge vit en flux au-dessus
-   du titre — compactage léger pour que le hero tienne à l'écran) — le
-   svg garde son viewBox 24 et se met à l'échelle par width/height CSS. */
+   TASK 101 (instruction propriétaire : « le badge d'avis… je veux que
+   ça soit AGRANDI exactement comme dans le projet de référence ») :
+   TAILLES EXACTES de la référence (PreuveSocialeAvis — étoiles h-3 w-3,
+   12 px) sur TOUTES les tailles, mobile compris — la référence ne
+   compacte jamais ses étoiles ; seuls les téléphones les plus courts
+   (paliers globals.css ≤ 620 px de haut / ≤ 340 px de large) gardent
+   un compactage de survie (contrainte permanente « hero entièrement
+   visible »). Le svg garde son viewBox 24, mis à l'échelle par
+   width/height CSS. */
 function EtoileAvis() {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="#FACC15"
       aria-hidden="true"
-      className="h-[11px] w-[11px] sm:h-3 sm:w-3"
+      className="h-3 w-3"
     >
       <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
     </svg>
@@ -365,35 +371,57 @@ function Hero() {
                 termine sur transform: none, fond opaque bg-black/85
                 SANS backdrop-blur. Classe hero-avis : cible des paliers
                 de compacité (globals.css). */}
-            {/* TASK 100 : mb-2 / lg:mb-4 — l'espace entre le badge et le
-                titre ; avatars 14 px / étoiles 11 px / texte 9,5 px sur
-                mobile (badge en flux, léger compactage pour que le hero
-                tienne à l'écran — les téléphones courts compactent
-                davantage via les paliers globals.css). */}
-            <div className="hero-anim-avis hero-avis mb-2 w-fit lg:mb-4">
+            {/* TASK 101 (instructions propriétaire : « le titre, la
+                description, le CTA, le texte en dessous, c'est trop
+                coincé, il n'y a pas d'aération — organisation visuelle
+                très professionnelle » + « le badge d'avis… AGRANDI
+                exactement comme dans le projet de référence ») :
+                AGRANDI AUX TAILLES EXACTES de la référence
+                (PreuveSocialeAvis) — avatars 20 px (h-5 w-5, TOUTES
+                tailles — la référence ne les compacte jamais), étoiles
+                12 px, texte 10 px / 11 px ≥ 640 — ET même RANGEMENT que
+                la référence : avatars empilés à GAUCHE | fin trait
+                vertical de séparation (divide-x, 6-8 px chaque côté) |
+                groupe droite = 5 étoiles JAUNES ligne 1, texte
+                « +03 apprenants témoignent » DESSOUS les étoiles.
+                Marge badge→titre : clamp de la référence (mt des étoiles
+                → titre chez elle : 0,375rem→1,2vw→1,05rem = 16,4 px à
+                1366) ; mobile mb-3 (12 px). Le compactage de survie ne
+                vit plus que dans les paliers globals.css des téléphones
+                courts. */}
+            <div className="hero-anim-avis hero-avis mb-3 w-fit lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
               <Link
                 href="/resultats"
-                className="hero-avis-link flex w-fit flex-col items-start gap-1 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
+                className="hero-avis-link flex w-fit items-center divide-x divide-white/25 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
               >
-                {/* Première ligne : avatars empilés (les 3 témoignages
-                    publiés) + 5 étoiles jaunes — TASK 100 : 14 px mobile /
-                    20 px ≥ 640 (badge en flux, léger compactage mobile). */}
-                <span className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="flex -space-x-1 sm:-space-x-1.5">
-                    {AVIS_AVATARS.map((a, i) => (
-                      <img
-                        key={a.src}
-                        src={a.src}
-                        alt=""
-                        width={20}
-                        height={20}
-                        loading="lazy"
-                        decoding="async"
-                        className="relative h-3.5 w-3.5 rounded-full border-[1.5px] border-black object-cover sm:h-5 sm:w-5"
-                        style={{ zIndex: 3 - i }}
-                      />
-                    ))}
-                  </span>
+                {/* Avatars empilés (les 3 témoignages publiés) —
+                    TAILLE RÉFÉRENCE : 20 px à TOUTES les tailles
+                    d'écran, chevauchement -space-x-1.5, padding 8 px
+                    avant le trait vertical (pr-2 = pl-2 du groupe
+                    droite). */}
+                <span className="flex -space-x-1.5 pr-2">
+                  {AVIS_AVATARS.map((a, i) => (
+                    <img
+                      key={a.src}
+                      src={a.src}
+                      alt=""
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
+                      className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+                      style={{ zIndex: 3 - i }}
+                    />
+                  ))}
+                </span>
+                {/* Groupe droite (comme la référence) : 5 étoiles
+                    jaunes ligne 1 + le texte DESSOUS les étoiles
+                    (instruction Task 93 conservée) — tailles texte
+                    10 px / 11 px ≥ 640 = exactement la référence
+                    (text-[10px] sm:text-[11px]). Classe
+                    hero-avis-text : cible des paliers de compacité
+                    (globals.css). */}
+                <span className="flex flex-col items-start pl-2">
                   <span className="flex items-center gap-0.5" aria-hidden="true">
                     <EtoileAvis />
                     <EtoileAvis />
@@ -401,15 +429,9 @@ function Hero() {
                     <EtoileAvis />
                     <EtoileAvis />
                   </span>
-                </span>
-                {/* TASK 93 (instruction propriétaire) : le texte vit
-                    DESSOUS les étoiles (et plus sur la même ligne) —
-                    « +03 » : convention éditoriale du site (03 mois,
-                    03 séances…). TASK 100 : 9,5 px mobile / 10 px ≥ 640
-                    sur UNE ligne à toutes tailles. Classe hero-avis-text :
-                    cible des paliers de compacité (globals.css). */}
-                <span className="hero-avis-text text-[9.5px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[10px]">
-                  +03 apprenants témoignent
+                  <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
+                    +03 apprenants témoignent
+                  </span>
                 </span>
               </Link>
             </div>
@@ -561,7 +583,7 @@ function Hero() {
                 classe hero-caption : cible des paliers de compacité
                 (globals.css, téléphones courts). */}
             <p
-              className="hero-line hero-caption t-caption mt-3 lg:mt-[clamp(0.5rem,1.6vw,1.25rem)] text-white/75"
+              className="hero-line hero-caption t-caption mt-4 lg:mt-[clamp(0.5rem,1.6vw,1.25rem)] text-white/75"
               style={{ animationDelay: "1040ms" }}
             >
               {OFFRE.resumeSousCta}
