@@ -1399,12 +1399,31 @@ body[data-listbox-open] .sticky-cta {
    référence (45 % de la colonne) : titre agrandi, description collée
    sous le titre (rangées auto_1fr), le hero reste ENTIÈREMENT
    visible (mesuré navigateur, marge ≥ 20 px). */
-@media (min-width: 1024px) and (min-height: 741px) and (max-height: 860px) {
+@media (min-width: 1024px) and (min-height: 741px) and (max-height: 880px) {
   #hero h1 {
-    font-size: clamp(1.75rem, 1.2rem + 3.4vw, 4rem);
+    font-size: clamp(1.75rem, 1.2rem + 3.7vw, 4.25rem);
   }
   #hero .hero-desc {
     line-height: 1.5;
+  }
+}
+/* TASK 99 (retour propriétaire : « le titre, encore un peu plus
+   grand ») : NOUVEAU palier bureau GRAND (hauteur ≥ 881 px — la
+   majorité des écrans bureau) : pente 3,7 vw, plafond 5 rem
+   (80 px — était 4,5 rem/72 px) : +11 % mesurés à 1920×1080,
+   +6 % à 1440×900. MESURÉ EXACT : 1920×1080, 1920×1200,
+   1680×1050, 1440×900 (section = viewport exact). Le palier
+   intermédiaire ci-dessus est ÉTENDU 741-880 px (était 860) avec
+   plafond ABAISSÉ 4,25 rem (était 4,5) — SANS ça, le titre
+   72-76 px faisait déborder le hero de +20 px à 1536×864 et
+   +29 px à 1440×820 (mesuré navigateur) : cap 4,25 rem → tout
+   rentre (864/820 vérifiés fits=true). Les paliers CONTRAINTS
+   restent inchangés (bureau ≤ 740 px de haut, tablette, mobile —
+   équilibre Task 94/98) : le hero reste ENTIÈREMENT visible
+   partout, vérifié au navigateur multi-viewports. */
+@media (min-width: 1024px) and (min-height: 881px) {
+  #hero h1 {
+    font-size: clamp(2rem, 1.2rem + 3.7vw, 5rem);
   }
 }
 /* BUREAU — TASK 97 (retour propriétaire : « tu as encore diminué

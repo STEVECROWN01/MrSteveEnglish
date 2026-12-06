@@ -321,13 +321,25 @@ function Hero() {
             le titre à gap-y-6 près, et non plus calée en bas de la
             grille contre le bas de l'image — l'espace titre→description
             passe de 51-141 px mesurés à ~24 px constants. */}
-        <div className="hero-grid grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6">
+        {/* TASK 99 (retours propriétaire) : (a) le BLOC TEXTE (titre +
+            description + CTA + ligne programme) VERTICALEMENT CENTRÉ sur
+            l'axe de l'image et bien respiré en interne, COMME LA RÉFÉRENCE
+            SteveMarketing — grille lg:items-center + rangées auto_auto +
+            titre lg:self-end / bloc bas lg:self-start : l'air restant se
+            répartit AU-DESSUS du titre et SOUS la ligne programme, le bloc
+            entier vit centré contre l'image (l'image, plus haute que le
+            texte, ne bouge PAS d'un pixel) ; (b) écart titre→description =
+            gap vertical FLUIDE de la grille clamp(1.25rem,2vw,2.25rem),
+            exactement la valeur de la référence (était 24 px fixes) ;
+            (c) marges description→CTA et CTA→ligne programme passent aux
+            clamps fluides de la référence (voir hero-cta / hero-caption). */}
+        <div className="hero-grid grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-[clamp(1.25rem,2vw,2.25rem)]">
           {/* ---------- Titre (bureau : colonne gauche, haut) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
               texte sur les grands écrans — le texte reste ainsi TOUJOURS
               au-dessus d'elle, jamais sous son léger voile gris. */}
-          <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1">
+          <div className="order-1 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
             {/* TASK 97 (retour propriétaire : « le titre est trop
                 petit, je t'avais dit de l'augmenter ») : palier
                 1,2 rem + 3,4 vw, plafond 4,5 rem (72 px — était
@@ -393,17 +405,37 @@ function Hero() {
                   large ») : la personne vit AU CENTRE du cadre, comme
                   avant le décalage de la Task 96. La boîte 4:3 mobile /
                   4:5 bureau est inchangée (celle du hero pre-launch). */}
+              {/* TASK 99 (retours propriétaire : « l'image est sérieusement
+                  floue — corrige-moi ça » + « ajoute un zoom au survol comme
+                  la référence ») :
+                  (a) CAUSE RÉELLE DU FLOU, MESURÉE : le srcset se pilote par
+                  la LARGEUR (sizes min(45vw,518px)) alors que la boîte est
+                  PORTRAIT 4:5 — le navigateur ne chargeait que la variante
+                  768w (768×432 : 432 px de HAUTEUR) pour une boîte qui
+                  exige 648 px de haut → object-cover l'upsamplait de ~1,5×
+                  à 2× selon le DPR → flou massif. CORRECTIF : sizes="100vw"
+                  EXACTEMENT comme le hero de RÉFÉRENCE pre-launch (même
+                  fichier, même boîte, même rendu net — le navigateur charge
+                  désormais la variante 1672w : 1672×942, hauteur ≥ besoin,
+                  downscale net à tout DPR courant) ;
+                  (b) ZOOM AU SURVOL : group sur la figure + img-zoom sur
+                  l'image (scale 1,04, 800 ms — règle .group:hover .img-zoom
+                  existante, désactivée au tactile et en reduced-motion).
+                  L'AVIS ÉPINGLÉ et le badge nom vivent HORS de la figure
+                  (frères de .hero-anim-img) : ils ne bougent PAS quand la
+                  photo zoome — l'avis reste épinglé au coin haut-droit,
+                  exactement comme avant. */}
               <div className="hero-anim-img">
                 <figure
-                  className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:aspect-[4/5] lg:rounded-[1.75rem]"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:aspect-[4/5] lg:rounded-[1.75rem]"
                 >
                   <ResponsiveImage
                     src="/assets/prelaunch/mrsteve-portrait-hero.png"
                     alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
                     fill
                     priority
-                    sizes="(min-width: 1024px) min(45vw, 518px), 92vw"
-                    className="object-cover [object-position:65%_35%] lg:[object-position:50%_35%]"
+                    sizes="100vw"
+                    className="img-zoom object-cover [object-position:65%_35%] lg:[object-position:50%_35%]"
                   />
                 </figure>
               </div>
@@ -506,7 +538,7 @@ function Hero() {
               au-dessus du débord gauche de la plaque carrée.
               TASK 94 : classes hero-bas / hero-desc — cibles des
               paliers de compacité (globals.css). ---------- */}
-          <div className="hero-bas order-3 mt-3 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0">
+          <div className="hero-bas order-3 mt-3 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
             {/* Sous-titre (instruction propriétaire) — délais recalés
                 sur la cascade du titre (qui court jusqu'à ~1 120 ms). */}
             <p
@@ -516,7 +548,7 @@ function Hero() {
               En 03 mois, transforme ton anglais que tu comprends en anglais
               que tu oses vraiment parler avec confiance.
             </p>
-            <div className="hero-line hero-cta mt-5" style={{ animationDelay: "880ms" }}>
+            <div className="hero-line hero-cta mt-5 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
                 <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
               </span>
@@ -525,7 +557,7 @@ function Hero() {
                 classe hero-caption : cible des paliers de compacité
                 (globals.css, téléphones courts). */}
             <p
-              className="hero-line hero-caption t-caption mt-4 text-white/75"
+              className="hero-line hero-caption t-caption mt-4 lg:mt-[clamp(0.5rem,1.6vw,1.25rem)] text-white/75"
               style={{ animationDelay: "1040ms" }}
             >
               {OFFRE.resumeSousCta}
