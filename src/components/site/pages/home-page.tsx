@@ -396,10 +396,25 @@ function Hero() {
                 = 28 px (16 px nets après le débord de plaque 12 px, le
                 MÊME écart visuel que l'ancien image→texte) ; paliers
                 globals.css (téléphones courts) compactent ce mb à 0. */}
-            <div className="hero-anim-avis hero-avis order-1 mb-2 w-fit lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
+            {/* TASK 103 (instructions propriétaire : « enlève le fond
+                noir du bloc d'avis — fais exactement comme le projet de
+                référence ») : le fond du badge est SUPPRIMÉ — comme la
+                référence (PreuveSocialeAvis : « le bloc vit
+                exclusivement dans sa couleur originale »), avatars +
+                étoiles + texte se posent DIRECTEMENT sur le fond du hero,
+                séparés par le fin trait vertical divide-x — AUCUNE boîte
+                noire, aucun arrondi, aucun padding de boîte. Bureau :
+                blanc sur le fond noir du hero, exactement la référence.
+                TASK 103-bis (instruction : « sur mobile/écran vertical,
+                épinglé dans l'angle supérieur droit de l'image ») : sous
+                lg cette instance de flux est CACHÉE (hidden lg:block) —
+                une instance épinglée sur l'image prend le relais (voir
+                .hero-wrap) ; au bureau (lg+) elle reste EN FLUX
+                AU-DESSUS DU TITRE. */}
+            <div className="hero-anim-avis hero-avis order-1 mb-2 w-fit hidden lg:block lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
               <Link
                 href="/resultats"
-                className="hero-avis-link flex w-fit items-center divide-x divide-white/25 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
+                className="hero-avis-link flex w-fit items-center divide-x divide-white/25 text-white"
               >
                 {/* Avatars empilés (les 3 témoignages publiés) —
                     TAILLE RÉFÉRENCE : 20 px à TOUTES les tailles
@@ -551,6 +566,57 @@ function Hero() {
                   />
                 </figure>
               </div>
+
+              {/* TASK 103 : INSTANCE ÉPINGLÉE — mobile/tablette (< lg)
+                  EXCLUSIVEMENT (instruction propriétaire : « Je veux que
+                  ce bloc d'avis client soit épinglé dans l'angle
+                  supérieur droit de l'image du hero… les tailles d'écran
+                  vertical particulièrement et exclusivement ») :
+                  position absolute top-3 right-3 (12 px du coin de
+                  l'image, MÊME ancrage que le badge nom bas-droit),
+                  z-10 AU-DESSUS de la photo, SANS AUCUN FOND (la boîte
+                  noire est supprimée — le bloc vit dans sa couleur
+                  originale comme la référence). Entrée : fondu à 2 s
+                  avec le badge nom (hero-anim-name). lg:hidden au
+                  bureau (l'instance de flux au-dessus du titre prend le
+                  relais). Classe hero-avis : les paliers globals.css
+                  compactent avatars/étoiles/texte de CETTE instance sur
+                  les téléphones courts (16/12/10 px), comme avant. Ne
+                  chevauche jamais le badge nom (haut-droit ↔ bas-droit). */}
+              <span className="hero-anim-name hero-avis absolute top-3 right-3 z-10 lg:hidden">
+                <Link
+                  href="/resultats"
+                  className="hero-avis-link flex w-fit items-center divide-x divide-white/25 text-white"
+                >
+                  <span className="flex -space-x-1.5 pr-2">
+                    {AVIS_AVATARS.map((a, i) => (
+                      <img
+                        key={a.src}
+                        src={a.src}
+                        alt=""
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        decoding="async"
+                        className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+                        style={{ zIndex: 3 - i }}
+                      />
+                    ))}
+                  </span>
+                  <span className="flex flex-col items-start pl-2">
+                    <span className="flex items-center gap-0.5" aria-hidden="true">
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                    </span>
+                    <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
+                      +03 apprenants témoignent
+                    </span>
+                  </span>
+                </Link>
+              </span>
 
               {/* Mention épinglée « Stevens AKPOVI » (coin bas-droit) —
                   apparition en fondu à 2 s, avec point vert + halo. */}

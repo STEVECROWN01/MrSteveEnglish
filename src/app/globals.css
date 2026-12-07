@@ -1616,3 +1616,23 @@ body[data-listbox-open] .sticky-cta {
      (leçon Task 95 appliquée ici aussi) ; le bloc garde sa taille
      pleine et nette, le paysage reste un meilleur effort. */
 }
+/* TASK 103 : l'épinglage du bloc d'avis est réservé aux écrans
+   VERTICAUX (instruction propriétaire : « les tailles d'écran
+   vertical particulièrement et exclusivement ») — sur un téléphone
+   en PAYSAGE (orientation landscape, hauteur ≤ 480 px), l'instance
+   épinglée sur l'image est CACHÉE et le badge revient EN FLUX
+   AU-DESSUS DU TITRE (comportement Task 102, meilleur effort) :
+   sur une image de ~42 % de largeur et ≤ 76 px de haut, les DEUX
+   badges épinglés se chevaucheraient (haut-droit ↔ bas-droit).
+   CSS non layeré : l'emporte sur les utilitaires Tailwind
+   lg:hidden / hidden lg:block (convention des paliers du bloc).
+   orientation: landscape garde les écrans PORTRAIT étroits
+   (ex. 320×480) sur l'instance épinglée — ils SONT verticaux. */
+@media (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  #hero .hero-avis.hero-anim-name {
+    display: none; /* instance épinglée — écrans verticaux seulement */
+  }
+  #hero .hero-anim-avis {
+    display: block; /* instance de flux — visible hors lg ici */
+  }
+}
