@@ -1284,9 +1284,12 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-grid {
     gap: 0.75rem;
   }
+  /* TASK 102 : marges du bloc image à 0 sur ce palier (l'écart vit
+     par le gap de grille — budget vertical de l'ancien ordre
+     conservé avec le badge au-dessus de l'image). */
   #hero .hero-visual {
-    margin-top: 0.125rem;
-    margin-bottom: 0.125rem;
+    margin-top: 0;
+    margin-bottom: 0;
   }
   #hero h1 {
     font-size: clamp(1.5rem, 0.9rem + 3vw, 1.75rem);
@@ -1306,12 +1309,19 @@ body[data-listbox-open] .sticky-cta {
   /* TASK 101 — PALIER 1 : le rythme de la base (badge 20 px + mb 12 px
      + caption mt 16 px) est trop riche pour ces écrans courts —
      compactage de survie : badge à mi-taille (avatars 16 px, étoiles
-     10 px, texte 9,5 px), marge badge→titre au PLANCHER MOBILE de la
-     référence (0,375rem = 6 px — la propre valeur de plancher du mt
-     étoiles→titre du hero de référence). L'image reste PLEINE LARGEUR
-     au 16:9 natif. */
+     10 px, texte 9,5 px). L'image reste PLEINE LARGEUR au 16:9 natif.
+     TASK 102 — badge AU-DESSUS DE L'IMAGE : les marges de la chaîne
+     badge→image→titre sont compactées à 0 (badge mb et h1 mt) —
+     l'écart vit par le seul gap de grille 12 px de part et d'autre
+     de l'image (6 px nets de chaque côté après le débord de plaque
+     réduit à 6 px sur ce palier) : le hero reste ENTIÈREMENT
+     visible sur les téléphones courts avec le badge au-dessus de
+     l'image (budget vertical équivalent à l'ancien ordre). */
   #hero .hero-avis {
-    margin-bottom: 0.375rem;
+    margin-bottom: 0;
+  }
+  #hero h1 {
+    margin-top: 0;
   }
   #hero .hero-avis img {
     height: 16px;
@@ -1365,9 +1375,16 @@ body[data-listbox-open] .sticky-cta {
   #hero .hero-caption {
     margin-top: 0.5rem;
   }
-  /* TASK 100 : badge d'avis (en flux) — compactage du palier 2. */
+  /* TASK 100 : badge d'avis (en flux) — compactage du palier 2.
+     TASK 102 : badge AU-DESSUS DE L'IMAGE — marges de chaîne
+     compactées à 0 (badge mb, h1 mt), l'écart vit par le seul gap
+     de grille 12 px ; le budget vertical de l'ancien ordre est
+     conservé (hero entièrement visible). */
   #hero .hero-avis {
-    margin-bottom: 0.375rem;
+    margin-bottom: 0;
+  }
+  #hero h1 {
+    margin-top: 0;
   }
   #hero .hero-avis img {
     height: 12px;

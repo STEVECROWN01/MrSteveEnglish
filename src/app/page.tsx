@@ -30,8 +30,12 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Stevens AKPOVI — Coach d'anglais en ligne",
+    /* TASK 102 : alignée sur la nouvelle promesse du hero (instruction
+       propriétaire) — « En 03 mois chrono, je transforme ton anglais
+       débutant en anglais que tu oses vraiment parler avec
+       confiance. » + l'offre réelle. */
     description:
-      "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler. Coaching personnalisé en ligne, 70 000 FCFA, paiement unique.",
+      "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance. Coaching personnalisé en ligne, 70 000 FCFA, paiement unique.",
     type: "website",
     locale: "fr_FR",
     siteName: "Stevens AKPOVI",
@@ -42,8 +46,7 @@ export const metadata: Metadata = {
         type: "image/jpeg",
         width: 1200,
         height: 1200,
-        alt:
-          "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler.",
+        alt: "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance.",
       },
     ],
   },
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Stevens AKPOVI — Coach d'anglais en ligne",
     description:
-      "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler.",
+      "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance.",
   },
 };
 

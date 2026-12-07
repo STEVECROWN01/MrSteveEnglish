@@ -62,8 +62,10 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Stevens AKPOVI — Coach d'anglais",
+    /* TASK 102 : alignée sur la nouvelle promesse du hero (instruction
+       propriétaire) — miroir de la description par défaut de l'accueil. */
     description:
-      "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler.",
+      "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance.",
     type: "website",
     locale: "fr_FR",
     siteName: "Stevens AKPOVI",
@@ -73,8 +75,7 @@ export const metadata: Metadata = {
         type: "image/jpeg",
         width: 1200,
         height: 1200,
-        alt:
-          "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler.",
+        alt: "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance.",
       },
     ],
   },
@@ -82,7 +83,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Stevens AKPOVI — Coach d'anglais",
     description:
-      "03 mois pour transformer ton anglais que tu comprends en anglais que tu oses vraiment parler.",
+      "En 03 mois chrono, je transforme ton anglais débutant en anglais que tu oses vraiment parler avec confiance.",
   },
 };
 
@@ -164,6 +165,25 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* TASK 102 — PERFORMANCE / TRACKING : préconnexion au domaine du
+            script Meta Pixel (connect.facebook.net). Le code de base du
+            pixel charge fbevents.js en asynchrone depuis ce domaine sur
+            TOUTES les pages — sans préconnexion, le navigateur entame la
+            négociation TLS seulement quand le script se présente
+            (~150-400 ms perdus) ; AVEC elle, la connexion est déjà
+            établie en parallèle pendant le rendu : le PageView part plus
+            tôt (meilleure fiabilité de mesure du trafic Meta Ads) et ne
+            bloque jamais le rendu. PAS d'attribut crossorigin : le
+            script est chargé SANS credentials — un preconnect avec
+            crossorigin ouvrirait une SECONDE connexion inutile.
+            dns-prefetch en repli pour les très vieux navigateurs.
+            React 19 remonte automatiquement les <link> de préconnexion
+            vers le <head> — le fait de le déclarer dans le <head> du
+            RootLayout garantit qu'il précède TOUS les scripts du body. */}
+        <link rel="preconnect" href="https://connect.facebook.net" />
+        <link rel="dns-prefetch" href="https://connect.facebook.net" />
+      </head>
       <body
         className={`${fraunces.variable} ${publicSans.variable} antialiased bg-background text-foreground`}
       >

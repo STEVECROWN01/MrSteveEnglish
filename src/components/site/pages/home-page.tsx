@@ -294,23 +294,23 @@ function Hero() {
        position dans la section, ensuite le titre, ensuite la
        description, etc. » + « rassure-toi qu'il y a de l'espace entre
        l'image et le titre, entre le titre et la description et entre la
-       description et le CTA sur mobile » : (1) le BLOC D'AVIS n'est plus
-       épinglé sur la photo (coin haut-droit) — il vit en FLUX
-       AU-DESSUS DU TITRE sur TOUTES les tailles : plus de contrainte de
-       coin ni de dégagement du visage, une ligne de texte ; pour que le
-       hero reste ENTIÈREMENT visible sans défilement (instruction
-       permanente) avec les ~70 px du badge en flux : badge compacté
-       < 640 px (avatars 14 px, étoiles 11 px, texte 9,5 px — paliers
-       2/3/≤340 px encore plus serrés dans globals.css), ratio 16:10
-       sur les téléphones ≤ 820 px de haut (globals.css), espacements
-       resserrés d'un cran (gap-5, pb-3, caption mt-3) ;
-       (2) ORDRE MOBILE INVERSÉ : IMAGE (order-1) → badge + TITRE
-       (order-2) → description + CTA (order-3) ;
-       (3) ESPACEMENTS mobile garantis : image→badge/titre = gap 20 px +
-       mt-2 (la plaque qui déborde de 12 px laisse ~16 px nets),
-       badge→titre = mb-2, titre→description = gap 20 px + mt-3,
-       description→CTA = mt-6. L'image horizontale PLEINE LARGEUR
-       (Task 98) est conservée. */
+       description et le CTA sur mobile ».
+       TASK 102 (instruction propriétaire) : « Sur les écrans vertical,
+       le bloque d'avis client du hero doit être AU-DESSUS DE L'IMAGE
+       et non en dessous » — sur mobile/tablette PORTRAIT l'ordre
+       devient BADGE → IMAGE → TITRE → DESCRIPTION → CTA. MÉCANISME :
+       le wrapper du bloc titre devient display:contents SOUS lg —
+       ses enfants (badge d'avis + h1) deviennent des ITEMS DE GRILLE
+       DIRECTS et leurs classes order s'appliquent : badge order-1,
+       image order-2, h1 order-3, texte bas order-4. AU BUREAU (lg),
+       le wrapper redevient block (lg:block) : badge + titre restent
+       regroupés dans la colonne gauche exactement comme avant (le
+       bureau est INTACT au pixel). BUDGET VERTICAL INCHANGÉ : le mt-2
+       (8 px) déménage du wrapper au h1, le mb-3 (12 px) du badge
+       sépare désormais badge→image au lieu de badge→titre — le total
+       de la pile est identique (28+32 = 32+28), la contrainte
+       « hero entièrement visible » reste satisfaite aux mêmes
+       viewports. */
     <section
       id="hero"
       className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-3 pt-[76px] text-white lg:pb-2 lg:pt-28"
@@ -347,13 +347,15 @@ function Hero() {
             (c) marges description→CTA et CTA→ligne programme passent aux
             clamps fluides de la référence (voir hero-cta / hero-caption). */}
         <div className="hero-grid grid items-center gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-[clamp(1.25rem,2vw,2.25rem)]">
-          {/* ---------- Titre + badge d'avis (bureau : colonne gauche,
-              haut — mobile : APRÈS l'image, order-2) ---------- */}
+          {/* ---------- Bloc titre : badge d'avis + h1 (bureau :
+              colonne gauche, haut — écrans VERTICAUX : voir Task 102,
+              badge en order-1 AVANT l'image, h1 en order-3 APRÈS
+              l'image, via display:contents sous lg) ---------- */}
           {/* lg:relative + lg:z-10 (copie référence) : la PLAQUE CARRÉE du
               portrait vertical déborde à gauche jusqu'à la colonne de
               texte sur les grands écrans — le texte reste ainsi TOUJOURS
               au-dessus d'elle, jamais sous son léger voile gris. */}
-          <div className="order-2 mt-2 lg:mt-0 lg:relative lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <div className="contents lg:block lg:relative lg:z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
             {/* TASK 100 (instruction propriétaire) : le BLOC D'AVIS
                 clients n'est PLUS épinglé sur l'image — il vit en FLUX
                 AU-DESSUS DU TITRE, preuve sociale d'ouverture de la
@@ -389,7 +391,12 @@ function Hero() {
                 1366) ; mobile mb-3 (12 px). Le compactage de survie ne
                 vit plus que dans les paliers globals.css des téléphones
                 courts. */}
-            <div className="hero-anim-avis hero-avis mb-3 w-fit lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
+            {/* TASK 102 : order-1 = AU-DESSUS DE L'IMAGE sur les écrans
+                verticaux ; mb-2 (8 px) mobile — badge→image = 8 + gap 20
+                = 28 px (16 px nets après le débord de plaque 12 px, le
+                MÊME écart visuel que l'ancien image→texte) ; paliers
+                globals.css (téléphones courts) compactent ce mb à 0. */}
+            <div className="hero-anim-avis hero-avis order-1 mb-2 w-fit lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
               <Link
                 href="/resultats"
                 className="hero-avis-link flex w-fit items-center divide-x divide-white/25 rounded-[1.25rem] bg-black/85 py-1.5 pl-2.5 pr-3 text-white transition-colors duration-[240ms] hover:bg-black/90"
@@ -445,7 +452,7 @@ function Hero() {
                 intermédiaires (hauteurs ≤ 860 px, tablette, bureau
                 court) dans globals.css pour que le hero reste
                 ENTIÈREMENT visible. */}
-            <h1 className="t-h1 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)]">
+            <h1 className="t-h1 order-3 mt-2 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)] lg:mt-0">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
               </span>
@@ -460,12 +467,18 @@ function Hero() {
           {/* ---------- Bloc visuel : plaque + image + badge nom ----------
               TASK 100 : sur MOBILE l'image est en PREMIÈRE position
               (order-1) — IMAGE → badge + titre → description → CTA.
+              TASK 102 (instruction propriétaire : « Sur les écrans
+              vertical, le bloque d'avis client du hero doit être
+              au-dessus de l'image et non en dessous ») : le BADGE passe
+              DEVANT l'image (order-1) → l'IMAGE devient order-2 — ordre
+              vertical BADGE → IMAGE → TITRE → DESCRIPTION → CTA.
               Enveloppe : exactement la largeur de l'image visible — la
               plaque (-inset-3) et le badge nom se réfèrent à l'IMAGE
-              elle-même (le bloc d'avis vit désormais AU-DESSUS DU TITRE).
-              Classe hero-visual : cible des paliers de compacité
-              (globals.css). */}
-          <div className="hero-visual order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-3">
+              elle-même (le bloc d'avis vit désormais AU-DESSUS DE
+              L'IMAGE sur les écrans verticaux, AU-DESSUS DU TITRE au
+              bureau). Classe hero-visual : cible des paliers de
+              compacité (globals.css). */}
+          <div className="hero-visual order-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-3">
             {/* hero-wrap — w-full sur mobile/tablette (pleine largeur de
                 colonne) ; au BUREAU, la largeur est plafonnée par la
                 HAUTEUR d'écran disponible (règle #hero .hero-wrap dans
@@ -559,20 +572,27 @@ function Hero() {
               le titre grâce aux rangées [auto_1fr] ; mobile : APRÈS le
               titre — TASK 100 : ordre IMAGE → badge + TITRE →
               DESCRIPTION + CTA, espacements garantis image→titre,
-              titre→description, description→CTA).
+              titre→description, description→CTA ; TASK 102 : ordre-4,
+              le badge vit désormais AVANT l'image sur les écrans
+              verticaux).
               lg:relative + lg:z-10 : voir bloc titre — le texte reste
               au-dessus du débord gauche de la plaque carrée.
               TASK 94 : classes hero-bas / hero-desc — cibles des
               paliers de compacité (globals.css). ---------- */}
-          <div className="hero-bas order-3 mt-3 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
+          <div className="hero-bas order-4 mt-3 lg:relative lg:z-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start">
             {/* Sous-titre (instruction propriétaire) — délais recalés
-                sur la cascade du titre (qui court jusqu'à ~1 120 ms). */}
+                sur la cascade du titre (qui court jusqu'à ~1 120 ms).
+                TASK 102 (instruction propriétaire) : formulation
+                exacte demandée — « En 03 mois chrono, je transforme
+                ton anglais débutant en anglais que tu oses vraiment
+                parler avec confiance. » (voix « je » du coach, cible
+                « anglais débutant », promesse « chrono »). */}
             <p
               className="hero-line hero-desc t-body max-w-xl text-white/85"
               style={{ animationDelay: "700ms" }}
             >
-              En 03 mois, transforme ton anglais que tu comprends en anglais
-              que tu oses vraiment parler avec confiance.
+              En 03 mois chrono, je transforme ton anglais débutant en
+              anglais que tu oses vraiment parler avec confiance.
             </p>
             <div className="hero-line hero-cta mt-6 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
