@@ -129,7 +129,7 @@ export function Header() {
               }
             }}
             className={cn(
-              "font-display text-[1.25rem] leading-none font-medium tracking-tight transition-colors duration-[240ms] lg:text-[1.375rem]",
+              "font-display text-[1.125rem] leading-none font-medium tracking-tight transition-colors duration-[240ms] lg:text-[1.25rem]",
               light ? "text-white" : "text-black",
             )}
             aria-label="Mr. Steve English — retour à l'accueil"

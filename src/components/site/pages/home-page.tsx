@@ -1123,8 +1123,7 @@ function Accompagnement() {
                 </p>
                 <p className="t-body mt-2 text-white/85">
                   À l&apos;issue des 03 mois, chaque apprenant ayant complété
-                  le programme reçoit un certificat de fin de programme,
-                  délivré par Mr Steve English.
+                  le programme reçoit un certificat de fin de programme.
                 </p>
               </div>
             </Reveal>
@@ -1996,7 +1995,7 @@ const FAQ_OBJECTIONS = [
   {
     question: "Y a-t-il un certificat à la fin du programme ?",
     answer:
-      "Oui. À l'issue des 03 mois, chaque apprenant ayant complété le programme reçoit un certificat de fin de programme, délivré par Mr Steve English — il atteste que tu as complété l'intégralité du parcours.",
+      "Oui. À l'issue des 03 mois, chaque apprenant ayant complété le programme reçoit un certificat de fin de programme — il atteste que tu as complété l'intégralité du parcours.",
   },
 ];
 
@@ -2047,7 +2046,7 @@ function FaqSection() {
       CTA (esprit Task 28/55) ; la carte décision clôt la section. — */
 function CtaFinal() {
   return (
-    <Section className="on-dark relative overflow-hidden bg-black text-white">
+    <Section className="on-dark relative overflow-hidden bg-black pb-12 text-white lg:pb-16">
       {/* Task 29 : les cartes verre ont besoin de matière derrière
           elles pour que la translucidité se lise — nappes franches
           TRAVERSANT les cartes (leçon Task 27). Sur fond NOIR, le
@@ -2148,6 +2147,35 @@ function CtaFinal() {
                 Délivré à chaque apprenant ayant complété le programme.
               </p>
             </div>
+          </div>
+        </Reveal>
+
+        {/* Task 105 (instruction propriétaire : « Les deux CTA étaient en
+            dessous de la dernière carte transparente qui était juste
+            au-dessus du footer… ramène-les à leur place, pas dans le
+            footer tout à droite ») : sur l'accueil, la DERNIÈRE carte
+            transparente avant le footer est la carte décision ci-dessus
+            (le footer masque sa propre carte sur l'accueil — Task 28) —
+            les deux CTA vivent donc SOUS elle, centrés, en fin de
+            section. « Voir témoignages » (btn-secondary-dark →
+            /resultats) À GAUCHE + « Découvrir le programme »
+            (btn-primary, data-wa-cta) À DROITE — même ligne sur bureau,
+            empilés témoignages-premier sur mobile. */}
+        <Reveal className="mt-10 lg:mt-14" delay={200}>
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href="/resultats"
+              className="btn btn-secondary-dark t-btn text-center"
+            >
+              Voir témoignages
+            </Link>
+            <Link
+              href="/inscription"
+              data-wa-cta
+              className="btn btn-primary t-btn text-center"
+            >
+              {CTA_LABELS.decouvrirCourt}
+            </Link>
           </div>
         </Reveal>
       </Container>

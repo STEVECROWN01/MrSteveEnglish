@@ -240,8 +240,7 @@ export function ProgrammePage() {
                 </p>
                 <p className="t-body mt-2 text-white">
                   À l&apos;issue des 03 mois, chaque apprenant ayant complété
-                  le programme reçoit un certificat de fin de programme,
-                  délivré par Mr Steve English.
+                  le programme reçoit un certificat de fin de programme.
                 </p>
               </div>
               <p className="t-body mt-6 text-white/85">

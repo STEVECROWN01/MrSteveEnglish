@@ -125,7 +125,7 @@ export function Footer({
           l'accueil, la carte n'est plus répétée dans la section CTA
           finale (le footer la prend en relais immédiatement après). */}
       {hideCarte ? null : (
-        <Container className="relative pb-0 pt-12 lg:pt-16">
+        <Container className="relative pb-12 pt-12 lg:pb-16 lg:pt-16">
           {/* Task 29 (instruction propriétaire) : la carte passe en VERRE
               TRANSPARENT — les nappes de couleur derrière elle rendent la
               translucidité lisible (même mécanisme que la section Pour
@@ -140,6 +140,32 @@ export function Footer({
             className="pointer-events-none absolute right-[8rem] top-4 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
           />
           <CarteUrgenceEthique className="mx-auto max-w-[46rem]" />
+          {/* Task 105 (instruction propriétaire : « Les deux CTA étaient en
+              dessous de la dernière carte transparente… ramène-les à leur
+              place, pas dans le footer tout à droite ») : les deux CTA
+              reviennent DIRECTEMENT SOUS la carte transparente —
+              centrés, AVANT la rangée nom/navigation. « Voir témoignages »
+              (btn-secondary-dark → /resultats) À GAUCHE + « Découvrir le
+              programme » (btn-primary, data-wa-cta pour la barre sticky)
+              À DROITE — même ligne sur bureau, empilés témoignages-premier
+              sur mobile. Sur l'accueil, la carte (et donc cette rangée)
+              est masquée : les deux CTA vivent en fin de section CTA
+              finale, sous la carte décision (home-page.tsx). */}
+          <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href="/resultats"
+              className="btn btn-secondary-dark t-btn text-center"
+            >
+              Voir témoignages
+            </Link>
+            <Link
+              href="/inscription"
+              data-wa-cta
+              className="btn btn-primary t-btn text-center"
+            >
+              {CTA_LABELS.decouvrirCourt}
+            </Link>
+          </div>
         </Container>
       )}
       <Container className="py-12 lg:py-16">
@@ -203,28 +229,6 @@ export function Footer({
                 ))}
               </ul>
             </nav>
-            {/* TASK 92 (instruction propriétaire — « rétro » : « ajoute un
-                bouton et un deuxième CTA "voir témoignages"… ce bouton
-                sera à gauche et le bouton actuel sera à droite ») :
-                « Voir témoignages » À GAUCHE (mène à /resultats où vivent
-                les témoignages réels), « Découvrir le programme » À
-                DROITE — même ligne sur bureau, empilés témoignages-premier
-                sur mobile. Le bouton principal garde data-wa-cta (sticky). */}
-            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/resultats"
-                className="btn btn-secondary-dark t-btn text-center"
-              >
-                Voir témoignages
-              </Link>
-              <Link
-                href="/inscription"
-                data-wa-cta
-                className="btn btn-primary t-btn text-center"
-              >
-                {CTA_LABELS.decouvrirCourt}
-              </Link>
-            </div>
           </div>
         </div>
 

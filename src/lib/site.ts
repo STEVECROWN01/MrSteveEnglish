@@ -70,7 +70,7 @@ export const OFFRE = {
   /** Capacité RÉELLE par cohorte (Task 50) — contrainte opérationnelle. */
   places: "10",
   resumeSousCta:
-    "03 mois • Coaching en ligne • Accompagnement personnalisé • 70 000 FCFA",
+    "03 mois • Coaching en ligne • Suivi personnalisé • 70 000 FCFA",
   sousCtaPrix: "Paiement unique • Accès au programme pendant 03 mois",
 } as const;
 

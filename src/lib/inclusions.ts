@@ -132,7 +132,7 @@ export const INCLUS: {
     num: "12",
     titre: "Certificat de Fin",
     corps:
-      "Un certificat de fin de programme délivré par Mr Steve English, à l'issue des 03 mois, une fois le parcours complété.",
+      "Un certificat de fin de programme, à l'issue des 03 mois, une fois le parcours complété.",
     certificat: true,
   },
 ];
