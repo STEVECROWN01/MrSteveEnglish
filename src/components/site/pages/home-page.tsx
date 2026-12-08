@@ -451,8 +451,14 @@ function Hero() {
                     <EtoileAvis />
                     <EtoileAvis />
                   </span>
+                  {/* TASK 104 (instruction propriétaire) : le texte
+                      passe de « +03 apprenants témoignent » à
+                      « +03 Témoignages » — plus court, il ne déborde
+                      plus sous les étoiles (le texte dépassait le
+                      niveau gauche et droit des cinq étoiles sur
+                      mobile) ; MÊME position DESSOUS les étoiles. */}
                   <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                    +03 apprenants témoignent
+                    +03 Témoignages
                   </span>
                 </span>
               </Link>
@@ -582,38 +588,75 @@ function Hero() {
                   relais). Classe hero-avis : les paliers globals.css
                   compactent avatars/étoiles/texte de CETTE instance sur
                   les téléphones courts (16/12/10 px), comme avant. Ne
-                  chevauche jamais le badge nom (haut-droit ↔ bas-droit). */}
+                  chevauche jamais le badge nom (haut-droit ↔ bas-droit).
+                  TASK 104 (instructions propriétaire) : (1) FOND VERRE
+                  ARRONDI — l'instance épinglée vit SUR une zone CLAIRE
+                  de la photo (luminance médiane 235/255 du coin
+                  haut-droit, mesurée Task 103) : le texte blanc y était
+                  illisible → le bloc reçoit la MÊME recette que le
+                  badge nom « Stevens AKPOVI » du bas-droit (langage
+                  visuel des pastilles du site) : rounded-full +
+                  bg-black/75 + backdrop-blur-sm + padding px-2 py-1 —
+                  un fond effet verre semi-transparent arrondi qui
+                  rend le texte lisible SANS masquer la photo ; (2) TEXTE
+                  « +03 Témoignages » (plus court, ne déborde plus
+                  sous les étoiles — le texte dépassait le niveau
+                  gauche/droit des cinq étoiles) ; (3) PAS DE
+                  CHEVAUCHEMENT DE LA TÊTE — le bloc reste épinglé au
+                  coin haut-droit MAIS il est réorganisé en DEUX
+                  RANGÉES pour être ASSEZ ÉTROIT : rangée 1 =
+                  avatars | fin trait vertical | 5 étoiles, rangée 2 =
+                  texte « +03 Témoignages » centré SOUS les étoiles,
+                  dans la pastille — la largeur passe de 156 px
+                  (l'ancienne rangée unique avatars|étoiles+texte) à
+                  ~123 px (base) / 112 px (palier ≤ 820 px de haut) :
+                  la pastille tient entièrement À DROITE de la tête du
+                  personnage (bbox tête mesurée dans le master source :
+                  43-59 % de la largeur — la règle de QA calcule la
+                  zone tête rendue via object-position et vérifie
+                  l'absence d'intersection), tailles compactées par la
+                  règle TASK 104 globals.css (avatars 16 px, étoiles
+                  10 px, texte 9,5 px). */}
               <span className="hero-anim-name hero-avis absolute top-3 right-3 z-10 lg:hidden">
                 <Link
                   href="/resultats"
-                  className="hero-avis-link flex w-fit items-center divide-x divide-white/25 text-white"
+                  className="hero-avis-link flex w-fit flex-col items-center gap-0.5 rounded-full bg-black/75 px-2 py-1 text-white backdrop-blur-sm"
                 >
-                  <span className="flex -space-x-1.5 pr-2">
-                    {AVIS_AVATARS.map((a, i) => (
-                      <img
-                        key={a.src}
-                        src={a.src}
-                        alt=""
-                        width={20}
-                        height={20}
-                        loading="lazy"
-                        decoding="async"
-                        className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
-                        style={{ zIndex: 3 - i }}
-                      />
-                    ))}
+                  {/* Rangée 1 : avatars | trait | étoiles (le rangement
+                      avatars-puis-étoiles de la référence, sur UNE
+                      rangée assez étroite pour dégager la tête). */}
+                  <span className="flex items-center divide-x divide-white/25">
+                    <span className="flex -space-x-1.5 pr-1.5">
+                      {AVIS_AVATARS.map((a, i) => (
+                        <img
+                          key={a.src}
+                          src={a.src}
+                          alt=""
+                          width={20}
+                          height={20}
+                          loading="lazy"
+                          decoding="async"
+                          className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+                          style={{ zIndex: 3 - i }}
+                        />
+                      ))}
+                    </span>
+                    <span className="flex items-center gap-0.5 pl-1.5" aria-hidden="true">
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                    </span>
                   </span>
-                  <span className="flex flex-col items-start pl-2">
-                    <span className="flex items-center gap-0.5" aria-hidden="true">
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                    </span>
-                    <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                      +03 apprenants témoignent
-                    </span>
+                  {/* Rangée 2 : texte « +03 Témoignages » SOUS les
+                      étoiles, centré dans la pastille — ne déborde
+                      plus à gauche ni à droite des étoiles (retour
+                      propriétaire Task 104), reste lisible sur le
+                      fond verre. Classe hero-avis-text : cible des
+                      paliers de compacité (globals.css). */}
+                  <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
+                    +03 Témoignages
                   </span>
                 </Link>
               </span>

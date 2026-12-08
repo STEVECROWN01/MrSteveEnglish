@@ -1242,6 +1242,45 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 
+/* TASK 104 — INSTANCE ÉPINGLÉE (mobile/tablette vertical < lg) : FOND
+   VERRE + RANGEMENT 2-RANGÉES + TÊTE DÉGAGÉE (instructions
+   propriétaire : « le bloc d'avis client épinglé sur l'image doit
+   avoir un arrière-plan et un fond arrondi — un fond effet verre
+   transparent, pour que le texte soit lisible » + « le bloc doit
+   toujours rester épinglé dans l'angle supérieur droit de l'image
+   MAIS sans chevaucher la tête du personnage » + le texte devient
+   « +03 Témoignages », pas « +03 apprenants témoignent »). La
+   pastille verre arrondie vit sur l'instance JSX (rounded-full
+   bg-black/75 backdrop-blur-sm px-2 py-1, même recette que le badge
+   nom bas-droit) RÉORGANISÉE en deux rangées : [avatars | trait |
+   5 étoiles] puis texte « +03 Témoignages » centré dessous — le
+   texte vit SOUS les étoiles SANS déborder de leur niveau (retour
+   propriétaire) et la pastille est assez ÉTROITE (~123 px) pour
+   rester entièrement à droite de la tête (bbox tête dans le master
+   source : 43-59 % de la largeur). CETTE règle compacte les tailles
+   de l'instance épinglée sur TOUS les écrans verticaux : avatars
+   16 px, étoiles 10 px, texte 9,5 px (tailles intégrales
+   20/12/10-11 px de l'instance de flux au bureau, comme la
+   référence qui ne compacte jamais — l'épinglage est Notre design :
+   le propriétaire exige la tête dégagée). :where() donne à la règle
+   une spécificité INFÉRIEURE aux paliers de compacité ci-dessous
+   (convention du bloc : CSS non layeré l'emporte sur les utilitaires
+   Tailwind, et les PALIERS l'emportent sur cette règle sur les
+   téléphones courts/étroits) ; placée AVANT eux pour le même
+   résultat sur le texte (spécificité égale, le dernier gagne). */
+@media (max-width: 1023.98px) {
+  #hero :where(.hero-avis.hero-anim-name) img {
+    height: 16px;
+    width: 16px;
+  }
+  #hero :where(.hero-avis.hero-anim-name) svg {
+    height: 10px;
+    width: 10px;
+  }
+  #hero :where(.hero-avis.hero-anim-name) .hero-avis-text {
+    font-size: 9.5px;
+  }
+}
 /* TÉLÉPHONES (≤ 480 px) PEU HAUTS (hauteur ≤ 820 px : 360×780,
    375×667, 390×640…) — TASK 100 : le bloc d'avis vit désormais EN
    FLUX AU-DESSUS DU TITRE (~70 px de contenu ajouté à la pile) — le
@@ -1318,15 +1357,21 @@ body[data-listbox-open] .sticky-cta {
   }
   /* TASK 101 — PALIER 1 : le rythme de la base (badge 20 px + mb 12 px
      + caption mt 16 px) est trop riche pour ces écrans courts —
-     compactage de survie : badge à mi-taille (avatars 16 px, étoiles
-     10 px, texte 9,5 px). L'image reste PLEINE LARGEUR au 16:9 natif.
+     compactage de survie. L'image reste PLEINE LARGEUR au 16:9 natif.
      TASK 102 — badge AU-DESSUS DE L'IMAGE : les marges de la chaîne
      badge→image→titre sont compactées à 0 (badge mb et h1 mt) —
      l'écart vit par le seul gap de grille 12 px de part et d'autre
      de l'image (6 px nets de chaque côté après le débord de plaque
      réduit à 6 px sur ce palier) : le hero reste ENTIÈREMENT
      visible sur les téléphones courts avec le badge au-dessus de
-     l'image (budget vertical équivalent à l'ancien ordre). */
+     l'image (budget vertical équivalent à l'ancien ordre).
+     TASK 104 — ce palier ne concerne plus que l'instance ÉPINGLÉE
+     (le flux est caché < lg) : l'image 16:9/16:10 rapproche la tête
+     du bord droit (bbox tête jusqu'à 59 % de la largeur) — la
+     pastille verre 2-rangées se compacte d'un cran (avatars 14 px,
+     étoiles 9 px, texte 9 px → ~112 px de large) pour rester
+     entièrement À DROITE de la tête (mesuré : ≥ 7 px de dégagement
+     à 360×740/780/800). */
   #hero .hero-avis {
     margin-bottom: 0;
   }
@@ -1334,15 +1379,15 @@ body[data-listbox-open] .sticky-cta {
     margin-top: 0;
   }
   #hero .hero-avis img {
-    height: 16px;
-    width: 16px;
+    height: 14px;
+    width: 14px;
   }
   #hero .hero-avis svg {
-    height: 10px;
-    width: 10px;
+    height: 9px;
+    width: 9px;
   }
   #hero .hero-avis-text {
-    font-size: 9.5px;
+    font-size: 9px;
   }
 }
 /* Palier 2 — très petits téléphones (≤ 620 px de haut, ex. 320×568)
@@ -1440,7 +1485,14 @@ body[data-listbox-open] .sticky-cta {
    du titre — Task 100) se réduit d'un cran DE PLUS (avatars 10 px,
    étoiles 9 px, texte 8,5 px) pour que le hero reste entièrement
    visible sur l'écran le plus étroit. AUCUN scale() /
-   transform permanent (leçon netteté Task 95). */
+   transform permanent (leçon netteté Task 95).
+   TASK 104 — la PASTILLE ÉPINGLÉE (seule visible sur ces largeurs,
+   le flux étant caché < lg) resserre en plus son padding horizontal
+   (8 → 6 px) et ses dégagements internes : l'image 16:9 pleine
+   largeur d'un 300 px (écran de couverture Galaxy Fold) laisse ~95 px
+   à droite de la tête — la pastille passe de 100 à ~88 px (mesuré :
+   dégagement ≥ 6 px à 300×640, ~15 px à 320×568). Sélecteur
+   .hero-anim-name = instance épinglée uniquement. */
 @media (max-width: 340px) {
   #hero .hero-avis img {
     height: 10px;
@@ -1452,6 +1504,23 @@ body[data-listbox-open] .sticky-cta {
   }
   #hero .hero-avis-text {
     font-size: 8.5px;
+  }
+  #hero .hero-avis.hero-anim-name .hero-avis-link {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  /* Dégagements autour du trait vertical resserrés (6 → 4 px) et
+     chevauchement des avatars renforcé (-6 → -8 px) : la pastille
+     passe à ~88 px — marge mesurée ≥ 6 px à droite de la tête sur
+     l'écran de couverture Galaxy Fold (300×640), ~15 px à 320×568. */
+  #hero .hero-avis.hero-anim-name .hero-avis-link .-space-x-1\.5 {
+    padding-right: 4px;
+  }
+  #hero .hero-avis.hero-anim-name .hero-avis-link .pl-1\.5 {
+    padding-left: 4px;
+  }
+  #hero .hero-avis.hero-anim-name .hero-avis-link .-space-x-1\.5 img + img {
+    margin-left: -8px;
   }
 }
 /* TABLETTE (640–1023 px) — TASK 95 : l'image 4:3 pleine largeur ferait
@@ -1589,8 +1658,17 @@ body[data-listbox-open] .sticky-cta {
    programme ≈ 300 px à lui seul) ne peut physiquement pas tenir sur
    un écran de 360-430 px de haut, même la référence défile dans ces
    proportions ; tous les contenus restent présents, simplement
-   empilés. */
-@media (max-width: 1023px) and (max-height: 480px) {
+   empilés.
+   TASK 104 — orientation: landscape AJOUTÉ : ce palier était écrit
+   pour les téléphones PAYSAGE mais sa media query attrapait AUSSI
+   les écrans PORTRAIT très bas (ex. 320×480) — l'image y était
+   rétrécie à 42 % de la colonne (117 px de large) et la pastille
+   d'avis épinglée (100 px) recouvrait alors l'image ET la tête.
+   Avec le garde orientation, les PORTRAITS ≤ 480 px de haut
+   retrouennent l'image pleine largeur (palier ≤ 620 px ci-dessus)
+   et la pastille tient à droite de la tête (mesuré 320×480 :
+   dégagement ~11 px). */
+@media (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
   #hero {
     padding-top: 64px;
     padding-bottom: 4px;
@@ -1615,6 +1693,32 @@ body[data-listbox-open] .sticky-cta {
      sous transform permanent est rasterisé et son texte floute
      (leçon Task 95 appliquée ici aussi) ; le bloc garde sa taille
      pleine et nette, le paysage reste un meilleur effort. */
+}
+/* TASK 104 — PORTRAITS TRÈS BAS (largeur < 1024 px, hauteur ≤ 480 px,
+   orientation portrait — ex. 320×480) : ces écrans verticalaux
+   reprennent l'image PLEINE LARGEUR (l'ancien palier ≤ 480 px de haut,
+   destiné aux paysages, la rétrécissait à 42 % — voir note
+   orientation:landscape ci-dessus) ; pour tenir le budget vertical
+   « hero entièrement visible » SANS rétrécir l'image : ratio 2:1
+   (le 16:9 rogne ~6 px de ciel AU-DESSUS de la tête — la tête reste
+   entière avec ~3 px de dégagement, la pastille épinglée reste à
+   droite de la tête : pleine largeur conservée) + resserrages de
+   rythme (gap 12 → 8, chaîne basse). Mesuré 320×480 : ~474 px ≤ 480.
+   Les écrans portraits encore plus bas (< 440 px) restent meilleur
+   effort comme la référence. */
+@media (max-width: 1023px) and (max-height: 480px) and (orientation: portrait) {
+  #hero .hero-anim-img figure {
+    aspect-ratio: 2;
+  }
+  #hero .hero-grid {
+    gap: 0.5rem;
+  }
+  #hero .hero-bas {
+    margin-top: 0.5rem;
+  }
+  #hero .hero-desc {
+    line-height: 1.2;
+  }
 }
 /* TASK 103 : l'épinglage du bloc d'avis est réservé aux écrans
    VERTICAUX (instruction propriétaire : « les tailles d'écran
