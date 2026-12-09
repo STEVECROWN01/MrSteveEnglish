@@ -473,7 +473,18 @@ function Hero() {
                 intermédiaires (hauteurs ≤ 860 px, tablette, bureau
                 court) dans globals.css pour que le hero reste
                 ENTIÈREMENT visible. */}
-            <h1 className="t-h1 order-3 mt-2 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)] lg:mt-0">
+            {/* TASK 106 (instruction propriétaire : « augmente
+                légèrement l'espace qui est entre l'image du hero et
+                le titre du hero pour que le truc soit aéré et
+                relax ») : mt-2 → mt-4 sur les écrans VERTICAUX —
+                l'écart image→titre passe de 28 px (gap de grille
+                20 + mt-2 8) à 36 px ; lg:mt-0 intact, le bureau ne
+                bouge pas d'un pixel. Les paliers de compacité
+                (téléphones courts) continuent d'écraser cette marge
+                (margin-top: 0 dans globals.css) : la contrainte
+                permanente « hero entièrement visible sans défilement »
+                reste satisfaite partout. */}
+            <h1 className="t-h1 order-3 mt-4 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)] lg:mt-0">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
               </span>
@@ -703,7 +714,18 @@ function Hero() {
               En 03 mois chrono, je transforme ton anglais débutant en
               anglais que tu oses vraiment parler avec confiance.
             </p>
-            <div className="hero-line hero-cta mt-6 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
+            {/* TASK 106 (instruction propriétaire : « il faut
+                augmenter l'espace qui est entre la description du
+                hero et le CTA du hero. C'est trop coincé ») : mt-6 →
+                mt-9 sur les écrans VERTICAUX — l'écart
+                description→CTA passe de 24 px à 36 px (le rythme
+                aéré de la référence, gap-y clamp(1.25rem,2vw,
+                2.25rem)) ; lg:mt-[clamp(0.625rem,2vw,1.4rem)] intact
+                — le bureau ne bouge pas. Les paliers de compacité
+                (téléphones courts) restent inchangés : la marge y
+                est écrasée (8/6 px) pour la contrainte « hero
+                entièrement visible ». */}
+            <div className="hero-line hero-cta mt-9 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
                 <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
               </span>
