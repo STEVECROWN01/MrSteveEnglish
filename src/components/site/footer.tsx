@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { CTA_LABELS, SOCIAL_LINKS } from "@/lib/site";
+import { SOCIAL_LINKS } from "@/lib/site";
 import { Container } from "./layout-primitives";
-import { CarteUrgenceEthique } from "./carte-inaction";
 
 /**
- * Footer (instruction propriétaire) : fond noir, texte blanc, nom
- * « Mr. Steve English » (Task 93 — renommé du nom du coach vers la
- * marque, comme dans le header), icônes sociales dans l'ordre Facebook,
- * WhatsApp (qui dirige vers le formulaire d'inscription, le numéro
- * n'est jamais affiché sur le site), YouTube — navigation complète
- * du site, mentions légales.
- * Task 48 (vraies pages Google) : liens internes en CHEMINS RÉELS
- * (/a-propos, /programme…) rendus par <Link> — navigation douce +
- * préchargement, et maillage interne indexable par Google.
+ * FOOTER (TASK 107 — instruction propriétaire) : le site devient une
+ * PAGE DE VENTE unique — tout le MENU DE NAVIGATION du footer est
+ * SUPPRIMÉ définitivement (pages À propos / Résultats / Programme
+ * supprimées du projet ; l'inscription vit dans la bande rouge et les
+ * CTA de la page), et il n'y a PLUS AUCUNE barre horizontale de
+ * séparation : un SEUL bloc, les éléments de gauche à droite — le
+ * texte de copyright TOTALEMENT À GAUCHE, le reste (réseaux sociaux
+ * officiels) À DROITE. La carte « coût de l'inaction » et les rangées
+ * CTA qui vivaient en tête de footer sont retirées : sur l'accueil,
+ * la carte vit déjà dans la section CTA finale (Task 28), et le
+ * tunnel inscription est porté par la bande rouge fixe.
  */
 
 /** Icône WhatsApp officielle (simple-icons, CC0). */
@@ -42,15 +43,6 @@ function FacebookIcon() {
   );
 }
 
-const FOOTER_LINKS = [
-  { label: "Méthode", href: "/?section=methode", section: true },
-  { label: "À propos", href: "/a-propos" },
-  { label: "Résultats", href: "/resultats" },
-  { label: "Programme", href: "/programme" },
-  { label: "FAQ", href: "/?section=faq", section: true },
-  { label: "Inscription", href: "/inscription" },
-];
-
 /** Lien social carré, accessible, target externe. */
 function SocialLink({
   href,
@@ -64,9 +56,7 @@ function SocialLink({
   external?: boolean;
   /** Navigation interne (icône WhatsApp → page Inscription) : si on y est
    *  déjà, AUCUNE navigation ne se déclenche → remontée manuelle douce
-   *  en haut de page (même règle que le logo du header — instruction
-   *  propriétaire Task 27 : l'icône WhatsApp doit diriger vers la page
-   *  inscription ET remonter en haut). */
+   *  en haut de page (même règle que le bouton de la bande rouge). */
   internalAnchor?: boolean;
   children: React.ReactNode;
 }) {
@@ -107,135 +97,48 @@ function SocialLink({
   );
 }
 
-export function Footer({
-  /** Task 28 (instruction propriétaire) : sur l'accueil, la carte
-   * « Le coût de l'inaction » vit dans la section finale (AVANT le
-   * bouton « Je veux parler anglais avec confiance ») — le footer la
-   * masque alors pour éviter le doublon. Sur toutes les autres pages,
-   * la carte reste en tête de footer. */
-  hideCarte = false,
-}: {
-  hideCarte?: boolean;
-}) {
+export function Footer() {
   return (
-    <footer className="on-dark mt-auto overflow-hidden bg-black text-white">
-      {/* Carte « Le coût de l'inaction » (instruction propriétaire
-          Task 27) : vit désormais dans le footer — visible sur TOUTES
-          les pages, au lieu d'être dupliquée page par page. Sur
-          l'accueil, la carte n'est plus répétée dans la section CTA
-          finale (le footer la prend en relais immédiatement après). */}
-      {hideCarte ? null : (
-        <Container className="relative pb-12 pt-12 lg:pb-16 lg:pt-16">
-          {/* Task 29 (instruction propriétaire) : la carte passe en VERRE
-              TRANSPARENT — les nappes de couleur derrière elle rendent la
-              translucidité lisible (même mécanisme que la section Pour
-              qui ?). Container positionné APRÈS les nappes dans le DOM :
-              le contenu reste au-dessus. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[8rem] top-0 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.32)_0%,transparent_62%)] blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[8rem] top-4 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
-          />
-          <CarteUrgenceEthique className="mx-auto max-w-[46rem]" />
-          {/* Task 105 (instruction propriétaire : « Les deux CTA étaient en
-              dessous de la dernière carte transparente… ramène-les à leur
-              place, pas dans le footer tout à droite ») : les deux CTA
-              reviennent DIRECTEMENT SOUS la carte transparente —
-              centrés, AVANT la rangée nom/navigation. « Voir témoignages »
-              (btn-secondary-dark → /resultats) À GAUCHE + « Découvrir le
-              programme » (btn-primary, data-wa-cta pour la barre sticky)
-              À DROITE — même ligne sur bureau, empilés témoignages-premier
-              sur mobile. Sur l'accueil, la carte (et donc cette rangée)
-              est masquée : les deux CTA vivent en fin de section CTA
-              finale, sous la carte décision (home-page.tsx). */}
-          <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/resultats"
-              className="btn btn-secondary-dark t-btn text-center"
+    <footer className="on-dark mt-auto bg-black text-white">
+      {/* TASK 107 (instruction propriétaire) : UN SEUL BLOC —
+          copyright TOTALEMENT À GAUCHE, le reste (réseaux sociaux
+          officiels : Facebook, WhatsApp → formulaire, YouTube) À
+          DROITE — aucun trait de séparation, aucun menu de
+          navigation. */}
+      <Container className="py-8 lg:py-10">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="t-caption text-left text-white/60">
+            © {new Date().getFullYear()} Stevens AKPOVI — Coach d&apos;anglais en
+            ligne.
+          </p>
+
+          {/* Réseaux sociaux — à droite du bloc. Icônes transparentes
+              sur fond noir → blanc plein au survol (pas de reflet :
+              réservé aux CTA, Task 25). */}
+          <div className="flex items-center gap-1 sm:justify-end">
+            <SocialLink
+              href={SOCIAL_LINKS.facebook}
+              label="Page Facebook de Stevens AKPOVI (nouvel onglet)"
+              external
             >
-              Voir témoignages
-            </Link>
-            <Link
+              <FacebookIcon />
+            </SocialLink>
+            <SocialLink
               href="/inscription"
-              data-wa-cta
-              className="btn btn-primary t-btn text-center"
+              label="WhatsApp — contacter Stevens AKPOVI via le formulaire"
+              internalAnchor
             >
-              {CTA_LABELS.decouvrirCourt}
-            </Link>
-          </div>
-        </Container>
-      )}
-      <Container className="py-12 lg:py-16">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-[26rem]">
-            <p className="font-display text-[1.5rem] font-medium leading-tight">
-              Mr. Steve English
-            </p>
-            {/* Task 93 (instruction propriétaire) : le texte sous le nom
-                perd le préfixe « Coach d'anglais — » — il reste
-                « De Comprendre à Parler™, en 03 mois. » (les mots forts
-                restent rouges, K en exposant). */}
-            <p className="t-caption mt-2 text-white/70">
-              De <span className="text-red-button">Comprendre</span> à{" "}
-              <span className="text-red-button">Parler</span>
-              <sup className="top-[-0.6em] text-[0.6em]">™</sup>, en 03 mois.
-            </p>
-
-            {/* Réseaux sociaux — ordre instruction propriétaire :
-                Facebook, WhatsApp (vers le formulaire), YouTube.
-                Icônes transparentes sur fond noir → blanc plein au
-                survol (pas de reflet : réservé aux CTA, Task 25). */}
-            <div className="mt-6 flex items-center gap-1">
-              <SocialLink
-                href={SOCIAL_LINKS.facebook}
-                label="Page Facebook de Stevens AKPOVI (nouvel onglet)"
-                external
-              >
-                <FacebookIcon />
-              </SocialLink>
-              <SocialLink
-                href="/inscription"
-                label="WhatsApp — contacter Stevens AKPOVI via le formulaire"
-                internalAnchor
-              >
-                <WhatsAppIcon />
-              </SocialLink>
-              <SocialLink
-                href={SOCIAL_LINKS.youtube}
-                label="Chaîne YouTube de Stevens AKPOVI (nouvel onglet)"
-                external
-              >
-                <YouTubeIcon />
-              </SocialLink>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:gap-12">
-            <nav aria-label="Navigation pied de page">
-              <ul className="grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6">
-                {FOOTER_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      scroll={link.section ? false : undefined}
-                      className="t-caption text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+              <WhatsAppIcon />
+            </SocialLink>
+            <SocialLink
+              href={SOCIAL_LINKS.youtube}
+              label="Chaîne YouTube de Stevens AKPOVI (nouvel onglet)"
+              external
+            >
+              <YouTubeIcon />
+            </SocialLink>
           </div>
         </div>
-
-        <p className="t-caption mt-10 border-t border-white/15 pt-6 text-white/60">
-          © {new Date().getFullYear()} Stevens AKPOVI — Coach d&apos;anglais en
-          ligne.
-        </p>
       </Container>
     </footer>
   );

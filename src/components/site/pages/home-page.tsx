@@ -16,6 +16,8 @@ import { MicrophoneScene } from "../microphone-scene";
 import { ResponsiveImage } from "../responsive-image";
 import { FaqAccordion } from "../faq-accordion";
 import { CarteUrgenceEthique } from "../carte-inaction";
+import { PaymentLogos } from "../payment-logos";
+import { PRODUIT, trackPixelWithCAPI, pixelEventId } from "@/lib/meta-pixel";
 
 /**
  * PAGE 1 — ACCUEIL — FUNNEL DE CONVERSION AUTOUR DE L'OFFRE UNIQUE
@@ -31,6 +33,30 @@ import { CarteUrgenceEthique } from "../carte-inaction";
  */
 
 export function HomePage() {
+  /* TASK 107 — META PIXEL « ViewContent » : l'événement vivait sur la
+     page /programme (SUPPRIMÉE — le site devient une page de vente
+     unique) — l'accueil présente désormais L'OFFRE UNIQUE : un
+     visiteur ici a vu le produit. Déclenché UNE fois par montée du
+     composant (navigations <Link> internes remontent le composant),
+     copie serveur Conversions API avec le même event_id
+     (déduplication Meta). Le funnel Events Manager reste complet :
+     ViewContent (accueil) → Lead + InitiateCheckout (inscription) →
+     Purchase (bienvenue). */
+  useEffect(() => {
+    trackPixelWithCAPI(
+      "ViewContent",
+      {
+        content_name: PRODUIT.content_name,
+        content_category: PRODUIT.content_category,
+        content_ids: PRODUIT.content_ids,
+        content_type: PRODUIT.content_type,
+        value: PRODUIT.value,
+        currency: PRODUIT.currency,
+      },
+      { eventId: pixelEventId("viewcontent") },
+    );
+  }, []);
+
   return (
     <>
       <Hero />
@@ -40,8 +66,9 @@ export function HomePage() {
       <Accompagnement />
       <AvantApres />
       <CeQueTuAchetes />
+      <Temoignages />
       <CeQuiEstInclus />
-      <PourquoiMoi />
+      <QuiSuisJe />
       <PourQui />
       <BandeMotsCles />
       <SectionPrix />
@@ -413,7 +440,7 @@ function Hero() {
                 AU-DESSUS DU TITRE. */}
             <div className="hero-anim-avis hero-avis order-1 mb-2 w-fit hidden lg:block lg:mb-[clamp(0.375rem,1.2vw,1.05rem)]">
               <Link
-                href="/resultats"
+                href="#temoignages"
                 className="hero-avis-link flex w-fit items-center divide-x divide-white/25 text-white"
               >
                 {/* Avatars empilés (les 3 témoignages publiés) —
@@ -630,7 +657,7 @@ function Hero() {
                   10 px, texte 9,5 px). */}
               <span className="hero-anim-name hero-avis absolute top-3 right-3 z-10 lg:hidden">
                 <Link
-                  href="/resultats"
+                  href="#temoignages"
                   className="hero-avis-link flex w-fit flex-col items-center gap-0.5 rounded-full bg-black/75 px-2 py-1 text-white backdrop-blur-sm"
                 >
                   {/* Rangée 1 : avatars | trait | étoiles (le rangement
@@ -930,8 +957,11 @@ function Solution() {
                   <span className="t-stat-unit"> %</span>
                 </Reveal>
                 <p className="max-w-[22rem] text-[0.9375rem] leading-snug text-grey-mid">
-                  de mes débutants absolus s&apos;expriment librement après un
-                  mois de coaching
+                  {/* TASK 107 (instruction propriétaire) : « commencent
+                      à s'exprimer » — même formulation que la partie
+                      Preuve. */}
+                  de mes débutants absolus commencent à s&apos;exprimer
+                  après un mois de coaching
                 </p>
               </div>
             </div>
@@ -1081,7 +1111,10 @@ function Accompagnement() {
                   Trois mois. Trois séances par semaine. Une transformation.
                 </h2>
                 <p className="t-body text-white/85">
-                  Le programme dure trois mois, à raison de trois séances de
+                  {/* TASK 107 (instruction propriétaire) : « Le
+                      programme dure 03 mois, à raison de 03 séances de
+                      1h30 par semaine. » */}
+                  Le programme dure 03 mois, à raison de 03 séances de
                   1h30 par semaine. C&apos;est le rythme qui a mené un
                   apprenant jusqu&apos;à l&apos;expatriation professionnelle
                   — un rythme qui installe l&apos;anglais dans ton quotidien,
@@ -1094,21 +1127,17 @@ function Accompagnement() {
                   prononciation. Et entre les séances, des exercices courts
                   prolongent la progression.
                 </p>
-                <p className="t-body text-white/85">
-                  Le résultat dépend d&apos;une chose : que tu mettes en
-                  application ce qui est travaillé ensemble. C&apos;est
-                  exactement ce que la garantie engage.
-                </p>
                 {/* Task 50 (recommandation expert marketing) : la limite
                     de cohorte est introduite APRÈS la présentation du
                     programme — capacité RÉELLE (10 places), pas une
-                    urgence artificielle. */}
+                    urgence artificielle.
+                    TASK 107 (instruction propriétaire) : le paragraphe
+                    « Le résultat dépend d&apos;une chose… » est SUPPRIMÉ et
+                    la limite de cohorte est reformulée telle que dictée. */}
                 <p className="t-body text-white/85">
                   C&apos;est aussi pour cette raison que la cohorte est
-                  volontairement limitée à {OFFRE.places} apprenants : à ce
-                  rythme, avec un suivi personnalisé pour chacun, je ne peux
-                  pas accompagner correctement plus de dix personnes à la
-                  fois.
+                  volontairement limitée à {OFFRE.places} apprenants pour un
+                  suivi personnalisé pour chacun.
                 </p>
               </Prose>
             </Reveal>
@@ -1263,8 +1292,8 @@ function AvantApres() {
           <Reveal variant="right" delay={120}>
             <figure className="group relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
               <ResponsiveImage
-                src="/assets/METHOD-01.webp"
-                alt="Apprenante épanouie en séance de coaching en ligne, tasse « Small Steps Big Progress » sur le bureau — l'anglais qu'on ose parler"
+                src="/assets/prelaunch/prelaunch-final-cta.png"
+                alt="Apprenante enthousiaste devant son ordinateur — l'anglais qu'on ose parler"
                 fill
                 sizes="(max-width: 1023px) 180vw, 44vw"
                 className="img-zoom object-cover"
@@ -1335,6 +1364,197 @@ function CeQueTuAchetes() {
               <div className="flex items-start gap-3 border-b border-grey-line pb-4">
                 <IconCheck className="mt-0.5 text-black" />
                 <span className="t-body text-black">{axe}</span>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
+/* — SECTION TÉMOIGNAGES (TASK 107 — instruction propriétaire : entre
+     « Ce que tu achètes vraiment » et « Ce qui est inclus » ; la page
+     /resultats est SUPPRIMÉE du projet — ses VRAIS cas de témoignages
+     vivent désormais ICI, en cartes courtes (pas les narratifs de la
+     page résultats) : photo du cas en haut, phrase de témoignage,
+     signature en bas — photo de profil de l’apprenant dans l’angle
+     INFÉRIEUR DROIT, nom à sa gauche, niveau/titre sous le nom. Six
+     cartes.
+     SOURCES — uniquement du matériel RÉEL documenté sur le site :
+     Sarah / David / Michael (témoignages publiés, avatars réels) +
+     le professionnel ~40 ans (cas d’expatriation documenté dans la
+     Preuve, sans photo de profil → monogramme). Les DEUX dernières
+     cartes (5-6) sont PROVISOIRES : elles portent des affirmations
+     RÉELLES du coach (98 % des débutants absolus, déclic dès le
+     premier mois, objectifs atteignables en 03 mois) en attendant
+     les 2 vrais témoignages supplémentaires du propriétaire —
+     structure prête, remplacement en 1 minute. — */
+const TEMOIGNAGES = [
+  {
+    nom: "Sarah",
+    initiale: "S",
+    niveau: "Étudiante — niveau intermédiaire",
+    photo: "/assets/METHODE-01-fluide.webp",
+    photoAlt:
+      "Apprenante souriante en pleine séance de coaching d’anglais en ligne, casque sur les oreilles",
+    avatar: "/assets/AVATAR-SARAH.webp",
+    avatarAlt: "Portrait de Sarah",
+    quote:
+      "« Je comprenais l’anglais. Mais dès qu’il fallait parler, je bloquais. »",
+    texte:
+      "Après 09 séances, elle a tenu une conversation d’environ 20 minutes entièrement en anglais — sans repasser par le français.",
+  },
+  {
+    nom: "David",
+    initiale: "D",
+    niveau: "Jeune professionnel — niveau débutant/intermédiaire",
+    photo: "/assets/METHODE-02-applications.webp",
+    photoAlt:
+      "Apprenant devant son téléphone : l’apprentissage seul avait atteint ses limites",
+    avatar: "/assets/AVATAR-DAVID.webp",
+    avatarAlt: "Portrait de David",
+    quote:
+      "« Je pensais que je n’étais simplement pas doué en anglais. »",
+    texte:
+      "06 semaines de travail sur l’expression orale : il tient désormais des conversations entières en anglais, sans chercher à repasser au français.",
+  },
+  {
+    nom: "Michael",
+    initiale: "M",
+    niveau: "Étudiant — niveau intermédiaire",
+    photo: "/assets/prelaunch/prelaunch-speaking-block.png",
+    photoAlt: "Prise de parole en anglais en séance de coaching en ligne",
+    avatar: "/assets/AVATAR-MICHAEL.webp",
+    avatarAlt: "Portrait de Michael",
+    quote: "« J’ai arrêté d’attendre d’être \"parfait\" pour parler. »",
+    texte:
+      "Après 10 séances : plus de 10 minutes de conversation continues en anglais, des erreurs assumées, sans jamais abandonner sa phrase.",
+  },
+  {
+    nom: "Un professionnel de 40 ans",
+    initiale: "P",
+    niveau: "Professionnel — expatriation professionnelle",
+    photo: "/assets/RESULTATS-CAS.webp",
+    photoAlt:
+      "Silhouette de dos avec une valise, face à la baie vitrée d’un aéroport baignée de lumière",
+    avatar: null,
+    avatarAlt: null,
+    quote:
+      "« Trois mois de coaching, et il prenait son poste à l’international. »",
+    texte:
+      "Il comprenait l’anglais depuis des années et bloquait complètement à l’oral. Trois mois de coaching centré sur la pratique orale de son domaine : l’aisance nécessaire pour son nouveau poste, obtenue avec succès.",
+  },
+  {
+    nom: "Cas type — débutante absolue",
+    initiale: "D",
+    niveau: "Débutante absolue",
+    photo: "/assets/prelaunch/prelaunch-online-session.png",
+    photoAlt: "Séance de coaching d’anglais en ligne en visioconférence",
+    avatar: null,
+    avatarAlt: null,
+    quote:
+      "« 98 % de mes débutants absolus commencent à s’exprimer après un mois de coaching. »",
+    texte:
+      "Sans aucune base au départ : un mois de coaching régulier, et les premières phrases viennent toutes seules.",
+  },
+  {
+    nom: "Cas type — objectif en 03 mois",
+    initiale: "C",
+    niveau: "Coaching de 03 mois — 03 séances par semaine",
+    photo: "/assets/prelaunch/prelaunch-small-cohort.png",
+    photoAlt: "Petite cohorte d’apprenants accompagnés en coaching d’anglais en ligne",
+    avatar: null,
+    avatarAlt: null,
+    quote:
+      "« Entretien, examen, expatriation, voyage : avec trois mois de coaching régulier, l’objectif devient atteignable. »",
+    texte:
+      "Le premier déclic — oser parler sans blocage — arrive généralement dès le premier mois.",
+  },
+];
+
+function Temoignages() {
+  return (
+    <Section id="temoignages" className="scroll-mt-20 lg:scroll-mt-24">
+      <Container>
+        <Reveal>
+          <Prose className="mx-auto max-w-[46rem] text-center">
+            <Eyebrow>Témoignages</Eyebrow>
+            {/* TASK 107 (instruction propriétaire) : titre dicté. */}
+            <h2 className="t-h2 mt-4 text-black">
+              Ils ont osé passer à l&apos;action.
+            </h2>
+            <p className="t-body">
+              Ils avaient du mal à s&apos;exprimer depuis des années — voici
+              ce qui a débloqué leur parole.
+            </p>
+          </Prose>
+        </Reveal>
+
+        {/* Six cartes témoignages : photo du cas en haut, phrase de
+            témoignage, signature en bas — photo de profil de
+            l’apprenant dans l’angle inférieur droit, nom à sa gauche,
+            niveau/titre sous le nom (instruction propriétaire). */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {TEMOIGNAGES.map((t, i) => (
+            <Reveal
+              key={t.nom}
+              variant="zoom"
+              delay={(i % 3) * 120}
+              as="article"
+              className="h-full"
+            >
+              <div className="card-base card-hover flex h-full flex-col overflow-hidden rounded-[12px] border border-grey-line">
+                {/* Photo du cas (pleine largeur, ratio 4:3) */}
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <ResponsiveImage
+                    src={t.photo}
+                    alt={t.photoAlt}
+                    fill
+                    sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 384px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  {/* Phrase de témoignage */}
+                  <p className="t-quote text-black">{t.quote}</p>
+                  <p className="t-body mb-6 mt-3">{t.texte}</p>
+                  {/* Signature : nom + niveau à gauche, photo de profil
+                      dans l’angle inférieur droit (instruction
+                      propriétaire) — monogramme pour les cas sans
+                      avatar publié. mt-auto : chaque signature s’aligne
+                      au BAS de sa carte, mb-6 ci-dessus garantit
+                      l’écart minimal au texte. */}
+                  <div className="mt-auto flex items-end justify-between gap-4 border-t border-grey-line pt-5">
+                    <div className="min-w-0">
+                      <p className="text-[1.0625rem] font-semibold leading-tight text-black">
+                        {t.nom}
+                      </p>
+                      <p className="t-caption mt-1 text-grey-mid">
+                        {t.niveau}
+                      </p>
+                    </div>
+                    {t.avatar ? (
+                      <span className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-grey-soft">
+                        <ResponsiveImage
+                          src={t.avatar}
+                          alt={t.avatarAlt ?? ""}
+                          width={56}
+                          height={56}
+                          sizes="56px"
+                          className="h-full w-full object-cover"
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black font-display text-[1.375rem] font-medium text-white"
+                      >
+                        {t.initiale}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
             </Reveal>
           ))}
@@ -1425,32 +1645,21 @@ function CeQuiEstInclus() {
   );
 }
 
-/* — « POURQUOI MOI ? » (instruction propriétaire) : développer Stevens
-     comme marque personnelle — répond à la question silencieuse « pourquoi
-     toi plutôt qu'une application ou un autre professeur ? ». Portrait à
-     gauche, arguments à droite, bouton vers la page À propos. — */
-const POURQUOI_MOI = [
-  "Une expérience réelle du coaching, terrain et en ligne",
-  "Une approche personnalisée — chaque séance est calée sur toi",
-  "Une habitude des débutants et des intermédiaires",
-  "Une maîtrise de l'anglais forgée par la formation et la pratique",
-  "La compréhension des difficultés spécifiques des francophones",
-  "Un coaching 100 % en ligne, où que tu sois",
-  "Une approche centrée sur la pratique orale — pas sur la théorie",
-];
+/* — « QUI SUIS-JE ? » (TASK 107 — instruction propriétaire : la
+     section « Pourquoi moi ? » est renommée « Qui suis-je ? », le
+     titre corrigé, le texte dicté remplace l'intro, les sept lignes
+     de la liste sont SUPPRIMÉES, et le bouton devient « Rejoindre
+     maintenant » (icône flèche conservée, vers l'inscription) — la
+     page À propos est supprimée du projet). Portrait à gauche,
+     arguments à droite. — */
 
-function PourquoiMoi() {
+function QuiSuisJe() {
   return (
     <Section className="on-dark bg-black text-white">
       <Container>
-        {/* Task 27 (instruction propriétaire) : la hauteur de l'image
-            correspond aux bords HAUT et BAS du contenu de droite (titre +
-            sous-titre + description + liste + bouton) — sur desktop la
-            colonne image s'étire (items-stretch + lg:h-full) au lieu
-            d'être centrée à ratio fixe. Mobile : ratio 2:3 inchangé. */}
         <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,40rem)] lg:items-stretch lg:gap-16">
-          {/* Portrait Stevens — nouvelle image POURQUOI-Moi (upload
-              propriétaire Task 27) */}
+          {/* Portrait Stevens — image POURQUOI-MOI (upload propriétaire
+              Task 27) */}
           <Reveal variant="left" className="flex">
             <div className="group relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)] lg:mx-0 lg:aspect-auto lg:h-full lg:max-w-none">
               <ResponsiveImage
@@ -1465,33 +1674,43 @@ function PourquoiMoi() {
 
           <Reveal variant="right" delay={120}>
             <Prose>
-              <Eyebrow className="text-white/75">Pourquoi moi ?</Eyebrow>
+              {/* TASK 107 (instruction propriétaire) : « Pourquoi moi ? »
+                  devient « Qui suis-je ? ». */}
+              <Eyebrow className="text-white/75">Qui suis-je ?</Eyebrow>
               <h2 className="t-h2 mt-4 text-white">
+                {/* TASK 107 : « un autre professeur » → « un
+                    professeur » (dicté). */}
                 Pourquoi apprendre avec moi, plutôt qu&apos;avec une
-                application ou un autre professeur ?
+                application ou un professeur ?
               </h2>
+              {/* TASK 107 (instruction propriétaire) : texte dicté —
+                  présentation du coach + méthode ; les sept lignes de
+                  la liste ci-dessous sont SUPPRIMÉES (leur contenu
+                  est repris dans le texte). */}
               <p className="t-body text-white/85">
-                Parce qu&apos;une application ne t&apos;entend pas. Parce
-                qu&apos;un programme figé ne s&apos;adapte pas. Et parce que
-                ce blocage spécifique — <strong>comprendre sans oser
-                parler</strong> — est exactement celui que je traite, séance
-                après séance.
+                Je suis <strong>Stevens AKPOVI</strong>, Coach d&apos;Anglais
+                certifié, avec <strong>+03 ans</strong> d&apos;expérience. Et je
+                crois qu&apos;une application ne saura jamais t&apos;accompagner
+                comme il le faut. Un programme figé ne s&apos;adaptera pas à
+                ton problème. Et ce blocage spécifique — <strong>comprendre
+                sans oser parler</strong> — c&apos;est exactement celui que je
+                traite, séance après séance.
               </p>
-              <ul className="mt-6 space-y-3">
-                {POURQUOI_MOI.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <IconCheck className="mt-0.5 text-white" fg="#000000" />
-                    <span className="t-body text-white/85">{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="t-body text-white/85">
+                Une méthode claire qui fonctionne très bien chez la plupart
+                de mes apprenants. Une approche personnalisée, centrée sur
+                la pratique orale — pas sur la théorie.
+              </p>
               <div className="mt-10">
-                <SecondaryLink
-                  href="/a-propos"
-                  className="btn-secondary-dark"
-                >
-                  {CTA_LABELS.pourquoiMoi}
-                </SecondaryLink>
+                {/* TASK 107 (instruction propriétaire) : le bouton
+                    devient « Rejoindre maintenant » (CtaButton, icône
+                    flèche conservée dans le libellé) vers
+                    l&apos;inscription — l&apos;ancien « Découvrir mon
+                    parcours → » pointait vers la page À propos,
+                    supprimée du projet. */}
+                <span data-wa-cta className="inline-flex">
+                  <CtaButton href="/inscription">{CTA_LABELS.pourquoiMoi}</CtaButton>
+                </span>
               </div>
             </Prose>
           </Reveal>
@@ -1634,8 +1853,10 @@ const MOTS_CLES = [
   "Vocabulaire & Expressions",
   "Exercices pratiques",
   "Correction personnalisée",
-  "Communauté de pratique",
-  "Conseils pratiques",
+  /* TASK 107 : mots-clés alignés sur les intitulés renommés de
+     inclusions.ts (source unique). */
+  "Communauté WhatsApp privée",
+  "Conseils & secrets pratiques",
   "Suivi de progression",
   "Confiance & Fluidité",
   "Podcasts & Ressources",
@@ -1712,16 +1933,24 @@ function SectionPrix() {
       <Container className="relative">
         <Reveal>
           <Prose className="mx-auto max-w-[46rem] text-center">
-            <Eyebrow className="text-white/75">L&apos;offre</Eyebrow>
+            {/* TASK 107 (instruction propriétaire) : la section
+                « L&apos;offre » est renommée « De COMPRENDRE à PARLER™ »
+                (libellé exact dicté, K en exposant — même convention
+                que l&apos;eyebrow du hero pre-launch). */}
+            <Eyebrow className="text-white/75">
+              De COMPRENDRE à PARLER
+              <sup className="top-[-0.6em] text-[0.6em]">™</sup>
+            </Eyebrow>
             <h2 className="t-h2 mt-4 text-white">
               <span className="text-red-button">03 mois</span> pour passer de
               la compréhension à la parole.
             </h2>
+            {/* TASK 107 (instruction propriétaire) : le sous-titre
+                « Programme « De Comprendre à Parler™ » — 03 mois de
+                coaching d&apos;anglais personnalisé, en ligne. » devient
+                « 100 % en ligne – Où que tu sois. » (texte dicté). */}
             <p className="t-body text-white/85">
-              Programme « De <span className="text-red-button">Comprendre</span>{" "}
-              à <span className="text-red-button">Parler</span>
-              <sup className="top-[-0.6em] text-[0.6em]">™</sup> » — 03 mois de
-              coaching d&apos;anglais personnalisé, en ligne.
+              100 % en ligne – Où que tu sois.
             </p>
           </Prose>
         </Reveal>
@@ -1741,31 +1970,34 @@ function SectionPrix() {
               <p className="t-caption font-medium uppercase tracking-[0.14em] text-red-button">
                 Prix de lancement
               </p>
+              {/* TASK 107 (instruction propriétaire) : le tarif normal
+                  barré « 120 000 FCFA » vit DÉSORMAIS sur la MÊME LIGNE,
+                  À GAUCHE du prix réel « 70 000 FCFA » (l&apos;affichage
+                  empilé de deux blocs est remplacé par une seule ligne
+                  de prix : barré d&apos;abord, prix fort ensuite). */}
               <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[1.375rem] font-[550] tabular-nums text-white/50 line-through">
-                  {OFFRE.prixNormal}
+                <span className="whitespace-nowrap text-[1.125rem] font-[550] tabular-nums text-white/50 line-through">
+                  {OFFRE.prixNormal} {OFFRE.devise}
                 </span>
-                <span className="text-[0.9rem] font-[550] tabular-nums text-white/50 line-through">
-                  {OFFRE.devise}
+                {/* Prix fort + unité insécables — le « FCFA » ne passe
+                    JAMAIS seul à la ligne (QA : le trio barré + prix +
+                    unité tient sur UNE ligne dès 416 px de contenu). */}
+                <span className="whitespace-nowrap">
+                  <span className="t-stat text-white">{OFFRE.prix}</span>{" "}
+                  <span className="t-stat-unit text-white">{OFFRE.devise}</span>
                 </span>
-              </p>
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-4">
-                <span className="t-stat text-white">{OFFRE.prix}</span>
-                <span className="t-stat-unit text-white">{OFFRE.devise}</span>
               </p>
               <p className="t-caption mt-4 italic text-white/70">
-                Tarif de lancement réservé à la première cohorte.
-              </p>
-              <p className="t-caption mt-1 text-white/60">
-                Le tarif de lancement prendra fin à la clôture de cette
-                cohorte.
+                {/* TASK 107 (instruction propriétaire) : phrase dictée —
+                    les deux mentions de clôture fusionnent en une seule. */}
+                Tarif de lancement réservé à la première cohorte, et prendra
+                fin à la clôture de celle-ci.
               </p>
               <p className="t-body mt-6 text-white/85">
-                Pas d&apos;abonnement. Pas de paiement mensuel. Pas de frais
-                cachés.
-              </p>
-              <p className="t-body mt-4 font-medium text-white">
-                Un seul paiement. Trois mois d&apos;accompagnement.
+                {/* TASK 107 (instruction propriétaire) : les deux blocs
+                    « Pas d&apos;abonnement… » / « Un seul paiement… »
+                    deviennent la phrase dictée. */}
+                Paiement unique. Sans frais cachés.
               </p>
 
               {/* Durée mise en scène : le programme est un accompagnement
@@ -1811,48 +2043,56 @@ function SectionPrix() {
                     {CTA_LABELS.rejoindre}
                   </CtaButton>
                 </span>
+                {/* TASK 107 (instruction propriétaire) : sous le bouton,
+                    « Paiement unique • Accès au programme pendant
+                    03 mois » devient « Paiement sécurisé », suivi de la
+                    rangée des LOGOS des moyens de paiement (MTN MoMo,
+                    Moov Money, Wave, Orange Money, Celtiis Cash, Visa,
+                    MasterCard, Crypto) — exactement comme sous les
+                    boutons d&apos;achat des pages de vente Maketou et
+                    Chariow. */}
                 <p className="t-caption mt-4 text-center text-white/70">
                   {OFFRE.sousCtaPrix}
                 </p>
+                <PaymentLogos className="mt-3" />
               </div>
             </div>
           </Reveal>
 
           {/* Value stack — tout ce que tu reçois (instruction
               propriétaire : ne jamais écrire juste « 70 000 FCFA »).
-              Task 32 (instruction propriétaire) : les inclusions de la
-              section « Ce qui est inclus », en UNE SEULE colonne dans
-              la même carte. Task 53 : 11 lignes SANS « Certificat de
-              Fin » (ligne distincte ci-dessous — organisation
-              maintenue, instruction propriétaire). Task 61 : « Podcasts
-              & Ressources » AVANT « Évaluation finale » — la liste se
-              termine sur l'Évaluation finale. */}
+              Task 32 : les inclusions en UNE SEULE colonne dans la même
+              carte. TASK 107 (instructions propriétaire) : « Évaluation
+              finale » devient « CERTIFICAT DE FIN DE PROGRAMME » en
+              DERNIER item de la liste — le bloc séparé « Certificat de
+              fin de programme / Délivré à chaque apprenant… » et son
+              trait horizontal sont SUPPRIMÉS ; « Communauté WhatsApp
+              privée » et « Conseils & secrets pratiques » coulissent
+              depuis inclusions.ts (source unique). Les deux cartes de
+              la section ont EXACTEMENT la même hauteur (grille
+              items-stretch + h-full des deux cartes). */}
           <Reveal variant="right" delay={120}>
-            <div className="glass-card glass-dark h-full p-6 md:p-10">
+            <div className="glass-card glass-dark flex h-full flex-col p-6 md:p-10">
               <h3 className="t-h3 text-white">
                 Voici tout ce que tu reçois pour {OFFRE.prix}{" "}
                 {OFFRE.devise} :
               </h3>
               <ul className="mt-6 grid gap-y-4">
-                {VALUE_STACK.map((item) => (
+                {VALUE_STACK.filter(
+                  (item) => item !== "Évaluation finale",
+                ).map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <IconCheck className="mt-0.5 text-white" fg="#000000" />
                     <span className="t-body text-white/90">{item}</span>
                   </li>
                 ))}
+                <li className="flex items-start gap-3">
+                  <IconCheck className="mt-0.5 text-white" fg="#000000" />
+                  <span className="t-body font-semibold tracking-[0.02em] text-white">
+                    CERTIFICAT DE FIN DE PROGRAMME
+                  </span>
+                </li>
               </ul>
-              {/* Task 50 : certificat de fin de programme — ligne
-                  DISTINCTE des inclusions (Task 53 : la liste
-                  n'inclut PAS « Certificat de Fin », présenté ici). */}
-              <div className="mt-6 border-t border-white/15 pt-6">
-                <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
-                  Certificat de fin de programme
-                </p>
-                <p className="t-body mt-2 text-white/90">
-                  Délivré à chaque apprenant ayant complété le programme, à
-                  l&apos;issue des 03 mois.
-                </p>
-              </div>
             </div>
           </Reveal>
         </div>
@@ -1880,21 +2120,25 @@ function Garantie() {
                 Une garantie basée sur ton engagement.
               </h2>
               <p className="t-body mt-6">
+                {/* TASK 107 (instruction propriétaire) : « ton argent,
+                    en entièreté » → « ton investissement » (dicté). */}
                 Je ne te promets pas un résultat sans conditions — personne ne
                 peut honnêtement contrôler à ta place si tu parles. Ce que je
                 peux t&apos;engager, c&apos;est ceci : si tu remplis les
                 conditions ci-dessous et qu&apos;à deux mois tu ne t&apos;exprimes
-                toujours pas en anglais, je te rembourse 100 % de ton argent,
-                en entièreté.
+                toujours pas en anglais, je te rembourse 100 % de ton
+                investissement.
               </p>
 
-              {/* Les conditions — ce que la garantie exige */}
+              {/* Les conditions — ce que la garantie exige
+                  TASK 107 (instruction propriétaire) : les quatre
+                  conditions sont reformulées telles que dictées. */}
               <ul className="mt-8 space-y-3 border-t border-grey-line pt-6">
                 {[
-                  "Tu participes régulièrement aux séances du programme.",
-                  "Tu fais les exercices personnalisés entre les séances.",
-                  "Tu appliques les corrections travaillées ensemble.",
-                  "Tu mets vraiment en application mes conseils.",
+                  "Tu participes à toutes les séances du programme.",
+                  "Tu fais tous les exercices donnés lors du programme.",
+                  "Tu appliques toutes les corrections travaillées ensemble.",
+                  "Tu mets vraiment en application tous mes conseils.",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <IconCheck className="mt-0.5 text-black" />
@@ -1924,8 +2168,10 @@ function Garantie() {
                 de la pure pratique.
               </p>
               <p className="t-body">
+                {/* TASK 107 (instruction propriétaire) : « s&apos;expriment
+                    librement » → « commencent à s&apos;exprimer » (dicté). */}
                 Et ce n&apos;est pas un cas isolé : 98 % de mes débutants
-                absolus s&apos;expriment librement après un mois de coaching.
+                absolus commencent à s&apos;exprimer après un mois de coaching.
               </p>
               {/* Task 55 (instruction propriétaire) : ce nuage honnête
                   vit désormais ICI, à la suite du texte de la Preuve
@@ -1934,12 +2180,18 @@ function Garantie() {
               <p className="t-body mt-6 text-grey-mid">
                 Ce que je ne promets pas : que l&apos;anglais arrive tout seul.
                 <br />
+                {/* TASK 107 (instruction propriétaire) : « ton argent » →
+                    « ton investissement » (dicté). */}
                 Ce que je promets : si tu fais ta part et que ça ne suffit
-                pas, tu ne perds pas ton argent.
+                pas, tu ne perds pas ton investissement.
               </p>
               <div className="mt-8">
+                {/* TASK 107 (instruction propriétaire) : le bouton de la
+                    partie Preuve est renommé « Rejoindre le programme »
+                    et mène à l&apos;inscription (la page Résultats est
+                    supprimée — les témoignages vivent sur l&apos;accueil). */}
                 <SecondaryLink
-                  href="/resultats"
+                  href="/inscription"
                   className="btn-invert-hover"
                 >
                   {CTA_LABELS.voirResultats}
@@ -2113,30 +2365,27 @@ function CtaFinal() {
             décision — 10 places → prix de lancement → certificat. */}
         <Reveal variant="zoom" className="mt-10 lg:mt-14">
           <div className="glass-card glass-dark mx-auto max-w-[46rem] p-6 md:p-10">
-            <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
-              « De Comprendre à Parler
-              <sup className="top-[-0.6em] text-[0.6em]">™</sup> » — 03 mois de
-              coaching
+            {/* TASK 107 (instruction propriétaire) : le titre de la carte
+                « « De Comprendre à Parler™ » — 03 mois de coaching »
+                devient « 10 places seulement » (accent rouge, même
+                style que l’ancienne puce). */}
+            <p className="t-caption font-medium uppercase tracking-[0.14em] text-red-button">
+              {OFFRE.places} places seulement
             </p>
             <h2 className="t-h2 mt-4 text-white">
               Rejoins la{" "}
               <span className="text-red-button">première cohorte</span>.
             </h2>
-
-            {/* 10 places seulement — raison crédible de la limitation */}
-            <div className="mt-8 border-t border-white/15 pt-6">
-              <p className="flex items-center gap-2.5 text-[0.8125rem] font-bold uppercase tracking-[0.16em] text-red-button">
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 shrink-0 rounded-full bg-red-button"
-                />
-                {OFFRE.places} places seulement
-              </p>
-              <p className="t-body mt-2 text-white/85">
-                Cohorte volontairement limitée, pour garantir un véritable
-                accompagnement de chaque apprenant.
-              </p>
-            </div>
+            {/* TASK 107 (instruction propriétaire) : le trait
+                horizontal sous « Rejoins la première cohorte. » et la
+                puce « 10 places seulement » qui vivait dessous sont
+                SUPPRIMÉS — la phrase « Cohorte volontairement
+                limitée… » devient « Volontairement limitée… » (le
+                « Cohorte » initial saute, dicté). */}
+            <p className="t-body mt-6 text-white/85">
+              Volontairement limitée, pour garantir un véritable
+              accompagnement de chaque apprenant.
+            </p>
 
             {/* Prix de lancement — tarif normal barré */}
             <div className="mt-6 border-t border-white/15 pt-6">
@@ -2155,9 +2404,16 @@ function CtaFinal() {
                   {OFFRE.prixNormal} {OFFRE.devise}
                 </span>
               </p>
-              <p className="t-caption mt-3 italic text-white/70">
-                Tarif de lancement pour la première cohorte.
+              {/* TASK 107 (instruction propriétaire) : la mention
+                  italique « Tarif de lancement pour la première
+                  cohorte. » devient « Paiement sécurisé », suivie de la
+                  rangée des LOGOS des moyens de paiement — comme sous
+                  les boutons d’achat des pages de vente Maketou et
+                  Chariow. */}
+              <p className="t-caption mt-3 text-white/70">
+                Paiement sécurisé
               </p>
+              <PaymentLogos className="mt-3" />
             </div>
 
             {/* Certificat de fin de programme */}
@@ -2172,34 +2428,6 @@ function CtaFinal() {
           </div>
         </Reveal>
 
-        {/* Task 105 (instruction propriétaire : « Les deux CTA étaient en
-            dessous de la dernière carte transparente qui était juste
-            au-dessus du footer… ramène-les à leur place, pas dans le
-            footer tout à droite ») : sur l'accueil, la DERNIÈRE carte
-            transparente avant le footer est la carte décision ci-dessus
-            (le footer masque sa propre carte sur l'accueil — Task 28) —
-            les deux CTA vivent donc SOUS elle, centrés, en fin de
-            section. « Voir témoignages » (btn-secondary-dark →
-            /resultats) À GAUCHE + « Découvrir le programme »
-            (btn-primary, data-wa-cta) À DROITE — même ligne sur bureau,
-            empilés témoignages-premier sur mobile. */}
-        <Reveal className="mt-10 lg:mt-14" delay={200}>
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/resultats"
-              className="btn btn-secondary-dark t-btn text-center"
-            >
-              Voir témoignages
-            </Link>
-            <Link
-              href="/inscription"
-              data-wa-cta
-              className="btn btn-primary t-btn text-center"
-            >
-              {CTA_LABELS.decouvrirCourt}
-            </Link>
-          </div>
-        </Reveal>
       </Container>
     </Section>
   );

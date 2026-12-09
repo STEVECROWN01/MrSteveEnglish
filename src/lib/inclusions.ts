@@ -87,13 +87,19 @@ export const INCLUS: {
   },
   {
     num: "06",
-    titre: "Communauté de pratique",
+    /* TASK 107 (instruction propriétaire) : « Communauté de pratique »
+     *  devient « Communauté WhatsApp privée » (intitulé exact dicté) —
+     *  partagé par la carte 06 de « Ce qui est inclus » et la value
+     *  stack de la carte « Voici tout ce que tu reçois ». */
+    titre: "Communauté WhatsApp privée",
     corps:
       "Pratiquer et échanger avec les autres apprenants de la cohorte — une dynamique collective qui soutient ta progression.",
   },
   {
     num: "07",
-    titre: "Conseils pratiques",
+    /* TASK 107 (instruction propriétaire) : « Conseils pratiques »
+     *  devient « Conseils & secrets pratiques » (intitulé exact dicté). */
+    titre: "Conseils & secrets pratiques",
     corps:
       "Des conseils concrets et des astuces pour accélérer ta maîtrise de l'anglais — partagés avec toi tout au long de l'accompagnement.",
   },

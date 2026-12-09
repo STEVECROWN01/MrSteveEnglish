@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CHECKOUT_URL, CTA_LABELS, OFFRE, waLink } from "@/lib/site";
+import { CHECKOUT_URL, CTA_LABELS, waLink } from "@/lib/site";
 import { sendInscriptionEmail, type InscriptionFormData } from "@/lib/inscription-email";
 import { PRODUIT, trackPixelWithCAPI, pixelEventId } from "@/lib/meta-pixel";
 import { INSCRIPTION_KEY } from "@/lib/receipt";
@@ -19,6 +19,7 @@ import { Container, PageHero } from "../layout-primitives";
 import { Reveal } from "../reveal";
 import { StickyCTA } from "../sticky-cta";
 import { SelectPaysField, SelectVilleField, ListboxField } from "../pays-ville-fields";
+import { PaymentLogos } from "../payment-logos";
 import { WhatsAppField } from "../whatsapp-field";
 import { validerWhatsApp } from "@/lib/indicateurs-tel";
 import { IconCheck } from "../icons";
@@ -423,47 +424,13 @@ export function InscriptionPage() {
         />
         <Container className="relative">
           <div className="mx-auto max-w-[42rem]">
-            {/* — Message d'accueil chaleureux (instruction propriétaire :
-                    juste après le titre, « gravé » au-dessus du formulaire) —
-                    Task 29 : VERRE TRANSPARENT sombre (style Pour qui ?). — */}
-            {/* TASK 89 : carte d'accueil en zoom doux (même motif que le
-                pre-launch — cartes et blocs). */}
-            <Reveal variant="zoom">
-              <div
-                className="glass-card glass-dark p-6 md:p-8"
-                role="note"
-                aria-label="Message d'accueil"
-              >
-                <p className="font-display text-[1.25rem] leading-snug text-white md:text-[1.375rem]">
-                  Bienvenue à toi.
-                </p>
-                <p className="t-body mt-3 text-white/80">
-                  Pour rejoindre le programme, remplis l&apos;intégralité du
-                  formulaire ci-dessous avec tes informations exactes — cela
-                  permettra de savoir exactement ce dont tu as besoin pour
-                  décoller.
-                </p>
-                {/* Rappel du programme (offre unique — instruction
-                    propriétaire) au moment exact de la décision.
-                    « Comprendre » et « Parler » en rouge (instruction
-                    propriétaire — plus de guillemets imbriqués).
-                    Task 50 : PRIX DE LANCEMENT + première cohorte (10
-                    places) — recommandation expert marketing. */}
-                <p className="t-caption mt-4 border-t border-white/15 pt-4 text-white/75">
-                  Programme « De <span className="text-red-button">Comprendre</span> à{" "}
-                  <span className="text-red-button">Parler</span>
-                  <sup className="top-[-0.6em] text-[0.6em]">™</sup> » — 03 mois
-                  de coaching d&apos;anglais personnalisé — prix de lancement :
-                  70 000 FCFA (au lieu de 120 000 FCFA), réservé uniquement à
-                  cette cohorte ({OFFRE.places} places seulement) — paiement
-                  unique.
-                </p>
-              </div>
-            </Reveal>
+            {/* TASK 107 (instruction propriétaire) : le bloc
+                « Bienvenue à toi. » qui vivait sous le sous-titre est
+                SUPPRIMÉ — la page d'inscription va droit au formulaire. */}
 
             {/* — Formulaire de qualification — */}
             <Reveal delay={120}>
-              <form onSubmit={handleSubmit} noValidate className="mt-10">
+              <form onSubmit={handleSubmit} noValidate className="mt-0">
                 <div>
                   <label htmlFor="f-nom" className="form-label">
                     Nom complet <Req />
@@ -648,7 +615,6 @@ export function InscriptionPage() {
                       );
                     }}
                     error={errors.situation}
-                    multiline
                   />
                   <ListboxField
                     id="f-objectif"
@@ -666,7 +632,6 @@ export function InscriptionPage() {
                       );
                     }}
                     error={errors.objectif}
-                    multiline
                   />
                 </div>
 
@@ -679,21 +644,17 @@ export function InscriptionPage() {
                   >
                     {sending ? "Redirection vers le paiement…" : CTA_LABELS.inscription}
                   </button>
+                  {/* TASK 107 (instruction propriétaire) : tout le bloc
+                      de texte sous le bouton est remplacé par « Paiement
+                      sécurisé », suivi des LOGOS des moyens de paiement
+                      (MTN MoMo, Moov Money, Celtiis Cash, Orange Money,
+                      Wave, Visa, MasterCard, Crypto) — comme sous les
+                      boutons d'achat des pages de vente Maketou et
+                      Chariow. */}
                   <p className="t-caption mt-4 text-center text-white/70">
-                    Paiement sécurisé (prix de lancement : 70 000 FCFA{" "}
-                    <span className="text-white/50 line-through">
-                      120 000 FCFA
-                    </span>{" "}
-                    — paiement unique). Cohorte très limitée ({OFFRE.places}{" "}
-                    Places seulement).
+                    Paiement sécurisé
                   </p>
-                  {/* Garantie basée sur l'engagement (instruction
-                      propriétaire) — rappel au moment exact de la
-                      décision */}
-                  <p className="t-caption mt-3 text-center text-white/70">
-                    Garantie basée sur ton engagement : conditions respectées
-                    sans expression à 02 mois — remboursement intégral.
-                  </p>
+                  <PaymentLogos className="mt-3" />
                 </div>
 
                 {/* Échec de l'email : aucune donnée perdue — lien de

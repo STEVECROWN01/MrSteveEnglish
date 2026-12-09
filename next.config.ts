@@ -29,6 +29,36 @@ const nextConfig: NextConfig = {
         destination: "/pre-launch",
         permanent: true,
       },
+      /* TASK 107 (instruction propriétaire : « une page de vente
+         vraiment structurée ») : les pages /programme, /a-propos,
+         /resultats et l'alias /offres sont SUPPRIMÉES du projet —
+         redirections 308 PERMANENTES vers l'accueil (la page de vente
+         porte désormais tout le contenu : méthode, transformation,
+         témoignages, offre, garantie, FAQ) pour préserver les liens
+         partagés (WhatsApp, réseaux, anciennes campagnes) et le
+         référencement Google acquis. Les anciens hashs …/#/programme…
+         sont également traduits vers l'accueil par le script inline de
+         layout.tsx. */
+      {
+        source: "/programme",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/a-propos",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/resultats",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/offres",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

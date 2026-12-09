@@ -8,31 +8,24 @@ import { usePathname } from "next/navigation";
  * seule URL (SPA hash-routée #/a-propos, #/programme…), invisible pour
  * Google — les fragments #/… ne sont JAMAIS envoyés au serveur et le
  * crawler ne voyait qu'une page. Chaque page vit désormais à sa propre
- * adresse : /a-propos, /resultats, /programme, /inscription, /bienvenue —
- * pré-rendues en HTML statique par Next.js, donc INDEXABLES, avec
- * titre/description/openGraph propres à chaque route (fichiers
- * app/<route>/page.tsx).
+ * adresse, pré-rendue en HTML statique par Next.js, donc INDEXABLE.
  *
- * COMPATIBILITÉ ANCRE ANCiens LIENS (critique) : des centaines de liens
- * WhatsApp/partages pointent vers …/#/programme, …/#/bienvenue (URL de
- * retour configurée dans le système de paiement du propriétaire !),
- * …/#/faq… Un script inline dans layout.tsx, exécuté AVANT le premier
- * rendu, traduit ces hashs en chemins réels (location.replace) — les
- * anciens liens continuent de fonctionner, indéfiniment. Les alias
- * historiques sont conservés : /offres → /programme (redirection
- * serveur), /faq → /?section=faq (la FAQ vit sur l'accueil).
+ * TASK 107 (instruction propriétaire : « une page de vente vraiment
+ * structurée ») : les pages /a-propos, /resultats et /programme sont
+ * SUPPRIMÉES du projet — le site vit sur l'accueil (page de vente
+ * complète : méthode, transformation, témoignages, offre, garantie,
+ * FAQ) + l'inscription. Redirections 308 permanentes posées dans
+ * next.config.ts (SEO / anciens liens), et le script inline de
+ * layout.tsx traduit toujours les anciens hashs #/programme… vers
+ * l'accueil.
  *
- * Les sections de l'accueil (Méthode, FAQ) utilisent un vrai paramètre
- * de requête : /?section=methode — lisible par useSectionParam() aussi
- * bien au chargement qu'après une navigation douce (re-render App
- * Router) ou un popstate.
+ * Les sections de l'accueil (Méthode, FAQ, Témoignages) utilisent un
+ * vrai paramètre de requête : /?section=methode — lisible par
+ * useSectionParam() aussi bien au chargement qu'après une navigation
+ * douce (re-render App Router) ou un popstate.
  */
 export type RouteId =
   | "accueil"
-  | "a-propos"
-  | "resultats"
-  | "programme"
-  | "offres"
   | "faq"
   | "inscription"
   | "bienvenue";
@@ -41,32 +34,28 @@ export type RouteId =
  *  <title> vient désormais des métadonnées serveur de chaque page). */
 export const ROUTES: Record<RouteId, { path: string; title: string }> = {
   accueil: { path: "/", title: "Coach d'anglais en ligne pour francophones — Stevens AKPOVI" },
-  "a-propos": { path: "/a-propos", title: "À propos de Stevens AKPOVI — Coach d'anglais" },
-  resultats: { path: "/resultats", title: "Résultats et témoignages — Coaching d'anglais" },
-  programme: { path: "/programme", title: "Programme de coaching d'anglais — 03 mois" },
-  offres: { path: "/programme", title: "Programme de coaching d'anglais — 03 mois" },
   faq: { path: "/", title: "Questions fréquentes — Stevens AKPOVI" },
   inscription: { path: "/inscription", title: "Inscription au programme de coaching d'anglais" },
   bienvenue: { path: "/bienvenue", title: "Bienvenue — Stevens AKPOVI" },
 };
 
 /**
- * Normalise un chemin en clé de route : "/a-propos" → "a-propos",
- * "/" → "accueil", "/offres" → "offres" (alias → programme au rendu).
- * Les chemins inconnus retombent sur l'accueil (comportement 404 doux
- * volontaire du site monopage d'origine).
+ * Normalise un chemin en clé de route : "/inscription" →
+ * "inscription", "/" → "accueil". Les chemins inconnus retombent sur
+ * l'accueil (comportement 404 doux volontaire du site monopage
+ * d'origine — les anciennes pages supprimées retombent donc sur la
+ * page de vente).
  */
 export function parsePath(pathname: string): RouteId {
   const key = (pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
   const found = (Object.keys(ROUTES) as RouteId[]).find(
     (id) => ROUTES[id].path === key,
   );
-  if (found) return found === "offres" ? "programme" : found;
-  return "accueil";
+  return found ?? "accueil";
 }
 
 /** Route courante — chemin réel via usePathname (navigation douce App
- *  Router incluse). L'alias « offres » est résolu vers « programme ». */
+ *  Router incluse). */
 export function usePathRoute(): RouteId {
   return parsePath(usePathname() ?? "/");
 }

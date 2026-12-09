@@ -24,14 +24,10 @@ import { usePageEffects, useSectionScroll } from "@/lib/router";
  */
 export function PageShell({
   children,
-  /** Sur l'accueil : la carte « Le coût de l'inaction » vit dans la
-   *  section finale — le footer la masque pour éviter le doublon. */
-  hideCarte = false,
   /** Page focalisée (bienvenue) : ni header ni footer. */
   focused = false,
 }: {
   children: ReactNode;
-  hideCarte?: boolean;
   focused?: boolean;
 }) {
   useSectionScroll();
@@ -68,7 +64,10 @@ export function PageShell({
         {/* Transition entre pages : fondu + montée 240ms (langage motion DA §13) */}
         <div className="page-enter">{children}</div>
       </main>
-      <Footer hideCarte={hideCarte} />
+      {/* TASK 107 : le footer est un bloc unique — plus de carte
+          « coût de l'inaction » en tête (elle vit sur l'accueil, dans
+          la section CTA finale) — le prop hideCarte disparaît. */}
+      <Footer />
     </div>
   );
 }

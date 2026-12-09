@@ -71,7 +71,11 @@ export const OFFRE = {
   places: "10",
   resumeSousCta:
     "03 mois • Coaching en ligne • Suivi personnalisé • 70 000 FCFA",
-  sousCtaPrix: "Paiement unique • Accès au programme pendant 03 mois",
+  /* TASK 107 (instruction propriétaire) : le libellé sous le bouton
+   *  de la carte « Prix de lancement » devient « Paiement sécurisé » —
+   *  la rangée des logos des moyens de paiement vit juste en dessous
+   *  (composant PaymentLogos). */
+  sousCtaPrix: "Paiement sécurisé",
 } as const;
 
 /** Libellés des CTA (instruction propriétaire : ne pas multiplier les CTA
@@ -86,8 +90,14 @@ export const CTA_LABELS = {
   /** Task 50 (recommandation expert marketing) : libellé du CTA FINAL
    *  de l'accueil, après le bloc de conversion « première cohorte ». */
   rejoindreCohorte: "Rejoindre la cohorte — 70 000 FCFA →",
-  pourquoiMoi: "Découvrir mon parcours →",
-  voirResultats: "Voir les résultats obtenus avec cette méthode →",
+  /** TASK 107 (instruction propriétaire) : bouton de la section
+   *  « Qui suis-je ? » — remplace « Découvrir mon parcours → » (la
+   *  page À propos est supprimée), mène au formulaire d'inscription. */
+  pourquoiMoi: "Rejoindre maintenant →",
+  /** TASK 107 (instruction propriétaire) : bouton de la partie Preuve
+   *  (la page Résultats est supprimée — le témoignage vit désormais
+   *  sur l'accueil) : « Rejoindre le programme → » vers l'inscription. */
+  voirResultats: "Rejoindre le programme →",
   faq: "Pose-moi ta question →",
   /** Task 57 (instruction propriétaire) : libellé du bouton de
    *  soumission du formulaire d'inscription — l'action suivante
@@ -95,6 +105,9 @@ export const CTA_LABELS = {
    *  le Programme » (Task 28). Renommé contact → inscription
    *  (cohérence totale avec la page Inscription). */
   inscription: "Réserver ma place pour 70 000 FCFA",
+  /** TASK 107 (instruction propriétaire) : bouton de la bande rouge
+   *  d'annonce (header) — « Réserver ma place », vers /inscription. */
+  reserverPlace: "Réserver ma place",
 } as const;
 
 /* ============================================================
@@ -161,9 +174,6 @@ export const PRELAUNCH_WHATSAPP_URL =
  * et le référencement Google sont préservés. */
 export const PAGES = {
   inscription: "/inscription",
-  programme: "/programme",
-  aPropos: "/a-propos",
-  resultats: "/resultats",
   bienvenue: "/bienvenue",
   /** Task 69 — landing de l'offre pre-launch (15 000 FCFA). */
   prelaunch: "/pre-launch",

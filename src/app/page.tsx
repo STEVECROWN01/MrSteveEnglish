@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <PageShell hideCarte>
+      <PageShell>
         <HomePage />
       </PageShell>
       {/* Task 60 : repli <noscript> du pixel Meta — rendu page par

@@ -19,53 +19,29 @@ export type OptionProfil = {
   label: string;
 };
 
-/** « Laquelle de ces situations te décrit le mieux aujourd'hui ? » */
+/** « Laquelle de ces situations te décrit le mieux aujourd'hui ? »
+ * TASK 107 (instruction propriétaire) : les options doivent ressembler
+ * à de VRAIES options de dropdown — des libellés COURTS sur UNE ligne,
+ * plus des phrases-paragraphes. Les valeurs techniques ne changent pas
+ * (stockage, exports, email au coach — celui-ci reçoit désormais le
+ * libellé court, toujours explicite). */
 export const SITUATIONS: OptionProfil[] = [
-  {
-    value: "beginner_absolute",
-    label:
-      "Je suis débutant absolu : je comprends très peu l'anglais et je n'arrive pas encore à parler.",
-  },
-  {
-    value: "understands_but_blocked",
-    label:
-      "Je comprends déjà l'anglais, mais je suis bloqué dès que je dois parler.",
-  },
-  {
-    value: "speaks_with_errors",
-    label:
-      "Je comprends et je parle déjà anglais, mais je fais encore beaucoup d'erreurs et je manque de fluidité.",
-  },
-  {
-    value: "unknown_level",
-    label: "Je ne sais pas encore évaluer mon niveau.",
-  },
+  { value: "beginner_absolute", label: "Débutant absolu" },
+  { value: "understands_but_blocked", label: "Je comprends mais je bloque à l'oral" },
+  { value: "speaks_with_errors", label: "Je parle, avec des erreurs" },
+  { value: "unknown_level", label: "Je ne connais pas mon niveau" },
 ];
 
-/** « Quel est ton objectif principal avec l'anglais ? » */
+/** « Quel est ton objectif principal avec l'anglais ? »
+ * TASK 107 : libellés compactés UNE ligne — de vraies options de
+ * dropdown (valeur technique inchangée). */
 export const OBJECTIFS: OptionProfil[] = [
-  {
-    value: "job_interview",
-    label: "Trouver un emploi ou réussir un entretien",
-  },
-  {
-    value: "career_business",
-    label: "Progresser dans mon travail ou mon activité",
-  },
+  { value: "job_interview", label: "Emploi ou entretien" },
+  { value: "career_business", label: "Progresser au travail" },
   { value: "travel_abroad", label: "Voyager ou vivre à l'étranger" },
-  {
-    value: "clients_colleagues",
-    label:
-      "Mieux communiquer avec des clients ou collègues anglophones",
-  },
-  {
-    value: "exam_training",
-    label: "Réussir un examen ou une formation",
-  },
-  {
-    value: "daily_confidence",
-    label: "Parler anglais avec plus de confiance au quotidien",
-  },
+  { value: "clients_colleagues", label: "Communiquer avec des anglophones" },
+  { value: "exam_training", label: "Examen ou formation" },
+  { value: "daily_confidence", label: "Confiance au quotidien" },
   { value: "other", label: "Autre" },
 ];
 

@@ -1,273 +1,92 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { useScrolled } from "@/lib/motion";
-import { usePathRoute, useSectionParam, type RouteId } from "@/lib/router";
+import { CTA_LABELS, OFFRE } from "@/lib/site";
 import { Container } from "./layout-primitives";
 
 /**
- * Navigation (instruction propriétaire) : fixe. AU SOMMET de la page la
- * barre est SANS FOND — elle prend pour arrière-plan le haut de la page
- * (l'image sombre du hero sur l'accueil, le noir de la page Inscription ;
- * texte noir au-dessus des pages claires). Dès le scroll (ou menu ouvert),
- * elle devient noir pur #000000 + bordure white/10 (esthétique Task 13).
- * Logo « Mr. Steve English » à gauche, liens à droite + CTA rouge
- * « Découvrir le programme » vers la page Programme. Mobile : logo +
- * bouton menu (hamburger) — panneau déroulant noir.
+ * HEADER (TASK 107 — instruction propriétaire) : l'ancienne barre de
+ * navigation (nom + liens + CTA) est REMPLACÉE par une BANDE ROUGE
+ * fixée en haut de page, traversée par le MÊME balayage lumineux que
+ * les CTA (classe .band-shine de globals.css — mèche étroite adaptée
+ * à la pleine largeur, déjà éprouvée sur la bande d'annonce du
+ * pre-launch).
  *
- * Task 48 (SEO, vraies pages) : les liens sont de vrais CHEMINS
- * (/a-propos, /programme…) rendus par <Link> Next.js — navigation douce
- * + préchargement automatique de la page cible. Les sections Méthode et
- * FAQ vivent toujours sur l'accueil, via /?section=methode et
- * /?section=faq (scroll={false} : le défilement vers la section est géré
- * par useSectionScroll, sans rebond par le haut de page).
+ * Contenu (dicté) : « 10 places seulement » + point de séparation +
+ * texte court (prix de lancement) + espace + bouton « Réserver ma
+ * place » vers la page d'inscription. Le site devient une PAGE DE
+ * VENTE unique : plus de menu de navigation (pages À propos /
+ * Résultats / Programme supprimées du projet — footer réduit au
+ * strict minimum).
+ *
+ * Hauteur fixe : 48 px mobile / 56 px ≥ 768 px (même recette que la
+ * bande du pre-launch — h-9/h-11 était trop court pour loger le
+ * bouton) ; le texte est STATIQUE, en une seule ligne, jamais coupé
+ * (truncate + libellés raccourcis sous 640 px). Le bouton est blanc
+ * plein (contraste maximal sur le rouge — le rouge reste réservé aux
+ * CTA de la page) : 36 px de haut, survol discret.
  */
-
-const NAV_LINKS: {
-  id: RouteId | "methode-section" | "faq-section";
-  label: string;
-  href: string;
-  section?: boolean;
-}[] = [
-  { id: "methode-section", label: "Méthode", href: "/?section=methode", section: true },
-  { id: "a-propos", label: "À propos", href: "/a-propos" },
-  { id: "resultats", label: "Résultats", href: "/resultats" },
-  { id: "programme", label: "Programme", href: "/programme" },
-  { id: "faq-section", label: "FAQ", href: "/?section=faq", section: true },
-  { id: "inscription", label: "Inscription", href: "/inscription" },
-];
-
-/** Liens du menu mobile — Accueil inclus. */
-const MOBILE_LINKS: {
-  id: RouteId | "methode-section" | "faq-section";
-  label: string;
-  href: string;
-  section?: boolean;
-}[] = [
-  { id: "accueil", label: "Accueil", href: "/" },
-  ...NAV_LINKS,
-];
-
 export function Header() {
-  const route = usePathRoute();
-  const section = useSectionParam();
-  const scrolled = useScrolled(8);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Pages dont le haut est sombre (hero image / fond noir) : texte blanc
-  // quand la barre flotte sans fond. Les autres pages ont un haut clair :
-  // texte noir, toujours lisible sans fond.
-  // Task 27 : « a-propos » (hero noir) et « programme » (hero noir)
-  // rejoignent l'accueil et la page Inscription.
-  const topIsDark =
-    route === "accueil" ||
-    route === "inscription" ||
-    route === "a-propos" ||
-    route === "programme";
-
-  // Au sommet de la page, la barre est transparente (instruction
-  // propriétaire) SAUF menu mobile ouvert (le panneau a besoin du fond).
-  const floating = !scrolled && !menuOpen;
-
-  // Texte blanc : barre solide (noire) OU sommet sombre. Texte noir :
-  // barre flottante au-dessus d'une page claire.
-  const light = !floating || topIsDark;
-
-  // Le lien « Méthode » est actif quand on visualise sa section sur l'accueil
-  const methodeActive = route === "accueil" && section === "methode";
-
-  // Le lien « FAQ » est actif sur la section Questions fréquentes de
-  // l'accueil
-  const faqActive = route === "accueil" && section === "faq";
-
-  // Ferme le menu mobile à la touche Escape (accessibilité)
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
   return (
     <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-[240ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]",
-        floating
-          ? "border-b border-transparent bg-transparent"
-          : "border-b border-white/10 bg-[#000000]",
-      )}
+      role="note"
+      aria-label="10 places seulement — réserve ta place"
+      className="band-shine fixed inset-x-0 top-0 z-50 border-b border-black/20 bg-red-button text-white"
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-[8px] focus:px-4 focus:py-2 focus:bg-white focus:text-black"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:rounded-[8px] focus:bg-white focus:px-3 focus:py-1.5 focus:text-sm focus:font-semibold focus:text-black"
       >
         Aller au contenu
       </a>
-      <Container>
-        <div className="flex h-16 items-center justify-between gap-3 lg:h-[72px]">
-          {/* Logo texte (gauche) — blanc sur sommet sombre / barre noire,
-              noir sur sommet clair */}
+      <Container className="px-3 md:px-6">
+        <div className="flex h-12 items-center justify-center gap-2.5 md:h-14 md:gap-4">
+          {/* Texte d'annonce : « 10 places seulement • texte court » —
+              statique, une seule ligne, jamais coupé (libellé prix
+              raccourci sous 640 px, « Première cohorte — » apparaît à
+              partir de sm). */}
+          {/* Échelle responsive (QA VLM 390 : le prix coupé le bouton —
+              sous 480 px la bande ne porte QUE « 10 places seulement » +
+              le bouton ; le prix apparaît ≥ 480, « Première cohorte — »
+              ≥ 640 : le contenu ne déborde JAMAIS, quelle que soit la
+              largeur — même contrainte que la bande du pre-launch). */}
+          <p className="flex min-w-0 items-center whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-[0.1em] md:text-xs md:tracking-[0.14em]">
+            <span className="tabular-nums">{OFFRE.places} places seulement</span>
+            <span
+              aria-hidden="true"
+              className="mx-2 hidden h-1 w-1 shrink-0 rounded-full bg-white/80 md:mx-2.5 min-[480px]:inline-block"
+            />
+            {/* Prix court : visible uniquement entre 480 et 640 —
+                sous 480 la bande ne porte que l'annonce + le bouton
+                (aucun débordement), ≥ 640 la formule complète prend le
+                relais. */}
+            <span className="hidden tabular-nums min-[480px]:inline max-sm:hidden">
+              {OFFRE.prix} {OFFRE.devise}
+            </span>
+            <span className="hidden tabular-nums sm:inline">
+              Première cohorte — {OFFRE.prix} {OFFRE.devise}
+            </span>
+          </p>
+          {/* Bouton « Réserver ma place » → page d'inscription. Déjà
+              sur /inscription : la navigation serait un no-op →
+              remontée douce en haut de page (même règle que
+              l'ancien logo). NB : PAS de data-wa-cta — la barre CTA
+              sticky mobile ne doit jamais se cacher derrière le
+              bouton de la bande (règle Task 91). */}
           <Link
-            href="/"
+            href="/inscription"
             onClick={(e) => {
-              /* Instruction propriétaire : le logo ramène TOUJOURS en haut
-                 de l'accueil. Depuis une autre page ou une section
-                 (?section=…), la navigation déclenche déjà la remontée
-                 (usePageEffects / useSectionScroll). Mais si on est déjà
-                 sur l'accueil SANS section, AUCUN changement d'URL ne se
-                 déclenche → remontée manuelle douce. */
-              const onHomeSansSection =
-                window.location.pathname === "/" &&
-                !new URLSearchParams(window.location.search).get("section");
-              if (onHomeSansSection) {
+              if (window.location.pathname === "/inscription") {
                 e.preventDefault();
                 window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
               }
             }}
-            className={cn(
-              "font-display text-[1.125rem] leading-none font-medium tracking-tight transition-colors duration-[240ms] lg:text-[1.25rem]",
-              light ? "text-white" : "text-black",
-            )}
-            aria-label="Mr. Steve English — retour à l'accueil"
+            className="flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-3.5 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:h-9 md:px-5 md:text-sm"
           >
-            Mr. Steve English
+            {CTA_LABELS.reserverPlace}
           </Link>
-
-          {/* Liens desktop — toutes les pages (instruction propriétaire) */}
-          <nav aria-label="Navigation principale" className="hidden md:block">
-            <ul className="flex items-center gap-0.5 lg:gap-1">
-              {NAV_LINKS.map((link) => {
-                const active =
-                  route === link.id ||
-                  (link.id === "methode-section" && methodeActive) ||
-                  (link.id === "faq-section" && faqActive);
-                return (
-                  <li key={link.id}>
-                    <Link
-                      href={link.href}
-                      scroll={link.section ? false : undefined}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-[44px] items-center rounded-[8px] px-2.5 text-[0.9375rem] font-medium transition-colors duration-[240ms] lg:px-3",
-                        light
-                          ? active
-                            ? "text-white"
-                            : "text-white/70 hover:text-white"
-                          : active
-                            ? "text-black"
-                            : "text-grey-mid hover:text-black",
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          {/* Droite : CTA programme + bouton menu (mobile) */}
-          <div className="flex items-center gap-2 lg:gap-4">
-            <Link
-              href="/programme"
-              className="btn btn-primary t-btn min-h-[44px] px-4 py-[11px] text-[0.9375rem] lg:px-5 lg:text-[1.125rem]"
-            >
-              Découvrir le programme
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu de navigation"}
-              className={cn(
-                "flex h-[44px] w-[44px] items-center justify-center rounded-[8px] transition-colors md:hidden",
-                light
-                  ? "text-white hover:bg-white/15"
-                  : "text-black hover:bg-grey-soft",
-              )}
-            >
-              {menuOpen ? (
-                /* Croix de fermeture */
-                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                  <path
-                    d="M5 5 C 8.5 8.5, 13.5 13.5, 17 17 M17 5 C 13.5 8.5, 8.5 13.5, 5 17"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                  />
-                </svg>
-              ) : (
-                /* Hamburger */
-                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 7.5 C 8 7.3, 14 7.3, 18 7.5 M4 15 C 8 14.8, 14 14.8, 18 15"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                  />
-                </svg>
-              )}
-            </button>
-          </div>
         </div>
       </Container>
-
-      {/* Panneau de navigation mobile — noir pur (l'ouverture rend la
-          barre solide, donc le panneau s'enchaîne sans couture) */}
-      <div
-        id="mobile-nav"
-        hidden={!menuOpen}
-        className="border-t border-white/10 bg-[#000000] md:hidden"
-      >
-        <Container className="py-4">
-          <nav aria-label="Navigation mobile">
-            <ul className="flex flex-col">
-              {MOBILE_LINKS.map((link) => {
-                const active =
-                  route === link.id ||
-                  (link.id === "methode-section" && methodeActive) ||
-                  (link.id === "faq-section" && faqActive);
-                return (
-                  <li key={link.id}>
-                    <Link
-                      href={link.href}
-                      scroll={link.section ? false : undefined}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        /* Même règle que le logo : « Accueil » remonte en
-                           haut de page si on y est déjà (aucune navigation
-                           ne se déclencherait dans ce cas). */
-                        if (link.href === "/") {
-                          const onHomeSansSection =
-                            window.location.pathname === "/" &&
-                            !new URLSearchParams(window.location.search).get("section");
-                          if (onHomeSansSection) {
-                            window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-                          }
-                        }
-                      }}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-[48px] items-center rounded-[8px] px-3 text-[1rem] font-medium transition-colors",
-                        active
-                          ? "bg-white/10 text-white"
-                          : "text-white/70 hover:bg-white/10 hover:text-white",
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </Container>
-      </div>
     </header>
   );
 }
