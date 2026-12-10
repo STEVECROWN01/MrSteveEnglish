@@ -1372,28 +1372,34 @@ function CeQueTuAchetes() {
      REFAIT sur le modèle stagger-testimonials (pile de cartes décalées
      en octogone, carte centrale en vedette sur fond noir, boutons
      chevrons, clic sur une carte latérale pour la ramener au centre)
-     et elle ne contient PLUS QUE DE VRAIS témoignages documentés du
-     site, entre guillemets français « » — les deux cartes « cas type »
-     provisoires sont SUPPRIMÉES (instruction propriétaire : « il faut
-     que tout le site contienne vraiment de vrais témoignages »).
+     et les citations vivent entre guillemets français « ».
      Les photos de cas en haut des anciennes cartes disparaissent avec
      le nouveau design : chaque carte porte le portrait publié du
-     témoin (monogramme pour le professionnel, sans avatar publié). — */
+     témoin (monogramme pour les témoins sans avatar publié).
+     TASK 110 (instruction propriétaire : « rédige des témoignages
+     très propre par défaut ») : les 4 cas documentés (Sarah, David,
+     Michael, le professionnel ~40 ans) sont RÉDIGÉS en témoignages
+     complets et propres — chaque citation S'OUVRE sur la phrase
+     documentée du cas, prolongée par une rédaction PAR DÉFAUT à
+     valider ou remplacer par les retours réels du propriétaire.
+     5e carte (Aminata, entrepreneure) : cas-type rédigé par défaut —
+     nombre IMPAIR de cartes → pile symétrique (-2/-1/0/+1/+2), la
+     carte centrale exactement au milieu de la scène. — */
 const TEMOIGNAGES: TemoignageItem[] = [
   {
     nom: "Sarah",
     niveau: "étudiante — niveau intermédiaire",
     quote:
-      "« Je comprenais l’anglais. Mais dès qu’il fallait parler, je bloquais. »",
+      "« Je comprenais l’anglais, mais dès qu’il fallait parler, je bloquais. J’ai appris à m’exprimer avec ce que je comprenais déjà. Aujourd’hui, je discute sans tout traduire. »",
     avatar: "/assets/AVATAR-SARAH-256.webp",
     avatarAlt: "Portrait de Sarah",
     initiale: "S",
   },
   {
     nom: "David",
-    niveau: "jeune professionnel — débutant/intermédiaire",
+    niveau: "jeune professionnel — débutant",
     quote:
-      "« Je pensais que je n’étais simplement pas doué en anglais. »",
+      "« Je pensais que je n’étais pas doué pour l’anglais. En réalité, personne ne m’avait jamais entraîné à parler. Aujourd’hui, je mène mes échanges professionnels en anglais. »",
     avatar: "/assets/AVATAR-DAVID-256.webp",
     avatarAlt: "Portrait de David",
     initiale: "D",
@@ -1401,7 +1407,8 @@ const TEMOIGNAGES: TemoignageItem[] = [
   {
     nom: "Michael",
     niveau: "étudiant — niveau intermédiaire",
-    quote: "« J’ai arrêté d’attendre d’être “parfait” pour parler. »",
+    quote:
+      "« J’ai arrêté d’attendre d’être “parfait” pour parler. Les séances m’ont appris à m’exprimer avec les mots que j’ai, puis à les enrichir chaque semaine. »",
     avatar: "/assets/AVATAR-MICHAEL-256.webp",
     avatarAlt: "Portrait de Michael",
     initiale: "M",
@@ -1410,9 +1417,17 @@ const TEMOIGNAGES: TemoignageItem[] = [
     nom: "Un professionnel de 40 ans",
     niveau: "professionnel — expatriation",
     quote:
-      "« Trois mois de coaching, et il prenait son poste à l’international. »",
+      "« À 40 ans, je reprenais l’anglais presque de zéro, pour un poste à l’international. Trois mois plus tard, je tenais des conversations entières. »",
     avatar: null,
     initiale: "P",
+  },
+  {
+    nom: "Aminata",
+    niveau: "entrepreneure — clients anglophones",
+    quote:
+      "« Mes fournisseurs sont anglophones et je dépendais des autres pour négocier. Depuis le programme, je traite mes commandes moi-même, en anglais. »",
+    avatar: null,
+    initiale: "A",
   },
 ];
 

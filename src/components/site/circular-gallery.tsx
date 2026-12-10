@@ -7,7 +7,11 @@ import React, { useEffect, useRef, useState } from "react";
  * instruction propriétaire : les cartes de la section sont présentées
  * comme le composant circular-gallery : un anneau de cartes en
  * perspective 3D qui TOURNE pendant le défilement de la page, avec une
- * lente rotation automatique quand on ne scrolle pas).
+ * rotation automatique à allure NORMALE quand on ne scrolle pas
+ * (TASK 110 — instruction propriétaire : « fais une rotation rapide
+ * mais pas trop… c'est-à-dire normale » : AUTO_SPEED 0.06 → 0.12
+ * °/image ≈ 7,2 °/s, tour complet ≈ 50 s, une nouvelle carte en face
+ * toutes les 5 s).
  *
  * ADAPTATION au site (modèle d'origine 21st.dev, réécrit pour le
  * design system du projet) :
@@ -19,7 +23,7 @@ import React, { useEffect, useRef, useState } from "react";
  *    renvoyées en miroir) ;
  *  - ROTATION pilotée par le SCROLL (delta du défilement, pas la
  *    position absolue de la page — la section vit au milieu d'une
- *    page de vente), par une AUTO-ROTATION lente au repos, par un
+ *    page de vente), par une AUTO-ROTATION à allure normale au repos, par un
  *    GLISSEMENT horizontal (souris/tactile) et par le CLIC sur une
  *    carte (elle vient en face) ;
  *  - peinture directe en requestAnimationFrame (aucun re-render
@@ -36,7 +40,9 @@ import React, { useEffect, useRef, useState } from "react";
 const DESK = { cardW: 230, cardH: 300, radius: 430, persp: 1600 };
 const MOB = { cardW: 190, cardH: 260, radius: 300, persp: 1200 };
 
-const AUTO_SPEED = 0.06; /* degrés / image au repos (~3,6°/s) */
+const AUTO_SPEED = 0.12; /* °/image au repos — TASK 110 : allure
+                             normale (~7,2 °/s, tour complet ≈ 50 s,
+                             carte en face toutes les 5 s) */
 const SCROLL_FACTOR = 0.25; /* degrés par pixel de défilement */
 const IDLE_MS = 1600; /* repos avant reprise de l'auto-rotation */
 

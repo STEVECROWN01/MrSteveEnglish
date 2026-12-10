@@ -12,10 +12,25 @@ import { cn } from "@/lib/utils";
  * boutons chevrons gauche/droite ; un clic sur une carte latérale la
  * ramène au centre).
  *
- * CONTENU — uniquement de VRAIS témoignages documentés du site, entre
- * guillemets français « » (instruction propriétaire) : les cas-type
- * provisoires ont été SUPPRIMÉS. 4 cartes : Sarah, David, Michael
- * (avatars réels publiés) et le professionnel ~40 ans (monogramme).
+ * CONTENU — citations entre guillemets français « » (instruction
+ * propriétaire). TASK 110 : « rédige des témoignages très propre par
+ * défaut » — 5 cartes : Sarah, David, Michael (avatars réels
+ * publiés), le professionnel ~40 ans et le cas-type Aminata
+ * (monogrammes) ; citations complètes rédigées propre.
+ *
+ * TASK 110-ter — PILE SYMÉTRIQUE : pour un nombre IMPAIR de cartes,
+ * la formule d'origine (index − (L+1)/2) déséquilibre la pile
+ * (3 cartes à gauche / 1 seule à droite à 5 cartes) ; elle est
+ * corrigée en index − (L−1)/2 → positions -2/-1/0/+1/+2, la carte
+ * vedette exactement au centre avec autant de cartes de chaque côté.
+ *
+ * TASK 110-bis — DENSITÉ MOBILE : la carte 290 px (< 640 px) gagne une
+ * densité propre (padding p-5, citation text-sm, attribution text-xs,
+ * avatar 48×40) pour loger les citations RÉDIGÉES COMPLÈTES sans
+ * jamais chevaucher la ligne « — nom, niveau » ; ≥ 640 px : valeurs
+ * d'origine inchangées (p-8, citation xl, attribution sm, avatar
+ * 56×48). Les paliers Tailwind sm: coïncident exactement avec le
+ * matchMedia 640 px qui bascule cardSize 365 → 290.
  *
  * ADAPTATION des tokens shadcn du composant d'origine vers le design
  * system du site (globals.css) : bg-primary → noir pur (l'accent rouge
@@ -64,7 +79,7 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
     <div
       onClick={() => handleMove(position)}
       className={cn(
-        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-8 transition-all duration-500 ease-in-out motion-reduce:transition-none",
+        "absolute left-1/2 top-1/2 cursor-pointer border-2 p-5 sm:p-8 transition-all duration-500 ease-in-out motion-reduce:transition-none",
         isCenter
           ? "z-10 bg-primary text-primary-foreground border-primary"
           : "z-0 bg-card text-card-foreground border-border hover:border-primary/50",
@@ -97,15 +112,19 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
           alt={testimonial.avatarAlt ?? testimonial.nom}
           width={48}
           height={56}
-          loading="lazy"
+          /* TASK 110 : eager — les cartes latérales vivent hors
+             viewport et sont amenées au centre au clic : leurs
+             avatars doivent être prêts SANS pop-in (fichiers
+             locaux légers, 3 seulement). */
+          loading="eager"
           decoding="async"
-          className="mb-4 h-14 w-12 bg-muted object-cover object-top"
+          className="mb-3 h-12 w-10 bg-muted object-cover object-top sm:mb-4 sm:h-14 sm:w-12"
           style={{ boxShadow: "3px 3px 0px var(--background)" }}
         />
       ) : (
         <span
           aria-hidden="true"
-          className="mb-4 flex h-14 w-12 items-center justify-center bg-primary font-display text-[1.375rem] font-medium text-primary-foreground"
+          className="mb-3 flex h-12 w-10 items-center justify-center bg-primary font-display text-[1.125rem] font-medium text-primary-foreground sm:mb-4 sm:h-14 sm:w-12 sm:text-[1.375rem]"
           style={{ boxShadow: "3px 3px 0px var(--background)" }}
         >
           {testimonial.initiale}
@@ -113,7 +132,7 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       )}
       <h3
         className={cn(
-          "text-base font-medium sm:text-xl",
+          "text-sm font-medium leading-[1.45] sm:text-xl sm:leading-[1.4]",
           isCenter ? "text-primary-foreground" : "text-foreground",
         )}
       >
@@ -121,7 +140,7 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       </h3>
       <p
         className={cn(
-          "absolute bottom-8 left-8 right-8 mt-2 text-sm italic",
+          "absolute bottom-5 left-5 right-5 mt-2 text-xs italic leading-snug sm:bottom-8 sm:left-8 sm:right-8 sm:text-sm",
           isCenter ? "text-primary-foreground/80" : "text-muted-foreground",
         )}
       >
@@ -179,9 +198,12 @@ export const StaggerTestimonials: React.FC<{
       style={{ height: 600 }}
     >
       {list.map((testimonial, index) => {
+        /* TASK 110-ter : (L−1)/2 pour un nombre impair — pile
+           symétrique (−2/−1/0/+1/+2 à 5 cartes), la carte vedette
+           au centre exact de la scène. */
         const position =
           list.length % 2
-            ? index - (list.length + 1) / 2
+            ? index - (list.length - 1) / 2
             : index - list.length / 2;
         return (
           <TestimonialCard
