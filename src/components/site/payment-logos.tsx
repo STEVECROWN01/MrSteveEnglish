@@ -56,6 +56,19 @@ import { cn } from "@/lib/utils";
  * blanche (logo 14 px centré, padding 3/2 px, coins 4 px, fine bordure
  * neutre) ; MTN MoMo et Celtiis Cash en couverture totale du badge
  * (Task 114).
+ *
+ * TASK 115 (instruction propriétaire) — NOM DE CELTIIS CASH LISIBLE :
+ * « sur le logo de CeltisCash, le nom doit être en blanc pour être
+ * lisible ». Dans le logo officiel le nom « celtiis » est DÉJÀ blanc
+ * pur ; ce qui le rendait illisible, c'est sa taille : il n'occupe que
+ * le quart de la hauteur du carré, donc 4,7 px dans un badge de 20 px
+ * (il devenait un flou bleuté). Le fichier celtiis-cash.png est
+ * refait en badge PAYSAGE de même hauteur (20 px) et de mêmes coins
+ * (4 px) : la zone du nom du logo officiel (nom blanc + les deux
+ * feuilles vertes) sur le bleu de la marque — le nom y est deux fois
+ * plus grand (9 px de haut), en blanc et légèrement épaissi. Même ligne
+ * et même hauteur que les six autres logos (règles Task 113 et Task 114
+ * conservées).
  */
 
 /* Dimension naturelle de chaque logo (fichier sous /public) et mode
@@ -66,7 +79,8 @@ const PAYMENT_LOGO_SOURCES = [
   { src: "/assets/logos/moov-money.png", alt: "Moov Money", iw: 325, ih: 150 },
   { src: "/assets/logos/wave.png", alt: "Wave", iw: 230, ih: 101 },
   { src: "/assets/logos/orange-money.png", alt: "Orange Money", iw: 430, ih: 115 },
-  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 444, ih: 408, fill: true },
+  /* TASK 115 : badge paysage 46 × 20 px (fichier 480 × 210) — nom lisible. */
+  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 480, ih: 210, fill: true },
 ] as const;
 
 const LOGO_HEIGHT = 14;

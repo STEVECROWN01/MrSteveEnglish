@@ -1509,9 +1509,13 @@ function Temoignages() {
           des cartes ne s'affiche pas… il n'y aura pas de contenu
           découpé ou caché » + « les cartes de part et d'autre doivent
           être inférieures de taille par rapport à la carte qui est
-          présentée en avant » — la carte de devant prend la hauteur de
-          son contenu (citation entière toujours visible), les cartes
-          latérales sont plus petites qu'elle (voir stagger-testimonials). */}
+          présentée en avant ». TASK 115 (instruction propriétaire :
+          « ramène les à leur état carré précédent.. tout en t'assurant
+          que leur taille permet à leur contenu d'être entièrement
+          visible ») : les cartes sont de nouveau CARRÉES, avec un côté
+          mesuré pour que la citation entière de chacune tienne ; les
+          cartes latérales sont plus petites qu'elle (voir
+          stagger-testimonials). */}
       <Container className="mt-10 lg:mt-14">
         <Reveal variant="zoom">
           <StaggerTestimonials items={TEMOIGNAGES} />

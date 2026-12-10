@@ -1974,18 +1974,25 @@ body[data-listbox-open] .sticky-cta {
  * étoile-là sera gravé Bonus, simplement »). Étoile rouge à cinq
  * branches posée sur l'angle supérieur droit de la carte, « BONUS »
  * gravé en blanc au centre (une copie rouge foncé décalée vers le bas
- * donne le relief de la gravure). L'étoile déborde légèrement du coin
- * de la carte (aspect badge autocollant) : elle ne recouvre ni le
- * numéro ni le titre — le titre de la carte commence plus bas.
+ * donne le relief de la gravure).
+ * TASK 115 (instruction propriétaire) : « réduis la taille du badge
+ * étoile "Bonus" pour que ça ne déborde pas de la carte » — l'étoile
+ * ne déborde PLUS de la carte : plus petite (côté fixé dans
+ * circular-gallery.tsx : 60 px / 54 px), elle est posée ENTIÈREMENT
+ * dans la carte, à 6 px de son bord haut et de son bord droit — à
+ * droite du numéro et au-dessus du titre (le titre commence à 64 px du
+ * haut de la carte, l'encre de l'étoile s'arrête à 60 px sur desktop et
+ * à 55 px sur mobile). Cette position convient à tous les écrans : plus
+ * de règle particulière pour mobile.
  * ============================================================ */
 .bonus-star {
   position: absolute;
-  top: -12px;
-  right: -10px;
+  top: 6px;
+  right: 6px;
   z-index: 2;
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
 }
 .bonus-star > svg {
   display: block;
@@ -1995,7 +2002,10 @@ body[data-listbox-open] .sticky-cta {
 }
 .bonus-star-texte {
   font-family: var(--font-public-sans), system-ui, sans-serif;
-  font-size: 12.6px;
+  /* TASK 115 : lettres un peu plus grandes (15 unités, au lieu de
+     12,6) pour rester lisibles dans l'étoile plus petite — dans le
+     repère 0–100 du SVG, donc proportionnelles à l'étoile. */
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
   fill: #ffffff;
@@ -2003,17 +2013,6 @@ body[data-listbox-open] .sticky-cta {
 .bonus-star-texte-fond {
   fill: #8f0000; /* ombre de la gravure, 0,8 unité plus bas */
   transform: translateY(0.8px);
-}
-@media (max-width: 639px) {
-  /* TASK 114 : sur mobile, la carte de devant touche le bord haut de la
-     scène (l'anneau est plus serré) — l'étoile reste donc DANS la
-     hauteur de la carte, posée à ras de l'angle, pour ne pas être coupée
-     par la scène ; et elle ne déborde que très peu sur la droite : la
-     carte voisine de l'anneau passe par-dessus ce qui dépasse. */
-  .bonus-star {
-    top: 8px;
-    right: -7px;
-  }
 }
 
 /* ============================================================

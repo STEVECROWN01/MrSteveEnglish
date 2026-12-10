@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,10 +31,7 @@ import { cn } from "@/lib/utils";
  *     inférieures de taille par rapport à la carte qui est présentée
  *     en avant ». La cause : des cartes CARRÉES à taille FIXE (320 /
  *     250 px) dans une scène à hauteur fixe — les citations complètes
- *     ne tenaient plus dedans. Nouvelle construction :
- *     - la carte de devant n'a PLUS de hauteur imposée : elle prend la
- *       hauteur de son contenu (avatar, citation entière, attribution)
- *       — rien ne peut être coupé ;
+ *     ne tenaient plus dedans. Ce qui reste en vigueur :
  *     - les cartes latérales portent le MÊME contenu complet, réduit
  *       par une échelle (86 % pour les voisines, 74 % pour les deux
  *       cartes du fond) : elles sont donc plus PETITES que la carte de
@@ -47,6 +44,26 @@ import { cn } from "@/lib/utils";
  *       recouvrent plus le bas de la carte de devant.
  *  2. Le fond gris vit sur TOUTE la section (page d'accueil), plus
  *     seulement derrière les cartes.
+ *
+ * TASK 115 (instruction propriétaire) — RETOUR AUX CARTES CARRÉES :
+ *  « pourquoi tu as rallongé les cartes ???? ramène les à leur état
+ *  carré précédent.. tout en t'assurant que leur taille permet à leur
+ *  contenu d'être entièrement visible ». La Task 114 avait supprimé la
+ *  hauteur fixe : les cartes étaient devenues larges et basses. Elles
+ *  sont de nouveau CARRÉES (même largeur et même hauteur) et
+ *  reprennent leur taille d'avant (320 px à partir de 640 px, 250 px en
+ *  dessous) — mais ce côté n'est plus FIXE : il est MESURÉ. Si la
+ *  citation la plus longue ne tient pas dans le carré de départ, le côté
+ *  grandit (par pas de 1 px, recherche par dichotomie) jusqu'au plus
+ *  petit carré où le contenu de chacune des cinq cartes tient entier,
+ *  sans jamais dépasser la largeur du conteneur du site (règle Task
+ *  113 : les cartes respectent les marges). La mesure a lieu avant le
+ *  premier affichage (aucun saut visible) et est refaite quand la
+ *  largeur de la page ou les polices changent. Seul cas limite — un
+ *  écran si étroit que la citation la plus longue ne tient pas dans un
+ *  carré de toute la largeur du conteneur : la carte garde cette
+ *  largeur et prend la hauteur de son contenu (rien n'est coupé, mais
+ *  elle est alors plus haute que large).
  *
  * ADAPTATION des tokens shadcn du composant d'origine vers le design
  * system du site (globals.css) : bg-primary → noir pur (l'accent rouge
@@ -79,8 +96,10 @@ const SQRT_5000 = Math.sqrt(5000);
    forme d'octogone (chanfrein sur l'angle SUPÉRIEUR DROIT) avec des
    COINS LÉGÈREMENT ARRONDIS — les trois autres angles en border-radius,
    et les DEUX coins du segment supérieur droit légèrement arrondis
-   aussi. Généré en path() px. TASK 114 : la carte n'est plus carrée —
-   le path reçoit la LARGEUR et la HAUTEUR réelles de chaque carte. */
+   aussi. Généré en path() px. TASK 115 : la carte est de nouveau
+   CARRÉE (largeur = hauteur = côté mesuré) ; le path reçoit les
+   dimensions réelles de la carte (au cas limite où elle est plus haute
+   que large). */
 function octogoneArrondi(w: number, h: number, cut = 50, r1 = 12, r2 = 8) {
   const D = Math.SQRT1_2 * r2; /* décalage 45° aux coins du chanfrein */
   const a = `A ${r1} ${r1} 0 0 1`; /* arc de quart de cercle */
@@ -113,6 +132,17 @@ function poseFor(rank: number, side: number, x1: number, x2: number) {
   return { x: side * x2, y: -26, rot: side * -5, scale: 0.74, z: 2 };
 }
 
+/* TASK 115 : côté de DÉPART des cartes carrées — celui de l'état
+   précédent (320 px à partir de 640 px, 250 px en dessous) — et plafond
+   sur grand écran (la citation la plus longue tient bien avant). */
+const COTE_DEPART = { bureau: 320, mobile: 250 };
+const COTE_MAX = 560;
+
+/* TASK 115 : dimensions communes aux cinq cartes. h = null → hauteur
+   naturelle (cas limite : la citation la plus longue ne tient pas dans
+   un carré de toute la largeur du conteneur). */
+type CoteCarte = { w: number; h: number | null };
+
 interface TestimonialCardProps {
   position: number;
   testimonial: TemoignageItem;
@@ -120,6 +150,8 @@ interface TestimonialCardProps {
   /** décalages horizontaux (px) des voisines et des cartes du fond */
   x1: number;
   x2: number;
+  /** TASK 115 : côté mesuré des cartes (null → avant la mesure). */
+  cote: CoteCarte | null;
 }
 
 const TestimonialCard: React.FC<TestimonialCardProps> = ({
@@ -128,14 +160,15 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
   handleMove,
   x1,
   x2,
+  cote,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const isCenter = position === 0;
   const pose = poseFor(Math.abs(position), position < 0 ? -1 : 1, x1, x2);
 
   /* TASK 114 : la découpe octogonale suit les dimensions RÉELLES de la
-     carte (hauteur libre = celle du contenu) — mesurées une fois par
-     resize (ResizeObserver), jamais par image. */
+     carte — mesurées à chaque changement de taille (ResizeObserver),
+     jamais par image. */
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -189,9 +222,13 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       data-temoin-rank={Math.abs(position)}
       data-temoin-nom={testimonial.nom}
       style={{
-        /* TASK 114 : largeur libre (80 % du conteneur, 680 px au plus) et
-           hauteur NATURELLE du contenu — plus aucune taille fixe. */
-        width: "min(80%, 680px)",
+        /* TASK 115 : carte CARRÉE de côté mesuré (largeur = hauteur).
+           Avant la mesure (cote null — premier rendu) : le côté de
+           départ, borné à la largeur du conteneur. Cas limite (h null) :
+           largeur du conteneur, hauteur naturelle du contenu. */
+        ...(cote
+          ? { width: cote.w, ...(cote.h === null ? {} : { height: cote.h }) }
+          : { width: "min(320px, 100%)", aspectRatio: "1 / 1" }),
         zIndex: pose.z,
         transform: `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rot}deg) scale(${pose.scale})`,
         borderRadius: 12,
@@ -258,52 +295,135 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
 export const StaggerTestimonials: React.FC<{
   items: TemoignageItem[];
 }> = ({ items }) => {
-  /* TASK 114 : décalages horizontaux des cartes latérales, calculés
-     depuis la largeur du conteneur pour que la pile s'arrête EXACTEMENT
-     aux marges du site (règle Task 113 : « ça doit respecter le margin
-     du site ») :
-     - carte de devant : min(80 % du conteneur, 680 px) ;
+  /* TASK 115 : côté des cartes (mesuré) et décalages horizontaux des
+     cartes latérales, calculés depuis la largeur du conteneur pour que
+     la pile s'arrête EXACTEMENT aux marges du site (règle Task 113 :
+     « ça doit respecter le margin du site ») :
      - voisines (échelle 0,86, inclinées 2,5°) : elles dépassent de la
        carte de devant sans coller la marge (72 % du libre disponible) ;
      - cartes du fond (échelle 0,74, inclinées 5°) : elles vont jusqu'à
        2 px de la marge, pour rester visibles au-delà des voisines.
-     Le débordement d'une carte inclinée dépend de sa hauteur : la
-     demi-largeur occupée tient compte de l'inclinaison (hauteur la plus
-     grande de la pile). À zéro (avant la mesure), les cartes latérales
-     sont centrées derrière la carte de devant : aucun débordement au
-     premier affichage, puis l'éventail s'ouvre en douceur. */
+     Le débordement d'une carte inclinée dépend de sa taille : la
+     demi-largeur occupée tient compte de l'inclinaison. À zéro (avant
+     la mesure), les cartes latérales sont centrées derrière la carte de
+     devant : aucun débordement au premier affichage, puis l'éventail
+     s'ouvre en douceur. */
   const rootRef = useRef<HTMLDivElement>(null);
+  const [cote, setCote] = useState<CoteCarte | null>(null);
   const [offsets, setOffsets] = useState({ x1: 0, x2: 0 });
 
-  useEffect(() => {
+  /* TASK 115 : mesure AVANT le premier affichage (useLayoutEffect) —
+     la page n'est jamais montrée avec les cartes de départ trop
+     petites. La mesure écrit les dimensions d'essai directement sur les
+     cartes (aucun rendu intermédiaire), puis le résultat passe dans
+     l'état du composant. Elle est refaite quand la largeur du conteneur
+     change (ResizeObserver), quand l'écran passe d'un format à l'autre
+     (breakpoint 640 px : taille de départ et typographie changent) et
+     quand les polices sont chargées. */
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    /* Demi-largeur occupée par une carte inclinée (échelle s, angle a)
-       de hauteur libre h. */
-    const extent = (wf: number, h: number, s: number, a: number) =>
-      (s * (wf * Math.cos(a) + h * Math.sin(a))) / 2;
-    const measure = () => {
+    let raf = 0;
+
+    const mesurer = () => {
+      raf = 0;
       const cw = root.clientWidth;
-      const half = cw / 2;
-      const wf = Math.min(cw * 0.8, 680);
-      let hMax = 0;
-      for (const el of Array.from(root.children)) {
-        hMax = Math.max(hMax, (el as HTMLElement).offsetHeight);
+      const cartes = Array.from(root.children) as HTMLElement[];
+      if (!cw || cartes.length === 0) return;
+      const telephone = window.matchMedia("(max-width: 639px)").matches;
+      const plafond = Math.min(cw, COTE_MAX);
+      const depart = Math.min(
+        telephone ? COTE_DEPART.mobile : COTE_DEPART.bureau,
+        plafond,
+      );
+      const margeBas =
+        parseFloat(getComputedStyle(cartes[0]).paddingBottom) || 0;
+
+      /* Le contenu de chaque carte tient-il dans un carré de côté s ?
+         Les cartes sont mises aux dimensions d'essai, puis on compare le
+         bas de la dernière ligne (attribution) au bas de la zone de
+         texte — la carte moins sa marge intérieure basse. */
+      const essai = (s: number) => {
+        for (const c of cartes) {
+          c.style.width = `${s}px`;
+          c.style.height = `${s}px`;
+        }
+        return cartes.every((c) => {
+          const derniere = c.lastElementChild as HTMLElement | null;
+          if (!derniere) return true;
+          return (
+            derniere.offsetTop + derniere.offsetHeight <=
+            c.clientHeight - margeBas + 0.5
+          );
+        });
+      };
+
+      let mesure: CoteCarte;
+      if (essai(depart)) {
+        mesure = { w: depart, h: depart };
+      } else if (!essai(plafond)) {
+        /* Cas limite : même tout large, le contenu ne tient pas dans un
+           carré → carte de toute la largeur, hauteur du contenu. */
+        mesure = { w: plafond, h: null };
+      } else {
+        /* Plus petit côté qui convient : le contenu tient d'autant mieux
+           que la carte est large, donc la recherche par dichotomie
+           s'applique. */
+        let bas = depart;
+        let haut = plafond;
+        while (haut - bas > 1) {
+          const milieu = (bas + haut) >> 1;
+          if (essai(milieu)) haut = milieu;
+          else bas = milieu;
+        }
+        mesure = { w: haut, h: haut };
       }
+
+      /* Les cartes reprennent les dimensions retenues (la dernière
+         dimension d'essai n'est pas forcément la bonne). */
+      for (const c of cartes) {
+        c.style.width = `${mesure.w}px`;
+        c.style.height = mesure.h === null ? "" : `${mesure.h}px`;
+      }
+      let hMax = mesure.h ?? 0;
+      for (const c of cartes) hMax = Math.max(hMax, c.offsetHeight);
+
+      /* Demi-largeur occupée par une carte inclinée (échelle s, angle a)
+         de hauteur h. */
+      const extent = (wf: number, h: number, s: number, a: number) =>
+        (s * (wf * Math.cos(a) + h * Math.sin(a))) / 2;
+      const demi = cw / 2;
       const x1 = Math.round(
-        Math.max(0, (half - extent(wf, hMax, 0.86, 0.0436) - 2) * 0.72),
+        Math.max(0, (demi - extent(mesure.w, hMax, 0.86, 0.0436) - 2) * 0.72),
       );
       const x2 = Math.round(
-        Math.max(0, half - extent(wf, hMax, 0.74, 0.0873) - 2),
+        Math.max(0, demi - extent(mesure.w, hMax, 0.74, 0.0873) - 2),
+      );
+      setCote((prev) =>
+        prev && prev.w === mesure.w && prev.h === mesure.h ? prev : mesure,
       );
       setOffsets((prev) =>
         prev.x1 === x1 && prev.x2 === x2 ? prev : { x1, x2 },
       );
     };
-    measure();
-    const ro = new ResizeObserver(measure);
+
+    mesurer();
+    /* Le recalcul après un changement de taille est remis à l'image
+       suivante : les dimensions d'essai ne sont jamais écrites pendant
+       la livraison du ResizeObserver (aucune boucle de notification). */
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(mesurer);
+    });
     ro.observe(root);
-    return () => ro.disconnect();
+    const mq = window.matchMedia("(min-width: 640px)");
+    mq.addEventListener("change", mesurer);
+    document.fonts?.ready.then(mesurer).catch(() => {});
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      mq.removeEventListener("change", mesurer);
+    };
   }, []);
 
   const [list, setList] = useState<CardItem[]>(() =>
@@ -335,16 +455,12 @@ export const StaggerTestimonials: React.FC<{
 
   return (
     <div className="w-full">
-      {/* TASK 114 : plus de scène à hauteur fixe ni de débordement
-          masqué — les cartes sont superposées dans UNE seule cellule de
-          grille et étirées à la hauteur de la PLUS HAUTE (justify-items
-          centre horizontalement, l'alignement vertical reste en
-          « stretch » par défaut) : toutes les cartes ont exactement la
-          même taille, donc les cartes latérales, réduites par leur
-          échelle, sont forcément PLUS PETITES que la carte de devant
-          dans les deux dimensions — même quand la citation de devant est
-          plus courte que celle d'une carte latérale. Le fond gris vit sur
-          toute la section (page d'accueil). */}
+      {/* TASK 115 : les cartes sont superposées dans UNE seule cellule de
+          grille, toutes CARRÉES et de même côté — donc les cartes
+          latérales, réduites par leur échelle, sont forcément PLUS
+          PETITES que la carte de devant dans les deux dimensions. TASK
+          114 : plus de scène à hauteur fixe ni de débordement masqué ;
+          le fond gris vit sur toute la section (page d'accueil). */}
       <div
         ref={rootRef}
         className="grid w-full justify-items-center pb-6 pt-8 sm:pb-8 sm:pt-10"
@@ -365,6 +481,7 @@ export const StaggerTestimonials: React.FC<{
               position={position}
               x1={offsets.x1}
               x2={offsets.x2}
+              cote={cote}
             />
           );
         })}

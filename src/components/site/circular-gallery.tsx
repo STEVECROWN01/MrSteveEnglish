@@ -48,6 +48,14 @@ import { cn } from "@/lib/utils";
  *     du trajet où cette carte est en face : l'anneau tourne (il est
  *     piloté par le défilement) et l'amène devant.
  *
+ * TASK 115 (instruction propriétaire) — « réduis la taille du badge
+ *   étoile "Bonus" pour que ça ne déborde pas de la carte » : l'étoile
+ *   est plus petite (60 px sur desktop, 54 px sur mobile, au lieu de
+ *   84 / 68 px) et posée ENTIÈREMENT dans la carte, près de l'angle
+ *   supérieur droit (à 6 px des bords de la carte) : à droite du numéro
+ *   et AU-DESSUS du titre (qui commence à 64 px du haut de la carte).
+ *   Elle ne dépasse plus de la carte sur aucun écran.
+ *
  * ADAPTATION au site (modèle d'origine 21st.dev, réécrit pour le
  * design system du projet) : Tailwind/tokens du site — numéro
  * font-display, badge BONUS.
@@ -55,11 +63,12 @@ import { cn } from "@/lib/utils";
 
 /* Géométrie responsive (TASK 111 : cartes légèrement réduites +
    rayon resserré en proportion) : desktop / mobile. `star` : côté de
-   l'étoile « Bonus » (TASK 114), en px — 68 px sur mobile : l'anneau y
-   est resserré et la carte voisine de droite recouvrirait la pointe
-   droite d'une étoile plus grande (constaté aux mesures de pixels). */
-const DESK = { cardW: 205, cardH: 272, radius: 395, persp: 1600, star: 84 };
-const MOB = { cardW: 172, cardH: 238, radius: 275, persp: 1200, star: 68 };
+   l'étoile « Bonus » (TASK 114), en px. TASK 115 : 60 px sur desktop et
+   54 px sur mobile — l'étoile tient ENTIÈREMENT dans la carte, dans la
+   bande du numéro (son encre s'arrête à 60 px du haut de la carte sur
+   desktop, 55 px sur mobile ; le titre ne commence qu'à 64 px). */
+const DESK = { cardW: 205, cardH: 272, radius: 395, persp: 1600, star: 60 };
+const MOB = { cardW: 172, cardH: 238, radius: 275, persp: 1200, star: 54 };
 
 export interface GalleryItem {
   num: string;
@@ -91,7 +100,12 @@ function BonusStar({ size }: { size: number }) {
     x: 50,
     y: 51,
     textAnchor: "middle" as const,
-    textLength: 47,
+    /* TASK 115 : étoile plus petite → lettres un peu plus grandes
+       (15 unités au lieu de 12,6) pour rester lisibles. Le mot garde
+       à peu près sa largeur d'avant (50 au lieu de 47) : à cette
+       hauteur de capitales, il reste entièrement dans le cœur rouge
+       de l'étoile, à plus de 5 unités de son contour. */
+    textLength: 50,
     lengthAdjust: "spacingAndGlyphs" as const,
   };
   return (
