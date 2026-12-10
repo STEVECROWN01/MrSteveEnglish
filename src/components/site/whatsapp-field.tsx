@@ -12,6 +12,15 @@ import { WhatsAppGlyph } from "./icons";
  * CHAMP « NUMÉRO WHATSAPP » DU FORMULAIRE (Task 49 — instruction
  * propriétaire) : placé juste après les champs « Pays » et « Ville ».
  *
+ * TASK 111 (instruction propriétaire) : « le curseur affiché fait
+ * comme si le champ n'était PAS CLIQUABLE — pourtant le champ
+ * clique ». Le champ est désormais TOUJOURS ACTIF (plus jamais
+ * disabled) : le curseur souris reste un curseur TEXTE normal sur
+ * toutes les tailles d'écran, le clic place le caret, la saisie est
+ * acceptée même AVANT le choix du pays (chiffres conservés tels
+ * quels, formatés dès que le pays est choisi — l'indicatif est
+ * déduit automatiquement et affiché comme préfixe).
+ *
  * Le prospect ayant DÉJÀ sélectionné son pays, l'indicatif
  * international (ex. +229, +225, +237) est déduit AUTOMATIQUEMENT
  * et affiché comme préfixe dans le champ — le prospect ne saisit que
@@ -33,11 +42,12 @@ import { WhatsAppGlyph } from "./icons";
  *   tronc initial est retiré pour les pays où il ne fait pas partie
  *   du numéro E.164 (France, Nigeria, Maroc…).
  *
- * Tant qu'aucun pays n'est choisi, le champ reste DÉSACTIVÉ («
- * Sélectionne d'abord ton pays ») — même logique que le champ Ville.
- * Le style reproduit EXACTEMENT celui des champs du formulaire
- * (.form-label / .form-input / .form-error), avec l'icône WhatsApp à
- * droite pour une reconnaissance immédiate.
+ * Tant qu'aucun pays n'est choisi, le champ reste SAISISSABLE
+ * (TASK 111 — curseur texte, clic, caret et frappe actifs) : les
+ * chiffres tapés sont conservés en l'état puis formatés dès que le
+ * pays est choisi. Le style reproduit EXACTEMENT celui des champs du
+ * formulaire (.form-label / .form-input / .form-error), avec l'icône
+ * WhatsApp à droite pour une reconnaissance immédiate.
  */
 export function WhatsAppField({
   id,
@@ -59,8 +69,10 @@ export function WhatsAppField({
   const errId = `err-${id}`;
   // Affichage adapté au format du pays (Task 49-ter) : l'état reste
   // au format machine (chiffres), le champ AFFICHE le numéro espacé.
+  // TASK 111 : sans pays choisi, les chiffres tapés restent lisibles
+  // (stockés bruts, formatés dès que le pays arrive).
   const affiche =
-    paysPret && info ? formaterLocal(value, info.groupes) : "";
+    paysPret && info ? formaterLocal(value, info.groupes) : value;
 
   return (
     <div>
@@ -93,30 +105,34 @@ export function WhatsAppField({
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
-          disabled={!paysPret}
-          value={paysPret ? affiche : ""}
+          /* TASK 111 : TOUJOURS ACTIF — plus de disabled (l'ancien
+             état désactivé affichait un curseur « non cliquable »
+             alors que le champ devait être cliquable). */
+          value={affiche}
           onChange={(e) =>
             onChange(
               // Task 49-bis/ter : le SYSTÈME empêche la saisie de
               // l'indicatif (chiffres uniquement, indicatif retapé et
               // tronc « 0 » retirés automatiquement) — l'état reste
               // au format machine, l'affichage est formaté par pays.
+              // TASK 111 : sans pays, seuls les CHIFFRES sont gardés.
               info
                 ? sanitiserWhatsApp(info, e.target.value)
-                : e.target.value,
+                : e.target.value.replace(/\D+/g, ""),
             )
           }
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errId : undefined}
           placeholder={
             // Task 49-ter : placeholder ADAPTÉ AU PAYS — exemple
-            // réaliste du format local attendu.
+            // réaliste du format local attendu. TASK 111 : sans pays,
+            // le champ actif demande le numéro local (saisissable).
             paysPret && info
               ? `Ex. : ${info.exemple}`
-              : "Sélectionne d'abord ton pays"
+              : "Ton numéro WhatsApp local"
           }
           className={cn(
-            "form-input pl-24 pr-12 disabled:cursor-not-allowed disabled:opacity-50",
+            "form-input cursor-text pl-24 pr-12",
             error && "border-red-button",
           )}
         />

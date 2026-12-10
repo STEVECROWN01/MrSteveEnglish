@@ -20,7 +20,12 @@ export function Footer() {
   return (
     <footer className="on-dark mt-auto bg-black text-white">
       <Container className="py-8 lg:py-10">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* TASK 111 (instruction propriétaire) : sur MOBILE et
+            TABLETTE, le bouton « Réserver ma place » vit AU-DESSUS du
+            texte copyright (il apparaissait en dessous) — colonne
+            inversée sous sm (flex-col-reverse), ligne ≥ sm comme
+            avant (copyright à gauche, CTA à droite). */}
+        <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="t-caption text-left text-white/60">
             © {new Date().getFullYear()} Stevens AKPOVI — Coach d&apos;anglais en
             ligne.

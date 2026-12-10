@@ -3,8 +3,18 @@ import { cn } from "@/lib/utils";
 /**
  * LOGOS DES MOYENS DE PAIEMENT (Task 108 — logos OFFICIELS auto-hébergés ;
  * Task 109 — instruction propriétaire : le logo Bitcoin est SUPPRIMÉ
- * partout, il reste 7 logos ; MTN MoMo et Celtiis Cash couvrent
- * désormais ENTIÈREMENT leur espace réservé, sans blancs internes).
+ * partout, il reste 7 logos).
+ *
+ * TASK 111 (instruction propriétaire) — MTN MoMo et Celtiis Cash :
+ * « il faut que ça couvre entièrement » + « la même hauteur que les
+ * autres logos ». Les deux PNG sont CARRIFIÉS (coins arrondis transparents
+ * et marges comblés par dilatation — 100 % opaques, zéro blanc) et les
+ * badges « fill » ne portent PLUS NI pastille blanche, NI bordure, NI
+ * arrondi, NI padding : l'image EST le badge, à 20 px de HAUT —
+ * exactement la hauteur TOTALE des pastilles blanches des autres
+ * logos (14 px de logo + 2×3 px de padding + 2×1 px de bordure =
+ * 20 px). Aucun blanc autour, aucun blanc à l'intérieur, partout où
+ * les logos sont affichés (composant unique → accueil ×3 + inscription).
  *
  * Les 7 marques affichées : MTN MoMo, Moov Money, Wave, Orange Money,
  * Celtiis Cash, Visa, MasterCard — sous le libellé « Paiement
@@ -17,19 +27,16 @@ import { cn } from "@/lib/utils";
  *   - moov-money.png   : logo officiel Moov Africa (moov-africa.bf)
  *   - wave.png         : logo officiel Wave (wave.com)
  *   - orange-money.png : logo officiel Orange Money (Wikimedia Commons)
- *   - celtiis-cash.png : logo officiel Celtiis (celtiis.bj) — PNG
- *                        ROGNÉ (Task 109 : marge transparente interne
- *                        de ~40 px supprimée, 177×200 → 173×159, le
- *                        visuel couvre désormais tout le fichier)
+ *   - celtiis-cash.png : logo officiel Celtiis (celtiis.bj)
+ *   (bitcoin.png : SUPPRIMÉ du dépôt — Task 111, fichier restant)
  *
- * HABILLAGE (deux modes, hauteur de rangée UNIFORME ~20 px) :
+ * HABILLAGE (hauteur de rangée UNIFORME 20 px partout) :
  *   - pastille blanche : logo 14 px centré (padding 3/2 px, coins 4 px,
  *     fine bordure neutre) — Moov, Wave, Orange Money, Visa, MasterCard ;
- *   - COUVERTURE COMPLÈTE (Task 109, instruction propriétaire : MTN MoMo
- *     et Celtiis Cash « doivent couvrir entièrement l'espace réservé,
- *     sans blancs internes ») : le logo REMPLIT le badge entier
- *     (18 px d'image + bordure = 20 px, zéro padding, zéro blanc) —
- *     carré bleu MoMo plein et logo Celtiis plein cadre.
+ *   - COUVERTURE COMPLÈTE : le logo REMPLIT le badge entier —
+ *     image 20 px de haut, ni pastille, ni bordure, ni padding, ni
+ *     arrondi : le visuel couvre exactement son espace (MTN MoMo,
+ *     Celtiis Cash — Task 111).
  */
 
 /* Dimension naturelle de chaque logo (fichier sous /public).
@@ -43,10 +50,13 @@ const PAYMENT_LOGO_SOURCES = [
 ] as const;
 
 const LOGO_HEIGHT = 14;
-const FILL_HEIGHT = 18; /* image pleine + 2×1 px de bordure = badge 20 px */
+/* TASK 111 : les logos « fill » s'affichent à la HAUTEUR TOTALE d'un
+ * badge (20 px — même hauteur visuelle que les pastilles des autres
+ * logos), sans pastille blanche ni bordure : couverture intégrale. */
+const FILL_HEIGHT = 20;
 
 /** Badge d'un logo officiel : pastille blanche (padding) ou couverture
- *  complète (fill — le visuel remplit tout le badge, zéro blanc). */
+ *  complète (fill — le visuel EST le badge, zéro blanc, zéro bordure). */
 function LogoBadge({
   src,
   alt,
@@ -67,10 +77,12 @@ function LogoBadge({
       role="img"
       aria-label={alt}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[4px]",
-        fill ? "overflow-hidden bg-white p-0" : "bg-white px-[3px] py-[2px]",
+        "inline-flex shrink-0 items-center justify-center",
+        fill
+          ? "p-0" /* couverture complète : ni pastille, ni bordure, ni arrondi */
+          : "rounded-[4px] bg-white px-[3px] py-[2px]",
       )}
-      style={{ border: "1px solid rgba(0, 0, 0, 0.12)" }}
+      style={fill ? undefined : { border: "1px solid rgba(0, 0, 0, 0.12)" }}
     >
       <img src={src} alt="" width={w} height={h} aria-hidden="true" />
     </span>

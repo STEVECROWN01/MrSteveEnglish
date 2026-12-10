@@ -60,6 +60,33 @@ type CardItem = TemoignageItem & { key: number };
 
 const SQRT_5000 = Math.sqrt(5000);
 
+/* TASK 111 (instruction propriétaire) : les cartes gardent leur
+   forme d'octogone (chanfrein sur l'angle SUPÉRIEUR DROIT) mais avec
+   des COINS LÉGÈREMENT ARRONDIS — les trois autres angles (supérieur
+   gauche, inférieur gauche, inférieur droit) en border-radius, et les
+   DEUX coins du segment supérieur droit (les extrémités du chanfrein)
+   légèrement arrondis aussi. Généré en path() px (la taille de la
+   carte est connue) : TL/BL/BR = arcs de rayon r1, chanfrein = deux
+   quadratiques de rayon r2. */
+function octogoneArrondi(size: number, cut = 50, r1 = 12, r2 = 8) {
+  const D = Math.SQRT1_2 * r2; /* décalage 45° aux coins du chanfrein */
+  const a = `A ${r1} ${r1} 0 0 1`; /* arc de quart de cercle */
+  return [
+    `M ${r1} 0`,
+    `L ${size - cut - r2} 0`,
+    `Q ${size - cut} 0 ${size - cut + D} ${D}`, /* 1er coin du segment */
+    `L ${size - D} ${cut - D}`,
+    `Q ${size} ${cut} ${size} ${cut + r2}`, /* 2e coin du segment */
+    `L ${size} ${size - r1}`,
+    `${a} ${size - r1} ${size}`,
+    `L ${r1} ${size}`,
+    `${a} 0 ${size - r1}`,
+    `L 0 ${r1}`,
+    `${a} ${r1} 0`,
+    "Z",
+  ].join(" ");
+}
+
 interface TestimonialCardProps {
   position: number;
   testimonial: TemoignageItem;
@@ -87,7 +114,12 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       style={{
         width: cardSize,
         height: cardSize,
-        clipPath: `polygon(50px 0%, calc(100% - 50px) 0%, 100% 50px, 100% 100%, calc(100% - 50px) 100%, 50px 100%, 0 100%, 0 0)`,
+        /* TASK 111 : coins LÉGÈREMENT ARRONDIS — octogone au path()
+           arrondi (TL/BL/BR en arcs r1, les deux coins du segment
+           supérieur droit en quadratiques r2) ; borderRadius en
+           repli si clip-path:path() manque. */
+        borderRadius: 12,
+        clipPath: `path("${octogoneArrondi(cardSize, 50, cardSize >= 640 ? 12 : 10, cardSize >= 640 ? 8 : 6)}")`,
         transform: `
           translate(-50%, -50%)
           translateX(${(cardSize / 1.5) * position}px)
@@ -105,7 +137,9 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
         className="absolute block origin-top-right rotate-45 bg-border"
         style={{ right: -2, top: 48, width: SQRT_5000, height: 2 }}
       />
-      {/* Portrait du témoin (avatar publié ou monogramme d'initiale) */}
+      {/* Portrait du témoin (avatar publié ou monogramme d'initiale) —
+          TASK 111 : le placeholder de photo de profil a des COINS
+          ARRONDIS (rounded-[8px]), avatar comme monogramme. */}
       {testimonial.avatar ? (
         <img
           src={testimonial.avatar}
@@ -118,13 +152,13 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
              locaux légers, 3 seulement). */
           loading="eager"
           decoding="async"
-          className="mb-3 h-12 w-10 bg-muted object-cover object-top sm:mb-4 sm:h-14 sm:w-12"
+          className="mb-3 h-12 w-10 rounded-[8px] bg-muted object-cover object-top sm:mb-4 sm:h-14 sm:w-12"
           style={{ boxShadow: "3px 3px 0px var(--background)" }}
         />
       ) : (
         <span
           aria-hidden="true"
-          className="mb-3 flex h-12 w-10 items-center justify-center bg-primary font-display text-[1.125rem] font-medium text-primary-foreground sm:mb-4 sm:h-14 sm:w-12 sm:text-[1.375rem]"
+          className="mb-3 flex h-12 w-10 items-center justify-center rounded-[8px] bg-primary font-display text-[1.125rem] font-medium text-primary-foreground sm:mb-4 sm:h-14 sm:w-12 sm:text-[1.375rem]"
           style={{ boxShadow: "3px 3px 0px var(--background)" }}
         >
           {testimonial.initiale}
@@ -138,9 +172,14 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       >
         {testimonial.quote}
       </h3>
+      {/* TASK 111 (instruction propriétaire) : l'espace entre le texte
+          du témoignage et la profession (nom, niveau) en dessous est
+          RÉDUIT DE MOITIÉ — l'attribution vit désormais EN FLUX juste
+          sous la citation (mt-4/mt-5) au lieu d'être épinglée au bas
+          de la carte. */}
       <p
         className={cn(
-          "absolute bottom-5 left-5 right-5 mt-2 text-xs italic leading-snug sm:bottom-8 sm:left-8 sm:right-8 sm:text-sm",
+          "mt-4 text-xs italic leading-snug sm:mt-5 sm:text-sm",
           isCenter ? "text-primary-foreground/80" : "text-muted-foreground",
         )}
       >
@@ -154,6 +193,13 @@ export const StaggerTestimonials: React.FC<{
   items: TemoignageItem[];
 }> = ({ items }) => {
   const [cardSize, setCardSize] = useState(365);
+  /* TASK 111 : hauteur de SCÈNE compacte sur mobile et tablette —
+     l'espace entre les cartes et les deux boutons de navigation est
+     RÉDUIT DE MOITIÉ (ancienne scène fixe 600 px → 452 px sous 640 px
+     / 527 px de 640 à 767 px) afin que l'ENSEMBLE cartes + boutons
+     soit ENTIÈREMENT VISIBLE À L'ÉCRAN, sans devoir défiler pour
+     découvrir les boutons ; 600 px conservés ≥ 768 px. */
+  const [sceneH, setSceneH] = useState(600);
   const [list, setList] = useState<CardItem[]>(() =>
     items.map((t, i) => ({ ...t, key: i })),
   );
@@ -183,8 +229,12 @@ export const StaggerTestimonials: React.FC<{
 
   useEffect(() => {
     const updateSize = () => {
-      const { matches } = window.matchMedia("(min-width: 640px)");
-      setCardSize(matches ? 365 : 290);
+      const desktop = window.matchMedia("(min-width: 768px)").matches;
+      const wide = window.matchMedia("(min-width: 640px)").matches;
+      setCardSize(wide ? 365 : 290);
+      /* TASK 111 : hauteur compacte mobile/tablette (boutons visibles
+         à l'écran avec les cartes) — 452/527/600 px. */
+      setSceneH(desktop ? 600 : wide ? 527 : 452);
     };
 
     updateSize();
@@ -195,7 +245,7 @@ export const StaggerTestimonials: React.FC<{
   return (
     <div
       className="relative w-full overflow-hidden bg-muted/30"
-      style={{ height: 600 }}
+      style={{ height: sceneH }}
     >
       {list.map((testimonial, index) => {
         /* TASK 110-ter : (L−1)/2 pour un nombre impair — pile
@@ -216,10 +266,12 @@ export const StaggerTestimonials: React.FC<{
         );
       })}
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+        {/* TASK 111 (instruction propriétaire) : les deux boutons de
+            navigation ont des COINS ARRONDIS (rounded-[12px]). */}
         <button
           onClick={() => handleMove(-1)}
           className={cn(
-            "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
+            "flex h-14 w-14 items-center justify-center rounded-[12px] text-2xl transition-colors",
             "bg-background border-2 border-border hover:bg-primary hover:text-primary-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}
@@ -241,7 +293,7 @@ export const StaggerTestimonials: React.FC<{
         <button
           onClick={() => handleMove(1)}
           className={cn(
-            "flex h-14 w-14 items-center justify-center text-2xl transition-colors",
+            "flex h-14 w-14 items-center justify-center rounded-[12px] text-2xl transition-colors",
             "bg-background border-2 border-border hover:bg-primary hover:text-primary-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}

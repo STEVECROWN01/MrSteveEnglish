@@ -161,8 +161,9 @@ function validate(f: FormState): FormErrors {
     e.ville = "Sélectionne ta ville (choisis d'abord ton pays).";
   }
   // Task 49 : le numéro WhatsApp n'est validé QUE si le pays est
-  // déjà choisi (le champ est désactivé sinon — l'erreur « pays »
-  // est montrée en premier).
+  // déjà choisi (sinon l'erreur « pays » est montrée en premier —
+  // TASK 111 : le champ est TOUJOURS SAISSISSABLE, les chiffres
+  // tapés sans pays sont conservés et validés dès que le pays arrive).
   if (f.pays.trim().length >= 2) {
     const wa = validerWhatsApp(f.pays, f.whatsapp);
     if (!wa.ok) e.whatsapp = wa.erreur;
@@ -400,10 +401,17 @@ export function InscriptionPage() {
 
   return (
     <div className="on-dark min-h-[calc(100svh-72px)] bg-black text-white">
+      {/* TASK 111 (instruction propriétaire) : l'espace AU-DESSUS DU
+          TITRE est réduit DE MOITIÉ — padding dédié pt-[64px] mobile /
+          lg:pt-[96px] (les PageHero standard portent 112/168 px).
+          Avec la bande rouge h-8 (32 px) / md:h-10 (40 px), l'espace
+          VISUEL au-dessus du titre tombe à ~32 px mobile / ~56 px
+          desktop — moitié des anciens ~64/112 px. */}
       <PageHero
         dark
         title="Prêt à parler anglais avec confiance ?"
         subtitle="Un formulaire. Et ton programme de 03 mois peut démarrer cette semaine."
+        className="pt-[64px] lg:pt-[96px]"
       />
 
       <section
@@ -523,13 +531,15 @@ export function InscriptionPage() {
                     id="f-pays"
                     value={form.pays}
                     onChange={(pays) => {
-                      // Changer de pays réinitialise la ville ET le
-                      // numéro WhatsApp (l'indicatif affiché change).
+                      // Changer de pays réinitialise la ville ; le
+                      // numéro WhatsApp est CONSERVÉ (TASK 111 : le
+                      // champ est toujours actif — les chiffres tapés
+                      // avant le choix du pays restent valables, la
+                      // validation reprend le nouveau pays).
                       setForm((f) => ({
                         ...f,
                         pays,
                         ville: "",
-                        whatsapp: "",
                       }));
                       setErrors((prev) => ({
                         ...prev,
@@ -560,7 +570,8 @@ export function InscriptionPage() {
                     (conservé) : l'indicatif est déduit du pays sélectionné
                     (préfixe affiché dans le champ, ex. +229 Bénin), la
                     saisie est validée selon les longueurs du pays —
-                    changer de pays réinitialise la saisie. */}
+                    TASK 111 : le champ est TOUJOURS ACTIF et la saisie
+                    est CONSERVÉE quand le pays change. */}
                 <div className="mt-6 grid gap-6 sm:grid-cols-2">
                   <div>
                     <label htmlFor="f-email" className="form-label">

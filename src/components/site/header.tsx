@@ -15,6 +15,16 @@ import { Container } from "./layout-primitives";
  * disparaît : plus aucun prix dans la bande (une seule paire
  * annonce + complément, jamais deux fragments concaténés).
  *
+ * TASK 111 (instructions propriétaire) : (a) le texte complet
+ * « 10 places seulement • Cohorte très limité » est visible sur
+ * TOUS LES ÉCRANS — mobile et tablette inclus (le complément
+ * « Cohorte très limité » n’est plus masqué sous 480 px ; la casse
+ * et le crantage sont resserrés sous 400 px pour tenir dans 320 px) ;
+ * (b) le texte est EN GRAS (font-bold, maintenu) ; (c) la hauteur
+ * de la bande est réduite : espaces intérieurs haut et bas réduits
+ * de moitié — h-12 (48 px) → h-8 (32 px) mobile, md:h-14 (56 px) →
+ * md:h-10 (40 px) ; le bouton desktop suit (h-8).
+ *
  * BOUTON « Réserver ma place » (instructions propriétaire) : visible
  * UNIQUEMENT sur DESKTOP (≥ 768 px) et JAMAIS sur la page
  * /inscription (les écrans verticaux vivent avec la barre CTA sticky
@@ -41,21 +51,25 @@ export function Header() {
         Aller au contenu
       </a>
       <Container className="px-3 md:px-6">
-        <div className="flex h-12 items-center justify-center gap-2.5 md:h-14 md:gap-4">
+        {/* TASK 111 : hauteur réduite de moitié — h-8 (32 px) mobile /
+            md:h-10 (40 px) desktop (anciens h-12/h-14) : espaces
+            intérieurs haut et bas divisés par deux. */}
+        <div className="flex h-8 items-center justify-center gap-2 md:h-10 md:gap-3">
           {/* Texte d'annonce : « 10 places seulement • Cohorte très
-              limité » — statique, une seule ligne, jamais coupé
-              (complément visible ≥ 480 px, comme l'ancien prix). */}
-          <p className="flex min-w-0 items-center whitespace-nowrap text-[0.6875rem] font-bold uppercase tracking-[0.1em] md:text-xs md:tracking-[0.14em]">
+              limité » — UNE SEULE LIGNE, ENTIÈREMENT VISIBLE sur tous
+              les écrans (TASK 111 : le complément n'est plus masqué
+              sous 480 px ; taille + crantage resserrés sous 400 px
+              pour tenir dans 320 px de large). Texte EN GRAS. */}
+          <p className="flex min-w-0 items-center whitespace-nowrap text-[0.625rem] font-bold uppercase tracking-[0.06em] min-[400px]:text-[0.6875rem] min-[400px]:tracking-[0.1em] md:text-xs md:tracking-[0.14em]">
             <span className="tabular-nums">{OFFRE.places} places seulement</span>
             <span
               aria-hidden="true"
-              className="mx-2 hidden h-1 w-1 shrink-0 rounded-full bg-white/80 min-[480px]:inline-block md:mx-2.5"
+              className="mx-1.5 h-1 w-1 shrink-0 rounded-full bg-white/80 min-[400px]:mx-2 md:mx-2.5"
             />
-            <span className="hidden min-[480px]:inline">
+            <span>
               {/* TASK 109 (instruction propriétaire) : texte dicté
-                  « Cohorte très limité » — remplace le prix (l'ancien
-                  couple « prix court / Première cohorte — prix »
-                  produisait un texte dupliqué sur la bande). */}
+                  « Cohorte très limité » — remplace le prix. TASK 111 :
+                  visible PARTOUT, mobile et tablette compris. */}
               Cohorte très limité
             </span>
           </p>
@@ -71,7 +85,7 @@ export function Header() {
                   window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
                 }
               }}
-              className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-3.5 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:h-9 md:px-5 md:text-sm"
+              className="hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-4 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:px-5 md:text-sm"
             >
               {CTA_LABELS.reserverPlace}
             </Link>

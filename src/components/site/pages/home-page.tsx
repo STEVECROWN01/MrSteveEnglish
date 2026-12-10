@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useInView, usePrefersReducedMotion } from "@/lib/motion";
@@ -22,9 +22,10 @@ import {
   type TemoignageItem,
 } from "../stagger-testimonials";
 import { CircularGallery } from "../circular-gallery";
-import JournalSpreadCarousel, {
-  type JournalSpread,
-} from "../journal-spread-carousel";
+import {
+  MethodesCarousel,
+  type MethodeCard,
+} from "../methodes-carousel";
 import { PRODUIT, trackPixelWithCAPI, pixelEventId } from "@/lib/meta-pixel";
 
 /**
@@ -1041,23 +1042,20 @@ const ANCIENNES_METHODES = [
   },
 ];
 
-/* TASK 109 : chaque ancienne méthode devient UNE DOUBLE PAGE du journal
-   (composant journal-spread-carousel) — la photo de la carte court sur
-   toute la double page (pliage au dos du livre) et trois notes papier
-   sont posées dessus : l’eyebrow (petite note sans-serif), le titre
-   (note manuscrite grande) et le texte (note longue). */
-const JOURNAL_SPREADS: JournalSpread[] = ANCIENNES_METHODES.map((carte) => ({
-  id: carte.eyebrow,
+/* TASK 111 (instruction propriétaire) : PLUS DE JOURNAL — « on n'a
+   pas besoin du titre “Journal des méthodes essayées” avec la mention
+   huit pages… on n'a pas besoin d'un plan pour ça. On veut juste
+   simplement les quatre [cartes] animées, après le sous-titre, avec
+   en bas les deux boutons de navigation et la numérotation » — les
+   quatre méthodes partent en GRANDES CARTES (une à la fois, style de
+   texte overlay d'origine repris à l'identique) dans le composant
+   methodes-carousel. */
+const QUATRE_METHODES: MethodeCard[] = ANCIENNES_METHODES.map((carte) => ({
   image: carte.image,
   alt: carte.alt,
   eyebrow: carte.eyebrow,
   titre: carte.titre,
   texte: carte.texte,
-  notes: [
-    { x: 7, y: 12, w: 28, rotate: -2, title: carte.eyebrow, size: "sm" },
-    { x: 52, y: 8, w: 40, rotate: 1.5, title: carte.titre },
-    { x: 51, y: 40, w: 43, rotate: -1, body: carte.texte },
-  ],
 }));
 
 function PourquoiCaMarchaitPas() {
@@ -1085,22 +1083,14 @@ function PourquoiCaMarchaitPas() {
           </Prose>
         </Reveal>
 
-        {/* TASK 109 (instruction propriétaire) : les quatre cartes de
-            méthodes sont présentées comme le composant
-            journal-spread-carousel — un JOURNAL OUVERT dont les doubles
-            pages se plient en 3D : glissement horizontal, clic sur un
-            bord, boutons page précédente/suivante, lecture automatique
-            (3,6 s) jusqu’au premier toucher. Artefact posé sur la
-            section blanche du site (palette du modèle conservée
-            DANS le journal : scène bleu nuit, pages crème). */}
+        {/* TASK 111 (instruction propriétaire) : le JOURNAL (titre
+            « Journal des méthodes essayées » + mention « 08 pages » +
+            artefact livre 3D) est SUPPRIMÉ — juste les QUATRE CARTES
+            ÉNORMES après le sous-titre (style de texte overlay
+            d'origine), et en bas les deux boutons de navigation
+            avec la numérotation (composant methodes-carousel). */}
         <Reveal variant="zoom" className="mt-10 lg:mt-14">
-          <JournalSpreadCarousel
-            spreads={JOURNAL_SPREADS}
-            title="Journal des méthodes essayées"
-            meta="08 pages"
-            height="min(66svh, 620px)"
-            className="mx-auto"
-          />
+          <MethodesCarousel cards={QUATRE_METHODES} />
         </Reveal>
       </Container>
     </Section>
@@ -1140,7 +1130,9 @@ function Accompagnement() {
                   conversations inspirées de situations réelles, des
                   corrections personnalisées au bon moment, un travail sur ta
                   prononciation. Et entre les séances, des exercices courts
-                  prolongent la progression.
+                  prolongent la progression. Puis, à l&apos;issue des 03 mois,
+                  chaque apprenant ayant complété le programme reçoit un
+                  certificat de fin de programme.
                 </p>
                 {/* Task 50 (recommandation expert marketing) : la limite
                     de cohorte est introduite APRÈS la présentation du
@@ -1148,20 +1140,15 @@ function Accompagnement() {
                     urgence artificielle.
                     TASK 107 (instruction propriétaire) : le paragraphe
                     « Le résultat dépend d&apos;une chose… » est SUPPRIMÉ et
-                    la limite de cohorte est reformulée telle que dictée. */}
+                    la limite de cohorte est reformulée telle que dictée.
+                    TASK 111 (instruction propriétaire) : RÉORDONNANCEMENT
+                    dicté — la phrase du certificat vit désormais en fin
+                    du 2e paragraphe, et le paragraphe de la limite de
+                    cohorte devient le DERNIER de la section. */}
                 <p className="t-body text-white/85">
                   C&apos;est aussi pour cette raison que la cohorte est
                   volontairement limitée à {OFFRE.places} apprenants pour un
                   suivi personnalisé pour chacun.
-                </p>
-                {/* TASK 109 (instruction propriétaire) : le bloc « Certificat
-                    de fin de programme » et le trait horizontal des trois
-                    mois sont SUPPRIMÉS — l'information vit désormais en fin
-                    du paragraphe descriptif, telle que dictée. */}
-                <p className="t-body text-white/85">
-                  Puis, à l&apos;issue des 03 mois, chaque apprenant ayant
-                  complété le programme reçoit un certificat de fin de
-                  programme.
                 </p>
               </Prose>
             </Reveal>
@@ -1266,7 +1253,8 @@ function AvantApres() {
             </figure>
           </Reveal>
 
-          {/* Flèche de transformation (desktop) */}
+          {/* Flèche de transformation (desktop) — horizontale,
+              de la carte AVANT (gauche) vers la carte APRÈS (droite). */}
           <div
             aria-hidden="true"
             className="hidden items-center justify-center lg:flex"
@@ -1274,6 +1262,28 @@ function AvantApres() {
             <svg width="44" height="24" viewBox="0 0 44 24" fill="none">
               <path
                 d="M2 12 C 16 12, 28 12, 40 12 M34 5 C 36.5 8, 38.5 10, 40.5 12 C 38.5 14, 36.5 16, 34 19"
+                stroke="#000000"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          {/* TASK 111 (instruction propriétaire) : sur MOBILE et
+              TABLETTE (affichage VERTICAL des deux cartes), une FLÈCHE
+              VERTICALE est posée ENTRE la carte AVANT et la carte
+              APRÈS — elle pointe VERS LE BAS, vers la carte APRÈS en
+              dessous, exactement comme la flèche horizontale de
+              gauche → droite du bureau. Cachée ≥ lg (le bureau garde
+              sa flèche horizontale centrale). */}
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center py-1 lg:hidden"
+          >
+            <svg width="24" height="44" viewBox="0 0 24 44" fill="none">
+              <path
+                d="M12 2 C 12 16, 12 28, 12 40 M5 34 C 8 36.5, 10 38.5, 12 40.5 C 14 38.5, 16 36.5, 19 34"
                 stroke="#000000"
                 strokeWidth={2}
                 strokeLinecap="round"
@@ -1458,50 +1468,72 @@ function Temoignages() {
 }
 
 /* — « CE QUI EST INCLUS » — TASK 109 (instruction propriétaire) :
-     les cartes sont désormais présentées comme le composant
-     circular-gallery : un ANNEAU 3D des 10 cartes d’inclusions qui
-     tourne au défilement (lente auto-rotation au repos, glissement
-     horizontal, clic pour ramener une carte en face) — source unique
-     lib/inclusions.ts (« Suivi de progression » et « Évaluation
-     finale » supprimées, renumérotation 01 → 10). — */
+     les cartes sont présentées en ANNEAU 3D (composant
+     circular-gallery). TASK 111 (instructions propriétaire) : la
+     section est ÉPINGLÉE à l'écran pendant le défilement — le
+     visiteur défile à travers les 10 cartes de la première à la
+     dernière, de façon circulaire, avant que le scroll ne dépasse la
+     section (tous appareils) ; la légende « Fais défiler la page… » 
+     est SUPPRIMÉE ; les cartes sont en effet TRANSPARENT avec des
+     bords arrondis, PARFAITEMENT NETTES (plus de fondu/flou) et
+     légèrement plus petites. — */
 
 function CeQuiEstInclus() {
+  const rideRef = useRef<HTMLDivElement>(null);
+  const n = INCLUS.length;
+  /* 0,4 svh de défilement par changement de carte : à l'arrivée dans
+     la section, la carte 01 est en face ; le défilement traverse
+     circulairement les 10 cartes (une à une) jusqu'à la carte 10,
+     PUIS la page continue au-delà de la section. */
+  const RIDE_PAR_CARTE = 40; /* svh */
   return (
-    <Section className="relative overflow-hidden">
-      {/* Task 29 (instruction propriétaire) : les cartes vivent sur un
-          anneau en VERRE — nappes de couleur derrière la scène pour
-          que la translucidité du fond de section reste lisible. */}
+    <section id="ce-qui-est-inclus" className="relative">
+      {/* TASK 111 : ENVELOPPE DU TRAJET — 100svh (l'écran épinglé) +
+          0,4svh × (n−1) de défilement dédié au parcours des cartes.
+          L'enfant sticky reste BLOQUÉ plein écran tout le long du
+          trajet. */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-[6rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-[22rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(28,28,64,0.30)_0%,transparent_62%)] blur-2xl"
-      />
-      <Container className="relative">
-        <Reveal>
-          <Prose className="mx-auto max-w-[46rem] text-center">
-            <Eyebrow>Ce qui est inclus</Eyebrow>
-            <h2 className="t-h2 mt-4 text-black">
-              Ton accompagnement de 03 mois comprend :
-            </h2>
-          </Prose>
-        </Reveal>
-      </Container>
-      {/* TASK 109 : anneau 3D pleine largeur — l’anneau tourne au
-          scroll, glisse au doigt, et une carte se ramène en face au
-          clic. Cartes cliquables + légende de découverte. */}
-      <Reveal variant="zoom" className="mt-6 lg:mt-10">
-        <CircularGallery items={INCLUS} />
-      </Reveal>
-      <Container className="relative">
-        <p className="t-caption mt-4 text-center text-grey-mid lg:mt-6">
-          Fais défiler la page, glisse l’anneau ou touche une carte pour la
-          faire venir à toi.
-        </p>
-      </Container>
-    </Section>
+        ref={rideRef}
+        style={{
+          height: `calc(100svh + ${RIDE_PAR_CARTE * (n - 1)}svh)`,
+        }}
+      >
+        {/* Écran épinglé : titre + anneau restent à l'écran pendant
+            tout le trajet ; les nappes vivent ici (derrière le cœur
+            de l'anneau — translucidité lisible). */}
+        <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden">
+          {/* Task 29 (instruction propriétaire) : les cartes vivent sur
+              un anneau en VERRE — nappes de couleur derrière la scène
+              pour que la translucidité du fond reste lisible. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 top-[6rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 bottom-[4rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(28,28,64,0.30)_0%,transparent_62%)] blur-2xl"
+          />
+          <Container className="relative">
+            <Reveal>
+              <Prose className="mx-auto max-w-[46rem] text-center">
+                <Eyebrow>Ce qui est inclus</Eyebrow>
+                <h2 className="t-h2 mt-4 text-black">
+                  Ton accompagnement de 03 mois comprend :
+                </h2>
+              </Prose>
+            </Reveal>
+          </Container>
+          {/* TASK 111 : l'anneau est STRICTEMENT piloté par le
+              défilelement dans l'enveloppe du trajet (carte 01 à
+              l'arrivée → carte 10 en fin de trajet) ; PLUS DE
+              LÉGENDE « Fais défiler la page… » — le défilement même
+              mène l'anneau. */}
+          <Reveal variant="zoom" className="mt-2 w-full lg:mt-4">
+            <CircularGallery items={INCLUS} rideRef={rideRef} />
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -2062,7 +2094,10 @@ const FAQ_OBJECTIONS = [
   {
     question: "Et si je suis débutant ?",
     answer:
-      "Ce programme est fait pour toi : débutants et intermédiaires sont exactement les apprenants que j'accompagne. 98 % de mes débutants absolus s'expriment librement dès le premier mois — chaque séance part de ton niveau réel, pas d'un programme figé.",
+      /* TASK 111 (instruction propriétaire) : « commencent à
+         s'exprimer après un mois » — même formulation que la
+         section Ma méthode. */
+      "Ce programme est fait pour toi : débutants et intermédiaires sont exactement les apprenants que j'accompagne. 98 % de mes débutants absolus commencent à s'exprimer après un mois — chaque séance part de ton niveau réel, pas d'un programme figé.",
   },
   {
     question:
@@ -2098,7 +2133,11 @@ const FAQ_OBJECTIONS = [
   {
     question: "Pourquoi seulement 10 places ?",
     answer:
-      "Parce que l'accompagnement est réel : trois séances de 1h30 par semaine, des corrections personnalisées et un suivi individualisé pour chaque apprenant. Au-delà de dix personnes, la qualité de ce suivi baisserait — la cohorte est donc volontairement limitée.",
+      /* TASK 111 (instruction propriétaire) : réponse dictée —
+         « La cohorte est volontairement limitée pour garantir un
+         suivi personnalisé sur la progression linguistique de chaque
+         apprenant. » */
+      "La cohorte est volontairement limitée pour garantir un suivi personnalisé sur la progression linguistique de chaque apprenant.",
   },
   {
     question: "Pourquoi un paiement unique ?",
