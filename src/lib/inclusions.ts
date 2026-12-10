@@ -1,49 +1,23 @@
 /**
- * LES 12 INCLUSIONS DU PROGRAMME (Task 34 — source unique partagée ;
- * Task 52 : liste étendue de 8 à 12 ; Task 52-bis : carte « Conseils
- * pratiques » ; Task 53 — INSTRUCTION PROPRIÉTAIRE : ordre et libellés
- * EXACTS ci-dessous, « Coaching personnalisé » RETIRÉ, nouvelle carte
- * « Certificat de Fin » en position 11, « Exercices personnalisés »
- * renommé « Exercices pratiques » ; Task 61 — INSTRUCTION PROPRIÉTAIRE :
- * « Podcasts & Ressources » AVANT « Évaluation finale » PARTOUT — le
- * bonus ne clôt plus les listes : « Évaluation finale » en devient le
- * DERNIER item ; dans les cartes, « Certificat de Fin » passe en 12e et
- * dernière position — l'évaluation précède toujours le certificat).
+ * LES 10 INCLUSIONS DU PROGRAMME (source unique partagée).
+ * TASK 109 (instruction propriétaire) : les cartes « Suivi de
+ * progression » et « Évaluation finale » sont SUPPRIMÉES de la
+ * section « Ce qui est inclus » — les cartes restantes sont
+ * RENUMÉROTÉES en séquence propre 01 → 10 (le certificat clôt la
+ * grille en 10e position). La value stack de la carte « Voici tout ce
+ * que tu reçois pour seulement 70 000 FCFA : » et le reçu PDF dérivant
+ * de cette même source perdent automatiquement les deux items (aucun
+ * autre fichier à toucher).
+ *
  * Le programme « De Comprendre à Parler™ » contient : 3 séances de
- * 1h30/semaine (affiché ailleurs : hero programme, marquee, FAQ,
- * metas), puis les 12 cartes de cette liste. L'accompagnement
- * personnalisé reste communiqué hors liste (hero, marquee, FAQ,
- * metas — c'est le cadre du programme).
+ * 1h30/semaine (affiché ailleurs : hero, marquee, FAQ, metas), puis
+ * les 10 cartes de cette liste.
  *
- * CERTIFICAT DE FIN (Task 53) : c'est une CARTE de la section « Ce qui
- * est inclus » (Task 61 : position 12, ex-11, avec description). Elle
- * reste HORS des LISTES SIMPLES DU SITE — value stack de l'accueil et
- * liste de la page Programme — où le certificat apparaît en ligne
- * DISTINCTE après la liste (instruction propriétaire : « puisqu'on a
- * mis ça comme à leur suite avec description, il faut pas le mettre
- * dans la liste — pour maintenir l'organisation »).
- * → VALUE_STACK filtre la carte `certificat: true`. EXCEPTION (Task 62,
- * instruction propriétaire) : le REÇU PDF affiche désormais les 12
- * titres COMPLETS — « Certificat de Fin » en DERNIER TIRET, juste
- * après « Évaluation finale » (receipt.ts mappe INCLUS directement,
- * sans filtrage).
- *
- * Historique : cette liste vivait dans home-page.tsx (section « Ce qui
- * est inclus », Task 27) et la value stack de la carte « Paiement
- * unique » en dérivait déjà (Task 32 : VALUE_STACK = INCLUS.map).
- * Instruction propriétaire Task 34 : la liste « Voici tout ce que
- * comprend le programme : » doit être EXACTEMENT conforme à celle de la
- * carte « Voici tout ce que tu reçois pour 70 000 FCFA : » — les deux
- * pages dérivent de CETTE source unique, la conformité est garantie et
- * auto-synchronisée. Task 52 : le REÇU PDF (receipt.ts) dérive
- * désormais aussi de cette source.
- *
- * Hiérarchie (DA, Task 53 ; Task 61) : pratique orale → outils → travail
- * entre séances → correction → pratique collective → conseils & astuces →
- * BONUS (podcasts & ressources) → mesure (continue + confiance + finale)
- * → CERTIFICAT.
- * La carte 10 porte un badge BONUS : ressource complémentaire, non
- * équivalente aux séances.
+ * CERTIFICAT DE FIN : 10e (et dernière) carte, avec description. Il
+ * reste HORS de la value stack (filtré par `certificat: true`) où le
+ * certificat apparaît en ligne DISTINCTE après la liste ; le reçu PDF
+ * mappe INCLUS directement (10 titres, « Certificat de Fin » en
+ * dernier tiret).
  */
 export const INCLUS: {
   num: string;
@@ -105,37 +79,21 @@ export const INCLUS: {
   },
   {
     num: "08",
-    titre: "Suivi de progression",
-    corps:
-      "Un accompagnement structuré pour mesurer tes progrès et ajuster le coaching au fil des trois mois.",
-  },
-  {
-    num: "09",
     titre: "Confiance & Fluidité",
     corps:
       "Un travail ciblé pour t'aider à parler avec plus d'aisance, sans constamment chercher tes mots ni avoir peur de faire des erreurs.",
   },
-  /* Task 61 (instruction propriétaire) : « Podcasts & Ressources »
-     (bonus) passe AVANT « Évaluation finale » — le bonus ne clôt plus
-     la liste ; « Évaluation finale » devient le DERNIER item des
-     listes simples (certificat filtré) et « Certificat de Fin » clôt
-     les cartes en 12e position (l'évaluation précède toujours le
-     certificat). */
+  /* Bonus (carte 09) : ressource complémentaire, non équivalente
+     aux séances. */
   {
-    num: "10",
+    num: "09",
     titre: "Podcasts & Ressources",
     corps:
       "Des podcasts et ressources pédagogiques sélectionnés pour continuer à pratiquer ton anglais entre les séances, à ton rythme.",
     bonus: true,
   },
   {
-    num: "11",
-    titre: "Évaluation finale",
-    corps:
-      "Un bilan complet à la fin des 03 mois pour mesurer concrètement le chemin parcouru, de ton niveau de départ à ton niveau d'arrivée.",
-  },
-  {
-    num: "12",
+    num: "10",
     titre: "Certificat de Fin",
     corps:
       "Un certificat de fin de programme, à l'issue des 03 mois, une fois le parcours complété.",
@@ -143,13 +101,12 @@ export const INCLUS: {
   },
 ];
 
-/** Value stack (Task 32) : les titres des inclusions SANS le certificat
- *  (Task 53) — utilisée par la carte « Voici tout ce que tu reçois
- *  pour 70 000 FCFA : » (accueil) et par la liste « Voici tout ce que
- *  comprend le programme : » (page Programme, Task 34) — le
- *  certificat y est présenté en ligne distincte après la liste,
- *  organisation inchangée. Task 62 : le reçu PDF n'utilise PLUS cette
- *  constante — il mappe INCLUS (12 titres) pour terminer sur
+/** Value stack : les titres des inclusions SANS le certificat —
+ *  utilisée par la carte « Voici tout ce que tu reçois pour seulement
+ *  70 000 FCFA : » (accueil) ; le certificat y est présenté en ligne
+ *  distincte après la liste (TASK 109 : « Suivi de progression » et
+ *  « Évaluation finale » n'existent plus). Le reçu PDF n'utilise PAS
+ *  cette constante — il mappe INCLUS (10 titres) pour terminer sur
  *  « Certificat de Fin » en dernier tiret (instruction propriétaire). */
 export const VALUE_STACK = INCLUS.filter((item) => !item.certificat).map(
   (item) => item.titre,

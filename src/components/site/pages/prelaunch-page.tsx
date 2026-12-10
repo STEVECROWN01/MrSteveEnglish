@@ -12,6 +12,7 @@ import {
 import { Container, Eyebrow, Prose } from "../layout-primitives";
 import { Reveal } from "../reveal";
 import { StickyCTA } from "../sticky-cta";
+import { ScrollTopButton } from "../scroll-top-button";
 import { ResponsiveImage } from "../responsive-image";
 import { FaqAccordion } from "../faq-accordion";
 import { IconCheck, WhatsAppGlyph } from "../icons";
@@ -1601,6 +1602,10 @@ export function PrelaunchPage() {
         {/* Barre CTA sticky mobile — même cible que le bouton principal ;
           n'apparaît que quand aucun CTA in-page n'est visible. */}
         <StickyCTA href={CTA_HREF} label={CTA_HERO_LABEL} />
+        {/* TASK 109 : bouton « remonte en haut » — la LANDING
+            particulièrement (instruction propriétaire), toutes tailles
+            d'écran, desktop compris. */}
+        <ScrollTopButton />
       </div>
     </>
   );

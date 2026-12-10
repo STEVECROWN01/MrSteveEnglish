@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Header } from "./header";
 import { Footer } from "./footer";
 import { SmoothScroll } from "./smooth-scroll";
+import { ScrollTopButton } from "./scroll-top-button";
 import { usePageEffects, useSectionScroll } from "@/lib/router";
 
 /**
@@ -64,6 +65,10 @@ export function PageShell({
         {/* Transition entre pages : fondu + montée 240ms (langage motion DA §13) */}
         <div className="page-enter">{children}</div>
       </main>
+      {/* TASK 109 : bouton « remonte en haut » — flèche fixée en bas à
+          droite, visible dès qu'on a défilé, TOUTES tailles d'écran
+          (la barre CTA sticky mobile reste prioritaire en bas). */}
+      <ScrollTopButton />
       {/* TASK 107 : le footer est un bloc unique — plus de carte
           « coût de l'inaction » en tête (elle vit sur l'accueil, dans
           la section CTA finale) — le prop hideCarte disparaît. */}

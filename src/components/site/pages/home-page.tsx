@@ -17,6 +17,14 @@ import { ResponsiveImage } from "../responsive-image";
 import { FaqAccordion } from "../faq-accordion";
 import { CarteUrgenceEthique } from "../carte-inaction";
 import { PaymentLogos } from "../payment-logos";
+import {
+  StaggerTestimonials,
+  type TemoignageItem,
+} from "../stagger-testimonials";
+import { CircularGallery } from "../circular-gallery";
+import JournalSpreadCarousel, {
+  type JournalSpread,
+} from "../journal-spread-carousel";
 import { PRODUIT, trackPixelWithCAPI, pixelEventId } from "@/lib/meta-pixel";
 
 /**
@@ -66,8 +74,8 @@ export function HomePage() {
       <Accompagnement />
       <AvantApres />
       <CeQueTuAchetes />
-      <Temoignages />
       <CeQuiEstInclus />
+      <Temoignages />
       <QuiSuisJe />
       <PourQui />
       <BandeMotsCles />
@@ -340,7 +348,7 @@ function Hero() {
        viewports. */
     <section
       id="hero"
-      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-3 pt-[76px] text-white lg:pb-2 lg:pt-28"
+      className="on-dark relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-black pb-3 pt-[62px] text-white lg:pb-2 lg:pt-[84px]"
     >
       {/* Nappes maison rouge/bleu (langage des sections noires du site) */}
       <div
@@ -511,7 +519,12 @@ function Hero() {
                 (margin-top: 0 dans globals.css) : la contrainte
                 permanente « hero entièrement visible sans défilement »
                 reste satisfaite partout. */}
-            <h1 className="t-h1 order-3 mt-4 text-white text-[length:clamp(2rem,1.2rem+3.4vw,4.5rem)] lg:mt-0">
+            {/* TASK 109 (instruction propriétaire) : titre mobile
+                LÉGÈREMENT PLUS GRAND — plancher 2 → 2,25 rem et pente
+                1,2 → 1,35 rem (tous écrans verticaux ≥ 400 px ; le
+                palier des téléphones étroits ≤ 400 px vit dans
+                globals.css). */}
+            <h1 className="t-h1 order-3 mt-4 text-white text-[length:clamp(2.25rem,1.35rem+3.4vw,4.5rem)] lg:mt-0">
               <span className="block">
                 <HeroWords text="Tu comprends l&rsquo;anglais depuis des années." base={150} />
               </span>
@@ -1028,6 +1041,25 @@ const ANCIENNES_METHODES = [
   },
 ];
 
+/* TASK 109 : chaque ancienne méthode devient UNE DOUBLE PAGE du journal
+   (composant journal-spread-carousel) — la photo de la carte court sur
+   toute la double page (pliage au dos du livre) et trois notes papier
+   sont posées dessus : l’eyebrow (petite note sans-serif), le titre
+   (note manuscrite grande) et le texte (note longue). */
+const JOURNAL_SPREADS: JournalSpread[] = ANCIENNES_METHODES.map((carte) => ({
+  id: carte.eyebrow,
+  image: carte.image,
+  alt: carte.alt,
+  eyebrow: carte.eyebrow,
+  titre: carte.titre,
+  texte: carte.texte,
+  notes: [
+    { x: 7, y: 12, w: 28, rotate: -2, title: carte.eyebrow, size: "sm" },
+    { x: 52, y: 8, w: 40, rotate: 1.5, title: carte.titre },
+    { x: 51, y: 40, w: 43, rotate: -1, body: carte.texte },
+  ],
+}));
+
 function PourquoiCaMarchaitPas() {
   return (
     <Section>
@@ -1053,40 +1085,23 @@ function PourquoiCaMarchaitPas() {
           </Prose>
         </Reveal>
 
-        {/* Quatre cartes — image de fond + voile + texte overlay.
-            2×2 desktop (sm:), empilées mobile. Hauteur FLEXIBLE
-            (instruction propriétaire : les titres des cartes 2-4 restaient
-            coincés contre le bord supérieur — l'ancien ratio fixe 4:3/3:2
-            était trop court pour le texte sur mobile). La carte garde une
-            hauteur minimum compacte et GRANDIT si le texte l'exige :
-            plus aucun texte ne peut déborder du cadre. */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:gap-8">
-          {ANCIENNES_METHODES.map((carte, i) => (
-            <Reveal key={carte.eyebrow} variant="zoom" delay={(i % 2) * 120}>
-              <figure className="group relative flex min-h-[21rem] flex-col justify-end overflow-hidden rounded-[12px] sm:min-h-[23rem] lg:min-h-[24rem]">
-                <ResponsiveImage
-                  src={carte.image}
-                  alt={carte.alt}
-                  fill
-                  sizes="(max-width: 639px) 92vw, (max-width: 1023px) 60vw, 566px"
-                  className="img-zoom object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/10"
-                />
-                <figcaption className="relative p-6 [text-shadow:0_1px_12px_rgba(0,0,0,0.5)] md:p-7">
-                  <Eyebrow className="text-white/80">{carte.eyebrow}</Eyebrow>
-                  <h3 className="t-h3 mt-2 text-white">{carte.titre}</h3>
-                  <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-white/90">
-                    {carte.texte}
-                  </p>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
-
+        {/* TASK 109 (instruction propriétaire) : les quatre cartes de
+            méthodes sont présentées comme le composant
+            journal-spread-carousel — un JOURNAL OUVERT dont les doubles
+            pages se plient en 3D : glissement horizontal, clic sur un
+            bord, boutons page précédente/suivante, lecture automatique
+            (3,6 s) jusqu’au premier toucher. Artefact posé sur la
+            section blanche du site (palette du modèle conservée
+            DANS le journal : scène bleu nuit, pages crème). */}
+        <Reveal variant="zoom" className="mt-10 lg:mt-14">
+          <JournalSpreadCarousel
+            spreads={JOURNAL_SPREADS}
+            title="Journal des méthodes essayées"
+            meta="08 pages"
+            height="min(66svh, 620px)"
+            className="mx-auto"
+          />
+        </Reveal>
       </Container>
     </Section>
   );
@@ -1139,45 +1154,24 @@ function Accompagnement() {
                   volontairement limitée à {OFFRE.places} apprenants pour un
                   suivi personnalisé pour chacun.
                 </p>
+                {/* TASK 109 (instruction propriétaire) : le bloc « Certificat
+                    de fin de programme » et le trait horizontal des trois
+                    mois sont SUPPRIMÉS — l'information vit désormais en fin
+                    du paragraphe descriptif, telle que dictée. */}
+                <p className="t-body text-white/85">
+                  Puis, à l&apos;issue des 03 mois, chaque apprenant ayant
+                  complété le programme reçoit un certificat de fin de
+                  programme.
+                </p>
               </Prose>
             </Reveal>
 
-            {/* Timeline — DA §12, déclinée en blanc sur le fond sombre.
-                Task 32 (instruction propriétaire) : trait EXACTEMENT
-                comme celui de la carte « Paiement unique » (L'offre) —
-                3 points reliés par 2 segments white/40, étiquettes
-                Mois 1 / Mois 2 / Mois 3. */}
-            <Reveal variant="left" className="mt-12">
-              <div className="max-w-[34rem]">
-                <div className="flex items-center" aria-hidden="true">
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                  <span className="h-[2px] flex-1 bg-white/40" />
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                  <span className="h-[2px] flex-1 bg-white/40" />
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                </div>
-                <div className="mt-3 flex items-baseline justify-between text-[0.9375rem] font-medium text-white">
-                  <span>Mois 1</span>
-                  <span>Mois 2</span>
-                  <span>Mois 3</span>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Task 50 : CERTIFICAT DE FIN DE PROGRAMME — formulé ici,
-                juste après la présentation des 03 mois de coaching
-                (recommandation expert). Encadré distinct, sobre. */}
-            <Reveal variant="left" className="mt-8">
-              <div className="max-w-[34rem] rounded-[12px] border border-white/20 bg-white/[0.04] p-5 md:p-6">
-                <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
-                  Certificat de fin de programme
-                </p>
-                <p className="t-body mt-2 text-white/85">
-                  À l&apos;issue des 03 mois, chaque apprenant ayant complété
-                  le programme reçoit un certificat de fin de programme.
-                </p>
-              </div>
-            </Reveal>
+            {/* TASK 109 (instruction propriétaire) : le trait horizontal
+                marquant les trois mois (points Mois 1/2/3) et le bloc
+                « Certificat de fin de programme » sont SUPPRIMÉS de cette
+                section — la phrase dictée vit désormais dans le paragraphe
+                ci-dessus, et la carte « Prix de lancement » de la section
+                De COMPRENDRE à PARLER™ garde son propre résumé. */}
 
             <Reveal variant="left" className="mt-12">
               <span data-wa-cta className="inline-flex">
@@ -1373,103 +1367,52 @@ function CeQueTuAchetes() {
   );
 }
 
-/* — SECTION TÉMOIGNAGES (TASK 107 — instruction propriétaire : entre
-     « Ce que tu achètes vraiment » et « Ce qui est inclus » ; la page
-     /resultats est SUPPRIMÉE du projet — ses VRAIS cas de témoignages
-     vivent désormais ICI, en cartes courtes (pas les narratifs de la
-     page résultats) : photo du cas en haut, phrase de témoignage,
-     signature en bas — photo de profil de l’apprenant dans l’angle
-     INFÉRIEUR DROIT, nom à sa gauche, niveau/titre sous le nom. Six
-     cartes.
-     SOURCES — uniquement du matériel RÉEL documenté sur le site :
-     Sarah / David / Michael (témoignages publiés, avatars réels) +
-     le professionnel ~40 ans (cas d’expatriation documenté dans la
-     Preuve, sans photo de profil → monogramme). Les DEUX dernières
-     cartes (5-6) sont PROVISOIRES : elles portent des affirmations
-     RÉELLES du coach (98 % des débutants absolus, déclic dès le
-     premier mois, objectifs atteignables en 03 mois) en attendant
-     les 2 vrais témoignages supplémentaires du propriétaire —
-     structure prête, remplacement en 1 minute. — */
-const TEMOIGNAGES = [
+/* — SECTION TÉMOIGNAGES — TASK 109 (instruction propriétaire) : la
+     section est DÉPLACÉE APRÈS « Ce qui est inclus », son design est
+     REFAIT sur le modèle stagger-testimonials (pile de cartes décalées
+     en octogone, carte centrale en vedette sur fond noir, boutons
+     chevrons, clic sur une carte latérale pour la ramener au centre)
+     et elle ne contient PLUS QUE DE VRAIS témoignages documentés du
+     site, entre guillemets français « » — les deux cartes « cas type »
+     provisoires sont SUPPRIMÉES (instruction propriétaire : « il faut
+     que tout le site contienne vraiment de vrais témoignages »).
+     Les photos de cas en haut des anciennes cartes disparaissent avec
+     le nouveau design : chaque carte porte le portrait publié du
+     témoin (monogramme pour le professionnel, sans avatar publié). — */
+const TEMOIGNAGES: TemoignageItem[] = [
   {
     nom: "Sarah",
-    initiale: "S",
-    niveau: "Étudiante — niveau intermédiaire",
-    photo: "/assets/METHODE-01-fluide.webp",
-    photoAlt:
-      "Apprenante souriante en pleine séance de coaching d’anglais en ligne, casque sur les oreilles",
-    avatar: "/assets/AVATAR-SARAH.webp",
-    avatarAlt: "Portrait de Sarah",
+    niveau: "étudiante — niveau intermédiaire",
     quote:
       "« Je comprenais l’anglais. Mais dès qu’il fallait parler, je bloquais. »",
-    texte:
-      "Après 09 séances, elle a tenu une conversation d’environ 20 minutes entièrement en anglais — sans repasser par le français.",
+    avatar: "/assets/AVATAR-SARAH-256.webp",
+    avatarAlt: "Portrait de Sarah",
+    initiale: "S",
   },
   {
     nom: "David",
-    initiale: "D",
-    niveau: "Jeune professionnel — niveau débutant/intermédiaire",
-    photo: "/assets/METHODE-02-applications.webp",
-    photoAlt:
-      "Apprenant devant son téléphone : l’apprentissage seul avait atteint ses limites",
-    avatar: "/assets/AVATAR-DAVID.webp",
-    avatarAlt: "Portrait de David",
+    niveau: "jeune professionnel — débutant/intermédiaire",
     quote:
       "« Je pensais que je n’étais simplement pas doué en anglais. »",
-    texte:
-      "06 semaines de travail sur l’expression orale : il tient désormais des conversations entières en anglais, sans chercher à repasser au français.",
+    avatar: "/assets/AVATAR-DAVID-256.webp",
+    avatarAlt: "Portrait de David",
+    initiale: "D",
   },
   {
     nom: "Michael",
-    initiale: "M",
-    niveau: "Étudiant — niveau intermédiaire",
-    photo: "/assets/prelaunch/prelaunch-speaking-block.png",
-    photoAlt: "Prise de parole en anglais en séance de coaching en ligne",
-    avatar: "/assets/AVATAR-MICHAEL.webp",
+    niveau: "étudiant — niveau intermédiaire",
+    quote: "« J’ai arrêté d’attendre d’être “parfait” pour parler. »",
+    avatar: "/assets/AVATAR-MICHAEL-256.webp",
     avatarAlt: "Portrait de Michael",
-    quote: "« J’ai arrêté d’attendre d’être \"parfait\" pour parler. »",
-    texte:
-      "Après 10 séances : plus de 10 minutes de conversation continues en anglais, des erreurs assumées, sans jamais abandonner sa phrase.",
+    initiale: "M",
   },
   {
     nom: "Un professionnel de 40 ans",
-    initiale: "P",
-    niveau: "Professionnel — expatriation professionnelle",
-    photo: "/assets/RESULTATS-CAS.webp",
-    photoAlt:
-      "Silhouette de dos avec une valise, face à la baie vitrée d’un aéroport baignée de lumière",
-    avatar: null,
-    avatarAlt: null,
+    niveau: "professionnel — expatriation",
     quote:
       "« Trois mois de coaching, et il prenait son poste à l’international. »",
-    texte:
-      "Il comprenait l’anglais depuis des années et bloquait complètement à l’oral. Trois mois de coaching centré sur la pratique orale de son domaine : l’aisance nécessaire pour son nouveau poste, obtenue avec succès.",
-  },
-  {
-    nom: "Cas type — débutante absolue",
-    initiale: "D",
-    niveau: "Débutante absolue",
-    photo: "/assets/prelaunch/prelaunch-online-session.png",
-    photoAlt: "Séance de coaching d’anglais en ligne en visioconférence",
     avatar: null,
-    avatarAlt: null,
-    quote:
-      "« 98 % de mes débutants absolus commencent à s’exprimer après un mois de coaching. »",
-    texte:
-      "Sans aucune base au départ : un mois de coaching régulier, et les premières phrases viennent toutes seules.",
-  },
-  {
-    nom: "Cas type — objectif en 03 mois",
-    initiale: "C",
-    niveau: "Coaching de 03 mois — 03 séances par semaine",
-    photo: "/assets/prelaunch/prelaunch-small-cohort.png",
-    photoAlt: "Petite cohorte d’apprenants accompagnés en coaching d’anglais en ligne",
-    avatar: null,
-    avatarAlt: null,
-    quote:
-      "« Entretien, examen, expatriation, voyage : avec trois mois de coaching régulier, l’objectif devient atteignable. »",
-    texte:
-      "Le premier déclic — oser parler sans blocage — arrive généralement dès le premier mois.",
+    initiale: "P",
   },
 ];
 
@@ -1480,7 +1423,6 @@ function Temoignages() {
         <Reveal>
           <Prose className="mx-auto max-w-[46rem] text-center">
             <Eyebrow>Témoignages</Eyebrow>
-            {/* TASK 107 (instruction propriétaire) : titre dicté. */}
             <h2 className="t-h2 mt-4 text-black">
               Ils ont osé passer à l&apos;action.
             </h2>
@@ -1490,97 +1432,30 @@ function Temoignages() {
             </p>
           </Prose>
         </Reveal>
-
-        {/* Six cartes témoignages : photo du cas en haut, phrase de
-            témoignage, signature en bas — photo de profil de
-            l’apprenant dans l’angle inférieur droit, nom à sa gauche,
-            niveau/titre sous le nom (instruction propriétaire). */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
-          {TEMOIGNAGES.map((t, i) => (
-            <Reveal
-              key={t.nom}
-              variant="zoom"
-              delay={(i % 3) * 120}
-              as="article"
-              className="h-full"
-            >
-              <div className="card-base card-hover flex h-full flex-col overflow-hidden rounded-[12px] border border-grey-line">
-                {/* Photo du cas (pleine largeur, ratio 4:3) */}
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <ResponsiveImage
-                    src={t.photo}
-                    alt={t.photoAlt}
-                    fill
-                    sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 384px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  {/* Phrase de témoignage */}
-                  <p className="t-quote text-black">{t.quote}</p>
-                  <p className="t-body mb-6 mt-3">{t.texte}</p>
-                  {/* Signature : nom + niveau à gauche, photo de profil
-                      dans l’angle inférieur droit (instruction
-                      propriétaire) — monogramme pour les cas sans
-                      avatar publié. mt-auto : chaque signature s’aligne
-                      au BAS de sa carte, mb-6 ci-dessus garantit
-                      l’écart minimal au texte. */}
-                  <div className="mt-auto flex items-end justify-between gap-4 border-t border-grey-line pt-5">
-                    <div className="min-w-0">
-                      <p className="text-[1.0625rem] font-semibold leading-tight text-black">
-                        {t.nom}
-                      </p>
-                      <p className="t-caption mt-1 text-grey-mid">
-                        {t.niveau}
-                      </p>
-                    </div>
-                    {t.avatar ? (
-                      <span className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-grey-soft">
-                        <ResponsiveImage
-                          src={t.avatar}
-                          alt={t.avatarAlt ?? ""}
-                          width={56}
-                          height={56}
-                          sizes="56px"
-                          className="h-full w-full object-cover"
-                        />
-                      </span>
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black font-display text-[1.375rem] font-medium text-white"
-                      >
-                        {t.initiale}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </Container>
+      {/* TASK 109 : pile « stagger » PLEINE LARGEUR — la scène gris
+          très clair vit hors du conteneur, comme le modèle d’origine. */}
+      <Reveal variant="zoom" className="mt-10 lg:mt-14">
+        <StaggerTestimonials items={TEMOIGNAGES} />
+      </Reveal>
     </Section>
   );
 }
 
-/* — « CE QUI EST INCLUS » (instruction propriétaire Task 27 ; Task 52 :
-     liste étendue de 8 à 12 cartes ; Task 53 : ordre et libellés
-     EXACTS du propriétaire — « Coaching personnalisé » retiré,
-     « Exercices pratiques » ; Task 61 : « Podcasts & Ressources » AVANT
-     « Évaluation finale » — le bonus ne clôt plus la grille et
-     « Certificat de Fin » devient la 12e et dernière carte) : les
-     12 cartes sont définies dans src/lib/inclusions.ts (source unique
-     partagée — Task 34 : la page Programme et la value stack de la
-     carte « Paiement unique » dérivent des MÊMES données, conformité
-     garantie et auto-synchronisée). — */
+/* — « CE QUI EST INCLUS » — TASK 109 (instruction propriétaire) :
+     les cartes sont désormais présentées comme le composant
+     circular-gallery : un ANNEAU 3D des 10 cartes d’inclusions qui
+     tourne au défilement (lente auto-rotation au repos, glissement
+     horizontal, clic pour ramener une carte en face) — source unique
+     lib/inclusions.ts (« Suivi de progression » et « Évaluation
+     finale » supprimées, renumérotation 01 → 10). — */
 
 function CeQuiEstInclus() {
   return (
     <Section className="relative overflow-hidden">
-      {/* Task 29 (instruction propriétaire) : les cartes passent en
-          VERRE TRANSPARENT (style Pour qui ?) — nappes de couleur
-          derrière la grille pour que la translucidité soit lisible. */}
+      {/* Task 29 (instruction propriétaire) : les cartes vivent sur un
+          anneau en VERRE — nappes de couleur derrière la scène pour
+          que la translucidité du fond de section reste lisible. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-[6rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
@@ -1598,48 +1473,18 @@ function CeQuiEstInclus() {
             </h2>
           </Prose>
         </Reveal>
-
-        {/* Grille 12 cartes : 4×3 desktop (instruction propriétaire —
-            Task 52 : 8 → 12), 2 colonnes tablette, 1 colonne mobile —
-            cartes jamais trop petites, hauteurs uniformes par ligne. */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
-          {INCLUS.map((item, i) => (
-            <Reveal key={item.num} variant="zoom" delay={(i % 4) * 100}>
-              <div className="glass-card card-hover relative flex h-full flex-col p-6">
-                <div className="flex items-start justify-between gap-3">
-                  {/* Task 31 (retour propriétaire) : numéros assombris
-                      text-grey-line (#e5e5ea, invisible sur le verre) →
-                      black/50 — visibles et lisibles, tout en restant
-                      plus doux que le titre noir de la carte. */}
-                  {/* TASK 89 : numéro en rebond pop (même motif que le
-                      pre-launch — grands chiffres des cartes). */}
-                  <Reveal
-                    as="p"
-                    variant="pop"
-                    delay={(i % 4) * 100 + 180}
-                    className="font-display text-[2rem] font-medium leading-none text-black/50"
-                  >
-                    {item.num}
-                  </Reveal>
-                  {/* Badge BONUS (carte 10 — Task 61 : ex-carte 12)
-                      — discret mais visible : pastille contour rouge,
-                      sans surcharger la carte (instruction
-                      propriétaire). */}
-                  {item.bonus ? (
-                    <span
-                      className="mt-1.5 inline-flex items-center rounded-full border-[1.5px] border-red-button px-2.5 py-[3px] text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-red-button"
-                      title="Avantage supplémentaire offert dans le programme"
-                    >
-                      Bonus
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className="t-h3 mt-5 text-black">{item.titre}</h3>
-                <p className="t-body mt-3">{item.corps}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      </Container>
+      {/* TASK 109 : anneau 3D pleine largeur — l’anneau tourne au
+          scroll, glisse au doigt, et une carte se ramène en face au
+          clic. Cartes cliquables + légende de découverte. */}
+      <Reveal variant="zoom" className="mt-6 lg:mt-10">
+        <CircularGallery items={INCLUS} />
+      </Reveal>
+      <Container className="relative">
+        <p className="t-caption mt-4 text-center text-grey-mid lg:mt-6">
+          Fais défiler la page, glisse l’anneau ou touche une carte pour la
+          faire venir à toi.
+        </p>
       </Container>
     </Section>
   );
@@ -2000,38 +1845,17 @@ function SectionPrix() {
                 Paiement unique. Sans frais cachés.
               </p>
 
-              {/* Durée mise en scène : le programme est un accompagnement
-                  de 03 mois, pas des séances isolées (instruction
-                  propriétaire : valeur perçue).
-                  Task 37 (retour propriétaire) : le trait Mois 1/2/3 est
-                  CENTRÉ VERTICALEMENT dans l'espace libre de la carte —
-                  flex-1 absorbe l'espace et justify-center centre les
-                  points/étiquettes dans l'espace libre.
-                  Task 55 (instruction propriétaire) : le trait simple
-                  (filet horizontal) sous « Un seul paiement. Trois
-                  mois d'accompagnement. » est SUPPRIMÉ — ne restent
-                  que les points et les étiquettes Mois 1/2/3. */}
-              <div className="mt-8 flex flex-1 flex-col justify-center pt-6 pb-6" aria-hidden="true">
-                <div className="flex items-center">
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                  <span className="h-[2px] flex-1 bg-white/40" />
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                  <span className="h-[2px] flex-1 bg-white/40" />
-                  <span className="h-3 w-3 shrink-0 rounded-full bg-white" />
-                </div>
-                <div className="mt-3 flex items-baseline justify-between text-[0.9375rem] font-medium text-white">
-                  <span>Mois 1</span>
-                  <span>Mois 2</span>
-                  <span>Mois 3</span>
-                </div>
-              </div>
+              {/* TASK 109 (instruction propriétaire) : la BARRE
+                  HORIZONTALE DES TROIS MOIS (points Mois 1 / Mois 2 /
+                  Mois 3) qui vivait sous « Paiement unique. Sans frais
+                  cachés. » est SUPPRIMÉE — la carte enchaîne directement
+                  sur la phrase de valeur. */}
 
               {/* Task 54 (instruction propriétaire) : phrase de valeur
                   DÉPLACÉE depuis la carte « Voici tout ce que tu reçois
-                  pour 70 000 FCFA : » vers cette carte, juste après le
-                  trait horizontal Mois 1/2/3 — et reformulée « Un
-                  accompagnement complet… » (plus de « Soit »). */}
-              <p className="t-body pb-6 text-white/85">
+                  pour 70 000 FCFA : » vers cette carte — reformulée
+                  « Un accompagnement complet… ». */}
+              <p className="t-body mt-6 pb-6 text-white/85">
                 Un accompagnement complet sur trois mois — pas des
                 séances isolées, mais un parcours structuré, du premier
                 déclic jusqu&apos;à une parole qui tient debout.
@@ -2074,13 +1898,16 @@ function SectionPrix() {
           <Reveal variant="right" delay={120}>
             <div className="glass-card glass-dark flex h-full flex-col p-6 md:p-10">
               <h3 className="t-h3 text-white">
-                Voici tout ce que tu reçois pour {OFFRE.prix}{" "}
+                {/* TASK 109 (instruction propriétaire) : « pour » → « pour
+                    seulement » (libellé dicté). */}
+                Voici tout ce que tu reçois pour seulement {OFFRE.prix}{" "}
                 {OFFRE.devise} :
               </h3>
               <ul className="mt-6 grid gap-y-4">
-                {VALUE_STACK.filter(
-                  (item) => item !== "Évaluation finale",
-                ).map((item) => (
+                {/* TASK 109 : VALUE_STACK dérive d’inclusions.ts — les
+                    items « Suivi de progression » et « Évaluation finale »
+                    n’existent plus (source unique). */}
+                {VALUE_STACK.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <IconCheck className="mt-0.5 text-white" fg="#000000" />
                     <span className="t-body text-white/90">{item}</span>
@@ -2111,10 +1938,13 @@ function Garantie() {
   return (
     <Section>
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+        {/* TASK 109 (instruction propriétaire) : les deux blocs ont la
+            MÊME HAUTEUR — grille items-stretch + cartes h-full (le cadre
+            Garantie grandit avec la colonne Preuve). */}
+        <div className="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-12">
           {/* Cadre garantie — à gauche */}
-          <Reveal variant="left">
-            <div className="h-full rounded-[12px] border-2 border-black p-6 md:p-10">
+          <Reveal variant="left" className="h-full">
+            <div className="flex h-full flex-col rounded-[12px] border-2 border-black p-6 md:p-10">
               <Eyebrow>Garantie</Eyebrow>
               <h2 className="t-h2 mt-4 text-black">
                 Une garantie basée sur ton engagement.
@@ -2151,8 +1981,8 @@ function Garantie() {
 
           {/* Preuve — à DROITE du cadre, hors du cadre
               (instruction propriétaire) */}
-          <Reveal variant="right" delay={120}>
-            <Prose>
+          <Reveal variant="right" delay={120} className="h-full">
+            <Prose className="flex h-full flex-col">
               <Eyebrow>Preuve</Eyebrow>
               <h2 className="t-h2 mt-4 text-black">
                 Un parcours réel : de la compréhension au poste
@@ -2185,14 +2015,18 @@ function Garantie() {
                 Ce que je promets : si tu fais ta part et que ça ne suffit
                 pas, tu ne perds pas ton investissement.
               </p>
-              <div className="mt-8">
+              <div className="mt-auto pt-8">
                 {/* TASK 107 (instruction propriétaire) : le bouton de la
                     partie Preuve est renommé « Rejoindre le programme »
                     et mène à l&apos;inscription (la page Résultats est
-                    supprimée — les témoignages vivent sur l&apos;accueil). */}
+                    supprimée — les témoignages vivent sur l&apos;accueil).
+                    TASK 109 (instruction propriétaire) : le bouton passe
+                    au FOND NOIR PAR DÉFAUT (plus transparent) — mt-auto
+                    l’aligne en bas de la colonne, au même niveau que le
+                    bas du cadre Garantie (hauteurs égales). */}
                 <SecondaryLink
                   href="/inscription"
-                  className="btn-invert-hover"
+                  className="border-black bg-black text-white hover:bg-black hover:text-white"
                 >
                   {CTA_LABELS.voirResultats}
                 </SecondaryLink>
@@ -2392,16 +2226,23 @@ function CtaFinal() {
               <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
                 Prix de lancement
               </p>
-              {/* Task 54 (instruction propriétaire) : prix de
-                  lancement D'ABORD, tarif normal barré DERRIÈRE, sur
-                  la MÊME ligne (partout sauf la carte « Prix de
-                  lancement » de la section L'offre, qui garde son
-                  affichage empilé). */}
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="t-stat text-white">{OFFRE.prix}</span>
-                <span className="t-stat-unit text-white">{OFFRE.devise}</span>
+              {/* TASK 109 (instruction propriétaire) : le tarif normal
+                  barré « 120 000 FCFA » vit À GAUCHE du prix réel
+                  « 70 000 FCFA », sur la MÊME ligne — même ordre que la
+                  carte « Prix de lancement » de la section
+                  De COMPRENDRE à PARLER™ (barré d’abord, prix fort
+                  ensuite). */}
+              <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 min-[360px]:flex-nowrap">
                 <span className="whitespace-nowrap text-[0.875rem] font-[550] tabular-nums text-white/50 line-through sm:text-[1.25rem]">
                   {OFFRE.prixNormal} {OFFRE.devise}
+                </span>
+                <span className="whitespace-nowrap">
+                  {/* TASK 109-bis (instruction propriétaire : « sur la
+                      MÊME ligne toujours ») : tailles resserrées sous
+                      640 px pour que le trio barré + prix + unité tienne
+                      sur UNE seule ligne dès 360 px de contenu. */}
+                  <span className="t-stat text-white max-sm:text-[1.75rem]">{OFFRE.prix}</span>{" "}
+                  <span className="t-stat-unit text-white max-sm:text-[0.9375rem]">{OFFRE.devise}</span>
                 </span>
               </p>
               {/* TASK 107 (instruction propriétaire) : la mention
@@ -2413,7 +2254,10 @@ function CtaFinal() {
               <p className="t-caption mt-3 text-white/70">
                 Paiement sécurisé
               </p>
-              <PaymentLogos className="mt-3" />
+              {/* TASK 109 (instruction propriétaire) : sur la carte
+                  « 10 places seulement », les logos sont ALIGNÉS À
+                  GAUCHE, comme le texte de la carte. */}
+              <PaymentLogos className="mt-3 justify-start" />
             </div>
 
             {/* Certificat de fin de programme */}

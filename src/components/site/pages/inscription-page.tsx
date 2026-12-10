@@ -17,7 +17,6 @@ import {
 } from "@/lib/profil-prospect";
 import { Container, PageHero } from "../layout-primitives";
 import { Reveal } from "../reveal";
-import { StickyCTA } from "../sticky-cta";
 import { SelectPaysField, SelectVilleField, ListboxField } from "../pays-ville-fields";
 import { PaymentLogos } from "../payment-logos";
 import { WhatsAppField } from "../whatsapp-field";
@@ -409,19 +408,27 @@ export function InscriptionPage() {
 
       <section
         id="inscription"
-        className="relative scroll-mt-20 overflow-hidden pb-12 pt-8 lg:pb-24 lg:pt-12"
+        className="relative scroll-mt-20 pb-12 pt-8 lg:pb-24 lg:pt-12"
       >
-        {/* Task 29 (instruction propriétaire) : la carte « Bienvenue à
-            toi. » passe en VERRE TRANSPARENT sombre — nappes de couleur
-            derrière elle pour rendre la translucidité lisible. */}
+        {/* Task 29 (instruction propriétaire) : nappes de couleur
+            derrière la carte pour rendre la translucidité lisible.
+            TASK 109 (instruction propriétaire) : la section ne porte
+            PLUS d'overflow-hidden — le panneau des menus déroulés
+            (« Quel est ton objectif principal avec l'anglais ? ») ne
+            doit PLUS se cacher derrière le footer ; les nappes
+            décoratives vivent dans leur PROPRE enveloppe clippée, la
+            listbox (z-[60]) déborde librement au-dessus du footer. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-[8rem] top-[2rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[8rem] top-[8rem] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div
+            className="absolute left-[8rem] top-[2rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
+          />
+          <div
+            className="absolute right-[8rem] top-[8rem] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
+          />
+        </div>
         <Container className="relative">
           <div className="mx-auto max-w-[42rem]">
             {/* TASK 107 (instruction propriétaire) : le bloc
@@ -503,28 +510,6 @@ export function InscriptionPage() {
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <label htmlFor="f-email" className="form-label">
-                    Adresse email <Req />
-                  </label>
-                  <input
-                    id="f-email"
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={set("email")}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "err-email" : undefined}
-                    placeholder="Ex. : ton.email@exemple.com"
-                    className="form-input mt-2"
-                  />
-                  {errors.email ? (
-                    <p id="err-email" role="alert" className="form-error">
-                      {errors.email}
-                    </p>
-                  ) : null}
-                </div>
-
                 {/* Task 39 (instruction propriétaire) : « Pays » est
                     désormais un DROPLISTE de TOUS les pays (avec
                     drapeaux + recherche) et « Ville » un dropliste qui
@@ -569,13 +554,35 @@ export function InscriptionPage() {
                   />
                 </div>
 
-                {/* Task 49 (instruction propriétaire) : numéro WhatsApp
-                    du prospect, JUSTE APRÈS le pays et la ville —
-                    l'indicatif est déduit du pays sélectionné (préfixe
-                    affiché dans le champ, ex. +229 Bénin) et la saisie
-                    est validée selon les longueurs du pays. Changer de
-                    pays réinitialise la saisie (l'indicatif change). */}
-                <div className="mt-6">
+                {/* TASK 109 (instruction propriétaire) : l'ADRESSE EMAIL
+                    (à gauche) et le NUMÉRO WHATSAPP (à droite) vivent sur
+                    la MÊME LIGNE, SOUS la ligne pays/ville. Task 49
+                    (conservé) : l'indicatif est déduit du pays sélectionné
+                    (préfixe affiché dans le champ, ex. +229 Bénin), la
+                    saisie est validée selon les longueurs du pays —
+                    changer de pays réinitialise la saisie. */}
+                <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="f-email" className="form-label">
+                      Adresse email <Req />
+                    </label>
+                    <input
+                      id="f-email"
+                      type="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={set("email")}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? "err-email" : undefined}
+                      placeholder="Ex. : ton.email@exemple.com"
+                      className="form-input mt-2"
+                    />
+                    {errors.email ? (
+                      <p id="err-email" role="alert" className="form-error">
+                        {errors.email}
+                      </p>
+                    ) : null}
+                  </div>
                   <WhatsAppField
                     id="f-whatsapp"
                     pays={form.pays}
@@ -714,8 +721,10 @@ export function InscriptionPage() {
         </div>
       ) : null}
 
-      {/* CTA sticky mobile — scrolle vers le formulaire (ancre #inscription) */}
-      <StickyCTA href="#inscription" label="Remplir le formulaire →" />
+      {/* TASK 109 (instruction propriétaire) : PLUS AUCUN bouton CTA
+          fixe sur la page d'inscription (ni barre sticky mobile, ni
+          bouton de la bande rouge — le formulaire EST l'action de la
+          page, tous écrans). */}
 
       {/* Séparateur formulaire / footer (instruction propriétaire
           Task 28) : lumière blanche bien visible qui circule

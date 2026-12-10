@@ -21,15 +21,13 @@ export type OptionProfil = {
 
 /** « Laquelle de ces situations te décrit le mieux aujourd'hui ? »
  * TASK 107 (instruction propriétaire) : les options doivent ressembler
- * à de VRAIES options de dropdown — des libellés COURTS sur UNE ligne,
- * plus des phrases-paragraphes. Les valeurs techniques ne changent pas
- * (stockage, exports, email au coach — celui-ci reçoit désormais le
- * libellé court, toujours explicite). */
+ * à de VRAIES options de dropdown — des libellés COURTS sur UNE ligne.
+ * TASK 109 (instruction propriétaire) : l'option « Je ne connais pas mon
+ * niveau » est SUPPRIMÉE — trois situations réelles restent. */
 export const SITUATIONS: OptionProfil[] = [
   { value: "beginner_absolute", label: "Débutant absolu" },
   { value: "understands_but_blocked", label: "Je comprends mais je bloque à l'oral" },
   { value: "speaks_with_errors", label: "Je parle, avec des erreurs" },
-  { value: "unknown_level", label: "Je ne connais pas mon niveau" },
 ];
 
 /** « Quel est ton objectif principal avec l'anglais ? »

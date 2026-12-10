@@ -1,75 +1,78 @@
 import { cn } from "@/lib/utils";
 
 /**
- * LOGOS DES MOYENS DE PAIEMENT (Task 108 — instruction propriétaire :
- * « Pourquoi tu n'as pas affiché le logo réel des autres ? Il faut
- * remplacer par le logo réel ») : MTN MoMo, Moov Money, Wave, Orange
- * Money, Celtiis Cash et Crypto affichent désormais leur LOGO OFFICIEL
- * (image), Visa et MasterCard conservent leurs badges SVG inline
- * (wordmark bleu + cercles entrelacés). Affichage sous le libellé
- * « Paiement sécurisé » des boutons d'achat (carte « Prix de
- * lancement », carte décision « 10 places seulement », formulaire
- * d'inscription), comme sous les boutons d'achat des pages de vente.
+ * LOGOS DES MOYENS DE PAIEMENT (Task 108 — logos OFFICIELS auto-hébergés ;
+ * Task 109 — instruction propriétaire : le logo Bitcoin est SUPPRIMÉ
+ * partout, il reste 7 logos ; MTN MoMo et Celtiis Cash couvrent
+ * désormais ENTIÈREMENT leur espace réservé, sans blancs internes).
+ *
+ * Les 7 marques affichées : MTN MoMo, Moov Money, Wave, Orange Money,
+ * Celtiis Cash, Visa, MasterCard — sous le libellé « Paiement
+ * sécurisé » des boutons d'achat (carte « Prix de lancement », carte
+ * décision « 10 places seulement », formulaire d'inscription).
  *
  * SOURCES DES LOGOS (officielles) — fichiers AUTO-HÉBERGÉS dans
- * public/assets/logos/ (aucune image distante, aucune dépendance
- * réseau, rendu déterministe) :
+ * public/assets/logos/ (aucune image distante) :
  *   - mtn-momo.png     : logo officiel MoMo (portail MTN momoapi.mtn.com)
  *   - moov-money.png   : logo officiel Moov Africa (moov-africa.bf)
- *   - wave.png         : logo officiel Wave (wave.com — icône pingouin
- *                        + wordmark)
- *   - orange-money.png : logo officiel Orange Money (fichier
- *                        « Logo Orange Money » de Wikimedia Commons)
- *   - celtiis-cash.png : logo officiel Celtiis (celtiis.bj)
- *   - bitcoin.png      : logo officiel Bitcoin (bitcoin.org — pièce
- *                        orange + wordmark ; représente « Crypto »)
+ *   - wave.png         : logo officiel Wave (wave.com)
+ *   - orange-money.png : logo officiel Orange Money (Wikimedia Commons)
+ *   - celtiis-cash.png : logo officiel Celtiis (celtiis.bj) — PNG
+ *                        ROGNÉ (Task 109 : marge transparente interne
+ *                        de ~40 px supprimée, 177×200 → 173×159, le
+ *                        visuel couvre désormais tout le fichier)
  *
- * HABILLAGE : chaque logo est posé sur une pastille BLANCHE (hauteur
- * 20 px, coins 4 px, fine bordure neutre, logo 14 px centré) — même
- * langage que les badges Visa / MasterCard et que les bandes de
- * paiement des e-commerces ; logos et textes des images réduits
- * à l'échelle, rangée alignée sur une ligne commune (flex, gap 4 px,
- * repli centré sur 2 lignes sur mobile). Usage descriptif de
- * compatibilité de paiement, conforme aux usages des boutiques en
- * ligne.
+ * HABILLAGE (deux modes, hauteur de rangée UNIFORME ~20 px) :
+ *   - pastille blanche : logo 14 px centré (padding 3/2 px, coins 4 px,
+ *     fine bordure neutre) — Moov, Wave, Orange Money, Visa, MasterCard ;
+ *   - COUVERTURE COMPLÈTE (Task 109, instruction propriétaire : MTN MoMo
+ *     et Celtiis Cash « doivent couvrir entièrement l'espace réservé,
+ *     sans blancs internes ») : le logo REMPLIT le badge entier
+ *     (18 px d'image + bordure = 20 px, zéro padding, zéro blanc) —
+ *     carré bleu MoMo plein et logo Celtiis plein cadre.
  */
 
-/* Dimension naturelle de chaque logo (fichier sous /public). */
+/* Dimension naturelle de chaque logo (fichier sous /public).
+ * fill : couverture complète du badge (MTN MoMo, Celtiis Cash). */
 const PAYMENT_LOGO_SOURCES = [
-  { src: "/assets/logos/mtn-momo.png", alt: "MTN MoMo", iw: 153, ih: 153 },
+  { src: "/assets/logos/mtn-momo.png", alt: "MTN MoMo", iw: 153, ih: 153, fill: true },
   { src: "/assets/logos/moov-money.png", alt: "Moov Money", iw: 325, ih: 150 },
   { src: "/assets/logos/wave.png", alt: "Wave", iw: 230, ih: 101 },
   { src: "/assets/logos/orange-money.png", alt: "Orange Money", iw: 430, ih: 115 },
-  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 177, ih: 200 },
-  { src: "/assets/logos/bitcoin.png", alt: "Crypto — Bitcoin", iw: 480, ih: 100 },
+  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 173, ih: 159, fill: true },
 ] as const;
 
 const LOGO_HEIGHT = 14;
+const FILL_HEIGHT = 18; /* image pleine + 2×1 px de bordure = badge 20 px */
 
-/** Pastille commune d'un logo officiel : hauteur totale 20 px (logo
- * 14 px + marges 2 px verticales), coins arrondis 4, fine bordure,
- * logo réduit au rapport d'aspect du fichier (aucune déformation). */
+/** Badge d'un logo officiel : pastille blanche (padding) ou couverture
+ *  complète (fill — le visuel remplit tout le badge, zéro blanc). */
 function LogoBadge({
   src,
   alt,
   iw,
   ih,
+  fill,
 }: {
   src: string;
   alt: string;
   iw: number;
   ih: number;
+  fill?: boolean;
 }) {
-  const w = Math.round((iw * LOGO_HEIGHT) / ih);
+  const h = fill ? FILL_HEIGHT : LOGO_HEIGHT;
+  const w = Math.round((iw * h) / ih);
   return (
     <span
       role="img"
       aria-label={alt}
-      className="inline-flex shrink-0 items-center justify-center rounded-[4px] bg-white px-[3px] py-[2px]"
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-[4px]",
+        fill ? "overflow-hidden bg-white p-0" : "bg-white px-[3px] py-[2px]",
+      )}
       style={{ border: "1px solid rgba(0, 0, 0, 0.12)" }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- logo local statique, rendu déterministe */}
-      <img src={src} alt="" width={w} height={LOGO_HEIGHT} aria-hidden="true" />
+      <img src={src} alt="" width={w} height={h} aria-hidden="true" />
     </span>
   );
 }

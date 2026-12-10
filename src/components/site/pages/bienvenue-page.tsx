@@ -19,7 +19,7 @@ import {
   type InscriptionData,
   type OffreId,
 } from "@/lib/receipt";
-import { Container, Prose } from "../layout-primitives";
+import { Container } from "../layout-primitives";
 import { Reveal } from "../reveal";
 import { IconCheck, WhatsAppGlyph } from "../icons";
 import { TelField } from "../tel-field";
@@ -43,6 +43,18 @@ import { FireworksSnow } from "../fireworks-snow";
  *   après paiement réussi dans son système de paiement.
  * — Page très FOCALISÉE : ni header ni footer global (aucun lien ou
  *   CTA secondaire) — un seul parcours : compréhension → WhatsApp.
+ *
+ * TASK 109 (instruction propriétaire) — REFONTE DE LA PAGE :
+ * hero (icône + « Inscription terminée » + reçu PDF) → « Voici ce
+ * qui se passe maintenant. » + les 3 cartes étapes (SOUS le bouton de
+ * reçu — la carte de confirmation « Ton paiement a bien été effectué… »
+ * est supprimée) → bloc « Prêt à commencer » + sous-titre + bouton
+ * « Rejoindre le groupe WhatsApp » (à la place de l'ancienne section
+ * claire) → copyright minimal. SUPPRESSIONS DÉFINITIVES : carte
+ * « Tu es au bon endroit », titre « Tu viens de faire quelque chose
+ * d'important » + sous-titres + phrase verte, bloc « Merci pour ta
+ * confiance » + signature « — Coach Stevens » + emoji, section CTA
+ * basse d'origine — PLUS AUCUNE section à fond blanc/gris.
  *
  * TASK 34 (retour propriétaire) :
  * — icône de confirmation + « Inscription confirmée » en ROUGE
@@ -129,17 +141,6 @@ import { FireworksSnow } from "../fireworks-snow";
    le groupe WhatsApp » (le même libellé que la variante pre-launch). */
 const COMMUNAUTE_LABEL = "Rejoindre le groupe WhatsApp";
 
-/* Résumé élégant du programme (instruction propriétaire). */
-const PROGRAMME_RECAP = [
-  { titre: "03 mois", texte: "Accompagnement personnalisé" },
-  { titre: "Speaking & Conversation", texte: "Pratique réelle de l'anglais" },
-  { titre: "Prononciation", texte: "Correction et amélioration" },
-  {
-    titre: "Exercices & Ressources",
-    texte: "Pour progresser également entre les séances",
-  },
-];
-
 /* Les 3 étapes « Et maintenant ? » (instruction propriétaire —
    Task 57 : étape 01 alignée sur le groupe WhatsApp du programme). */
 const ETAPES = [
@@ -176,16 +177,6 @@ const ETAPES = [
 /* TASK 73 (instruction propriétaire) : libellé raccourci du CTA
  * communauté — « Rejoindre le groupe WhatsApp ». */
 const PRELAUNCH_COMMUNAUTE_LABEL = "Rejoindre le groupe WhatsApp";
-
-/* Résumé élégant de l'offre pre-launch (brief §6). */
-const PRELAUNCH_RECAP = [
-  { titre: "02 mois", texte: "Accompagnement intensif" },
-  { titre: "03 séances / semaine", texte: "Séances de 1h30 en ligne" },
-  { titre: "Pratique orale", texte: "Au centre de l'accompagnement" },
-  /* TASK 75 (instruction propriétaire) : « Dédiée à la première
-     cohorte » → « Dédiée à la pratique ». */
-  { titre: "Communauté WhatsApp", texte: "Dédiée à la pratique" },
-];
 
 /* Les 3 étapes « Et maintenant ? » — variante cohorte. */
 const PRELAUNCH_ETAPES = [
@@ -753,128 +744,14 @@ export function BienvenuePage() {
         </Container>
       </section>
 
-      {/* — CONFIRMATION — carte VERRE (Task 34 : toutes les cartes de
-          la page en verre transparent comme sur le site ; Task 64 :
-          « Ta place … est maintenant confirmée » → « Ton inscription …
-          est maintenant terminée » — terminologie Task 63) — */}
-      <section className="relative overflow-hidden py-8 lg:py-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[10%] top-[-2rem] h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.28)_0%,transparent_62%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[10%] top-[2rem] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.28)_0%,transparent_62%)] blur-2xl"
-        />
-        <Container className="relative">
-          {/* TASK 89 : cartes et blocs en zoom doux, numéros d'étapes
-              en rebond pop — mêmes motifs que le pre-launch. */}
-          <Reveal variant="zoom">
-            <div className="glass-card glass-dark mx-auto max-w-[42rem] p-6 text-center md:p-8">
-              <p className="t-body text-white/90">
-                {prelaunch ? (
-                  <>
-                    Ton paiement a bien été effectué. Ton inscription à
-                    l&apos;offre « Pre-launch • De{" "}
-                    <span className="text-red-button">COMPRENDRE</span> à{" "}
-                    <span className="text-red-button">PARLER</span>
-                    <sup className="top-[-0.6em] text-[0.6em]">™</sup> » —
-                    première cohorte — est maintenant terminée.
-                  </>
-                ) : (
-                  <>
-                    Ton paiement a bien été effectué. Ton inscription au
-                    programme d&apos;accompagnement de 3 mois est maintenant
-                    terminée.
-                  </>
-                )}
-              </p>
-              <p className="t-body mt-4 text-white/75">
-                {prelaunch ? (
-                  <>
-                    Tu n&apos;as plus rien à acheter ni à refaire. La prochaine
-                    étape est simplement de rejoindre la communauté WhatsApp de
-                    la cohorte pour préparer le démarrage.
-                  </>
-                ) : (
-                  <>
-                    Tu n&apos;as plus rien à acheter ni à refaire. La prochaine
-                    étape est simplement de prendre contact avec moi afin de
-                    préparer le début de ton accompagnement.
-                  </>
-                )}
-              </p>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* — RAPPEL DU PROGRAMME — Task 34 (retour propriétaire) : la
-          section passe sur fond GRIS (au lieu de noir) ; les cartes du
-          récapitulatif sont en VERRE TRANSPARENT blanc, exactement
-          comme les cartes verre du site sur fond clair. —
-          Task 35 (retour propriétaire) : la limite entre la page noire
-          et cette section grise est OBLIQUE, exactement comme la
-          limite noir→blanc de la section « Ma méthode » de l'accueil
-          (même SVG, même 24 px mobile / 32 px desktop : le noir de la
-          section précédente pénètre le haut-gauche de la section
-          claire, bord montant bas-gauche → haut-droite). — */}
-      <section className="relative overflow-hidden bg-[#F4F4F6] py-12 text-black lg:py-16">
-        {/* Limite de section oblique (identique à l'accueil —
-            home-page.tsx section Solution). */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 top-0 block h-6 w-full lg:h-8"
-        >
-          <polygon points="0,0 100,0 0,100" fill="#000000" />
-        </svg>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-[4rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.30)_0%,transparent_62%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-[16rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(28,28,64,0.30)_0%,transparent_62%)] blur-2xl"
-        />
-        <Container className="relative">
-          <Reveal>
-            <Prose className="mx-auto max-w-[42rem] text-center">
-              <h2 className="t-h2 text-black">
-                Tu viens de choisir de passer à l&apos;action.
-              </h2>
-              <p className="t-body mt-6 text-black/70">
-                {prelaunch
-                  ? "Pendant ces deux mois, nous allons travailler ton anglais de manière progressive, pratique et adaptée à ton niveau, tes difficultés et tes objectifs."
-                  : "Pendant ces trois mois, nous allons travailler ton anglais de manière progressive, pratique et adaptée à ton niveau, tes difficultés et tes objectifs."}
-              </p>
-              <p className="t-body text-black/70">
-                L&apos;objectif n&apos;est pas simplement de connaître davantage
-                de règles. L&apos;objectif est de te permettre de mieux
-                comprendre, de mieux t&apos;exprimer et surtout de prendre la
-                parole avec davantage de confiance.
-              </p>
-            </Prose>
-          </Reveal>
-          <div className="mx-auto mt-10 grid max-w-[46rem] gap-4 sm:grid-cols-2 lg:mt-12">
-            {(prelaunch ? PRELAUNCH_RECAP : PROGRAMME_RECAP).map((item, i) => (
-              <Reveal key={item.titre} variant="zoom" delay={i * 100}>
-                <div className="glass-card card-hover h-full p-6">
-                  <p className="font-display text-[1.25rem] font-medium leading-snug text-black md:text-[1.375rem]">
-                    {item.titre}
-                  </p>
-                  <p className="t-caption mt-2 text-black/60">{item.texte}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* — ET MAINTENANT ? — 3 étapes — Task 34 : cartes en VERRE
-          sombre. Task 36 (retour propriétaire) : les titres des cartes
-          RAMENÉS AU BLANC #FFFFFF (couleur précédente). — */}
+      {/* — ET MAINTENANT ? — TASK 109 (instruction propriétaire) : le
+          bloc qui vivait sous le bouton de reçu (carte de confirmation
+          « Ton paiement a bien été effectué… Ton inscription… est
+          maintenant terminée. ») est SUPPRIMÉ — le titre « Voici ce
+          qui se passe maintenant. » et les TROIS cartes étapes
+          prennent directement sa place, sous le bouton de reçu.
+          Task 34 : cartes en VERRE sombre ; Task 36 : titres des
+          cartes blancs. — */}
       <section className="relative overflow-hidden py-12 lg:py-16">
         <div
           aria-hidden="true"
@@ -911,95 +788,12 @@ export function BienvenuePage() {
         </Container>
       </section>
 
-      {/* — RASSURANCE — Task 34 (retour propriétaire) : la partie
-          « Tu es au bon endroit… » est présentée comme un PAQUET DE
-          CARTES : deux cartes-fantômes décalées et inclinées derrière
-          la carte de verre principale qui porte tout le message. — */}
-      <section className="relative overflow-hidden py-12 lg:py-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[8%] bottom-[-4rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.26)_0%,transparent_62%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[8%] top-[1rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(28,28,64,0.30)_0%,transparent_62%)] blur-2xl"
-        />
-        <Container className="relative">
-          <Reveal variant="zoom">
-            <div className="relative mx-auto max-w-[42rem]">
-              {/* cartes-fantômes du paquet (purement décoratives) */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 translate-x-4 translate-y-4 rotate-[1.6deg] rounded-[12px] border border-white/15 bg-white/[0.03]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 -translate-x-2.5 translate-y-2.5 -rotate-[1.2deg] rounded-[12px] border border-white/20 bg-white/[0.05]"
-              />
-              {/* carte du dessus — le message complet */}
-              <div className="glass-card glass-dark relative p-8 text-center md:p-12">
-                <h2 className="t-h2 text-white">Tu es au bon endroit.</h2>
-                <div className="mt-8 space-y-3">
-                  <p className="t-quote text-white/85">
-                    Tu n&apos;as pas besoin d&apos;avoir un anglais parfait pour
-                    commencer.
-                  </p>
-                  <p className="t-quote text-white/85">
-                    Tu n&apos;as pas besoin d&apos;avoir confiance avant de
-                    commencer.
-                  </p>
-                  <p className="t-quote text-white/85">
-                    Et tu n&apos;as pas besoin de tout savoir.
-                  </p>
-                </div>
-                <p className="t-body mt-8 font-medium text-white">
-                  C&apos;est précisément pour cela que tu es ici.
-                </p>
-                <p className="t-body mt-4 text-white/75">
-                  Nous allons partir de ton niveau actuel et avancer
-                  progressivement, avec une méthode adaptée à tes besoins et à
-                  tes objectifs.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* — VALORISER LA DÉCISION — Task 34 : la phrase clé en ROUGE
-          (retour propriétaire) — Task 58 (retour propriétaire) :
-          désormais en VERT PUR #008000. — */}
-      <section className="py-10 lg:py-14">
-        <Container>
-          <Reveal>
-            <Prose className="mx-auto max-w-[42rem] text-center">
-              <h2 className="t-h2 text-white">
-                Tu viens de faire quelque chose d&apos;important.
-              </h2>
-              <p className="t-body mt-6 text-white/80">
-                Beaucoup de personnes comprennent l&apos;anglais depuis des
-                années sans jamais vraiment oser le parler.
-              </p>
-              <p className="t-body text-white/80">
-                Toi, tu viens de décider de faire quelque chose à ce sujet.
-              </p>
-              {/* Task 58 (instruction propriétaire) : VERT PUR
-                  #008000 (ex-rouge Task 34). */}
-              <p className="t-body mt-6 font-medium text-[#008000]">
-                Maintenant, on va transformer cette décision en progression
-                réelle.
-              </p>
-            </Prose>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* — DERNIÈRE ÉTAPE : « Prêt(e) à commencer ? » — Task 76
-          (instruction propriétaire) : la carte « Récapitulatif » est
-          SUPPRIMÉE (les DEUX tunnels — programme et pre-launch) ; le
-          bloc « Prêt(e) à commencer ? » (sorti de la carte en Task 75)
-          ouvre la section et reste l'unique point de convergence vers
-          le groupe WhatsApp. — */}
+      {/* — PRÊT À COMMENCER — TASK 109 (instruction propriétaire) :
+          l'ancienne section claire (rappel du programme « Tu viens de
+          choisir de passer à l&apos;action. » + 4 cartes récapitulatives)
+          est SUPPRIMÉE — remplacée par le bloc « Prêt à commencer »,
+          son sous-titre et le bouton « Rejoindre le groupe WhatsApp ».
+          Plus AUCUNE section à fond blanc/gris sur la page. — */}
       <section className="relative overflow-hidden py-12 lg:py-16">
         <div
           aria-hidden="true"
@@ -1012,27 +806,26 @@ export function BienvenuePage() {
         <Container className="relative">
           <Reveal className="mx-auto max-w-[36rem]">
             <div className="text-center">
-              <h3 className="t-h3 text-white">Prêt(e) à commencer ?</h3>
+              <h2 className="t-h2 text-white">Prêt à commencer</h2>
               <p className="t-body mt-3 text-white/75">
                 {prelaunch ? (
                   <>
-                    Une dernière étape : rejoins la communauté WhatsApp de la
-                    première cohorte pour confirmer ton arrivée et préparer le
-                    démarrage.
+                    Rejoins la communauté WhatsApp de la première cohorte
+                    pour confirmer ton arrivée et préparer le démarrage.
                   </>
                 ) : (
                   <>
-                    Une dernière étape : rejoins le groupe WhatsApp du programme
-                    pour confirmer ton arrivée et préparer ton accompagnement.
+                    Rejoins le groupe WhatsApp du programme pour confirmer
+                    ton arrivée et préparer ton accompagnement.
                   </>
                 )}
               </p>
-              <div className="mt-6 flex justify-center">
+              <div className="mt-8 flex justify-center">
                 {/* Task 57 : lien DIRECT vers le groupe WhatsApp du
-                    programme. Task 60 : libellé complet. Task 69 :
-                    variante prelaunch — groupe de la COHORTE si le lien
-                    a été fourni (PRELAUNCH_WHATSAPP_URL), sinon repli
-                    contact coach — jamais un lien inventé. */}
+                    programme. Task 69 : variante prelaunch — groupe de
+                    la COHORTE si le lien a été fourni
+                    (PRELAUNCH_WHATSAPP_URL), sinon repli contact coach —
+                    jamais un lien inventé. */}
                 <WhatsAppCta
                   href={
                     prelaunch
@@ -1049,50 +842,6 @@ export function BienvenuePage() {
                   className="w-full sm:w-auto"
                 />
               </div>
-            </div>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* — MESSAGE FINAL + emoji d'accueil (Task 60 : l'ancien bouton
-          WhatsApp final est remplacé par 👋) — */}
-      <section className="pt-10 pb-14 lg:pt-14 lg:pb-20">
-        <Container>
-          <Reveal>
-            <div className="mx-auto max-w-[42rem] text-center">
-              <p className="font-display text-[1.5rem] leading-snug text-white md:text-[1.75rem]">
-                Merci pour ta confiance.
-              </p>
-              <p className="t-body mt-4 text-white/80">
-                Ton parcours commence maintenant.
-              </p>
-              <p className="t-body text-white/80">
-                À très bientôt pour la suite.
-              </p>
-              {/* Task 34 (retour propriétaire) : « Stevens » →
-                  « Coach Stevens ». */}
-              <p className="font-display mt-6 text-[1.125rem] italic text-white/85">
-                — Coach Stevens
-              </p>
-            </div>
-          </Reveal>
-          {/* TASK 60 (instruction propriétaire) : l'ancien bouton
-              « Rejoindre le Programme » est remplacé par un emoji 👋
-              amical — taille moyenne, clairement visible, souligné
-              d'une ombre douce pour ressortir du fond noir. Le seul
-              bouton WhatsApp de la page est désormais celui du bloc
-              « Prêt(e) à commencer ? » (Task 76 : la carte
-              Récapitulatif est supprimée). */}
-          {/* TASK 89 : emoji de célébration en rebond pop (petit
-              élément ponctuel — usage réservé du variant pop). */}
-          <Reveal variant="pop" className="mt-10">
-            <div className="flex justify-center">
-              <span
-                aria-hidden="true"
-                className="block select-none text-[64px] leading-none [filter:drop-shadow(0_14px_18px_rgba(0,0,0,0.5))] md:text-[72px]"
-              >
-                👋
-              </span>
             </div>
           </Reveal>
         </Container>
