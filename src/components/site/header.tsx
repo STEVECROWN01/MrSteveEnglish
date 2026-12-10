@@ -25,11 +25,14 @@ import { Container } from "./layout-primitives";
  * de moitié — h-12 (48 px) → h-8 (32 px) mobile, md:h-14 (56 px) →
  * md:h-10 (40 px) ; le bouton desktop suit (h-8).
  *
- * BOUTON « Réserver ma place » (instructions propriétaire) : visible
- * UNIQUEMENT sur DESKTOP (≥ 768 px) et JAMAIS sur la page
+ * BOUTON « S'inscrire » (TASK 113 — renommé de « Réserver ma place ») :
+ * visible UNIQUEMENT sur DESKTOP (≥ 768 px) et JAMAIS sur la page
  * /inscription (les écrans verticaux vivent avec la barre CTA sticky
  * mobile de la page, et la page d'inscription ne porte plus aucun CTA
  * de bandite). Déjà sur /inscription : remontée douce en haut de page.
+ * TASK 113 (« tous les CTA doivent avoir des effets de balayage
+ * lumineux ») : le bouton blanc porte .btn-sweep — mêche lumineuse
+ * rouge discrète traversante (clé btn-shine-loop).
  * NB : PAS de data-wa-cta — la barre CTA sticky mobile ne doit jamais
  * se cacher derrière le bouton de la bande (règle Task 91).
  */
@@ -73,9 +76,9 @@ export function Header() {
               Cohorte très limité
             </span>
           </p>
-          {/* Bouton « Réserver ma place » → page d'inscription —
+          {/* Bouton « S'inscrire » (TASK 113) → page d'inscription —
               UNIQUEMENT desktop (hidden md:inline-flex), JAMAIS sur
-              /inscription. */}
+              /inscription ; balayage lumineux .btn-sweep (Task 113). */}
           {showButton ? (
             <Link
               href="/inscription"
@@ -85,7 +88,7 @@ export function Header() {
                   window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
                 }
               }}
-              className="hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-4 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:px-5 md:text-sm"
+              className="btn-sweep hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-4 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:px-5 md:text-sm"
             >
               {CTA_LABELS.reserverPlace}
             </Link>

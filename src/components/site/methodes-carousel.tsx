@@ -1,216 +1,565 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { ResponsiveImage } from "./responsive-image";
-import { Eyebrow } from "./layout-primitives";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * TASK 111 — SECTION « POURQUOI ÇA NE MARCHAIT PAS AVANT » :
- * instruction propriétaire : « On n'a pas besoin du titre "Journal des
- * méthodes essayées" avec la mention huit pages… On n'a pas besoin
- * d'un plan pour ça. On veut juste simplement les quatre [cartes]
- * animées, après le sous-titre de la section. Et en bas de ces
- * quatre, les deux boutons de navigation avec la numérotation.
- * Augmente la taille de trois ou quatre [fois] parce que c'est trop
- * petit. Et le texte sur les images doit rester EXACTEMENT comme il
- * était affiché sur les quatre avant. »
+ * TASK 113 — SECTION « POURQUOI ÇA NE MARCHAIT PAS AVANT » :
+ * instruction propriétaire : « On avait bien le design des cartes,
+ * très bien. Comme le design du journal… Je t'avais dit de simplement
+ * supprimer l'arrière-fond bleu qui est derrière, ainsi que le titre
+ * journal, etc., et de maintenir le style des cartes, le design des
+ * cartes… Ramène ça à son état et fais-le comme je t'ai dit. La taille
+ * des cartes actuellement c'est trop trop large. »
  *
- * → LES QUATRE CARTES SEULES, ÉNORMES (une carte à la fois, toute la
- *   largeur du conteneur ≈ 3-4× la surface d'une page de l'ancien
- *   journal) ; le style du TEXTE EN OVERLAY est REPREIS À L'IDENTIQUE
- *   de la présentation d'origine des quatre cartes (avant le journal
- *   Task 109) : voile dégradé noir (from-black/95 via-black/65
- *   to-black/10), figcaption en bas de carte, Eyebrow blanc/80,
- *   titre t-h3 blanc, corps 0.9375rem blanc/90, ombre portée du
- *   texte, coins 12 px, img-zoom au survol.
+ * → RESTAURATION DU DESIGN DU JOURNAL (Task 109) SANS SES HABITS DE
+ *   SCÈNE : les doubles pages crème #efebe3 avec pliage 3D, la photo
+ *   qui court sur toute la double page et les TROIS NOTES PAPIER
+ *   (eyebrow sans-serif, titre manuscrit Fraunces italique, texte
+ *   long) REViennent à l'identique — mais SANS le fond bleu nuit de
+ *   la scène (racine TRANSPARENTE sur la section blanche du site) et
+ *   SANS le bloc de titre « Journal des méthodes essayées / 8 pages ».
+ *   La taille est celle du journal d'origine (jusqu'à 980 px — déjà
+ *   3-4× la surface des anciennes petites cartes ; l'instruction
+ *   Task 111 « trop trop large » visait les cartes pleine largeur qui
+ *   avaient remplacé ce design).
  *
- * SOUS LES QUATRE : les DEUX BOUTONS DE NAVIGATION + la numérotation
- * « 01 / 04 » (comme l'ancien journal : bouton précédent, compteur,
- * bouton suivant) — boutons carrés arrondis à bordure, chevrons SVG.
+ * Sous les cartes : les DEUX BOUTONS DE NAVIGATION + la numérotation
+ * « 1 / 4 » (conformément à l'instruction Task 111 conservée) ;
+ * lecture automatique 3,6 s jusqu'au premier toucher (comportement
+ * d'origine du journal restauré).
  *
- * Interactions : boutons ‹ ›, glissement horizontal (souris/tactile,
- * le défilement vertical reste libre — touch-action: pan-y), flèches
- * clavier ← →, Début/Fin. Aucune lecture automatique (c'est le
- * visiteur qui mène). Transitions : glissement 600 ms
- * cubic-bezier(0.22,1,0.36,1) + respect de prefers-reduced-motion.
+ * Interactions d'origine conservées : glissement horizontal, clic sur
+ * un bord, molette horizontale (trackpads), flèches clavier, écran
+ * tactile. Perf : peinture par requestAnimationFrame (aucun re-render
+ * par image), dimensions mesurées une fois par resize (ResizeObserver).
  */
 
-export type MethodeCard = {
-  /** image de fond (chemin sous /public) */
+/* — Pose (portée du journal d'origine) — */
+const OPEN = 5; /* léger V du dos du livre ouvert, degrés */
+const SIDE = 80; /* amplitude d'une page empilée sur le côté */
+const FOLD = 174; /* une page qui se replie sur sa voisine */
+
+function clamp(v: number, lo: number, hi: number) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+/** Format d'une double page : 5:4 sur les grandes scènes, plus haute
+ *  sur un téléphone portrait. */
+function spreadAspect(stageW: number, stageH: number): number {
+  return stageW < 640 && stageH > stageW ? 0.86 : 1.25;
+}
+
+/** Largeur d'une double page pour la scène (garde la place des piles
+ *  latérales) — 54 % de la scène sur grand écran (jusqu'à 980 px),
+ *  84 % sur téléphone portrait : LA TAILLE DU JOURNAL D'ORIGINE,
+ *  restaurée après l'intermède Task 111 des cartes « extrêmement
+ *  larges » (pleine largeur du conteneur). */
+function spreadWidth(stageW: number, stageH: number): number {
+  if (stageW <= 0 || stageH <= 0) return 0;
+  const narrow = stageW < 640;
+  return Math.round(
+    Math.min(
+      stageW * (narrow ? 0.84 : 0.54),
+      stageH * 0.9 * spreadAspect(stageW, stageH),
+      980,
+    ),
+  );
+}
+
+/** Pose de la double page p (0 = ouverte au centre). */
+function poseFor(p: number, w: number) {
+  const d = Math.abs(p);
+  const a = d < 1 ? d : 1;
+  const s = p < 0 ? -1 : 1;
+  const out = d > 1 ? d - 1 : 0;
+  const x = s * (a * (w * 0.5 + w * 0.03) + out * w * 0.055);
+  const z = -(a * w * 0.42 + out * w * 0.06);
+  /* Les pages se replient (le pliage s'installe en a²) pour que la
+     double page qui part et celle qui arrive se chevauchent en
+     milieu de tour. */
+  const fold = a * a;
+  const left = p > 0 ? OPEN + (FOLD - OPEN) * fold : OPEN + (SIDE - OPEN) * a;
+  const right = p < 0 ? -(OPEN + (FOLD - OPEN) * fold) : -(OPEN + (SIDE - OPEN) * a);
+  const shade = (deg: number) => clamp((Math.abs(deg) - OPEN) / 95, 0, 0.62);
+  return {
+    x,
+    z,
+    left,
+    right,
+    shadeLeft: shade(left),
+    shadeRight: shade(right),
+    opacity: clamp(7.2 - d, 0, 1),
+    hidden: d > 7.2,
+  };
+}
+
+/** Où le glissement se pose : la double page la plus proche, poussée
+ *  par la vitesse du geste. */
+function settle(pos: number, velocity: number, n: number): number {
+  return clamp(
+    Math.round(pos + clamp(velocity * 0.18, -1.5, 1.5)),
+    0,
+    Math.max(0, n - 1),
+  );
+}
+
+function durationFor(steps: number): number {
+  return steps <= 0 ? 0 : Math.round(560 * Math.sqrt(Math.min(steps, 12)));
+}
+
+function easeInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function easeOut(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+/* — Données d'une double page — */
+export interface MethodeNote {
+  x: number;
+  y: number;
+  w: number;
+  title?: string;
+  body?: string;
+  rotate?: number;
+  size?: "sm" | "md";
+}
+
+export interface MethodeSpread {
+  id?: string;
   image: string;
   alt: string;
   eyebrow: string;
   titre: string;
   texte: string;
-};
+  notes?: MethodeNote[];
+}
 
-const SWIPE_MIN = 40; /* px de glissement horizontal avant de changer de carte */
-
-export function MethodesCarousel({
-  cards,
-  className,
-}: {
-  cards: MethodeCard[];
+export interface MethodesJournalProps {
+  spreads: MethodeSpread[];
+  /** Hauteur de la scène (défaut du journal d'origine). */
+  height?: string;
+  initialIndex?: number;
+  /** ms entre deux tours automatiques ; false coupe. S'arrête au
+   *  premier toucher. */
+  autoPlay?: number | false;
+  onIndexChange?: (index: number) => void;
   className?: string;
-}) {
-  const n = cards.length;
-  const [index, setIndex] = useState(0);
-  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+}
 
-  const go = (i: number) => setIndex(((i % n) + n) % n);
+function Sheet({ spread }: { spread: MethodeSpread }) {
+  return (
+    <div className="jrn-sheet">
+      <img className="jrn-bg" src={spread.image} alt="" draggable={false} decoding="async" />
+      {spread.notes?.map((t, k) => (
+        <div
+          key={k}
+          className="jrn-note"
+          data-style="card"
+          data-size={t.size ?? "md"}
+          style={{
+            left: t.x + "%",
+            top: t.y + "%",
+            width: t.w + "%",
+            transform: "rotate(" + (t.rotate ?? 0) + "deg)",
+          }}
+        >
+          {t.title ? <b>{t.title}</b> : null}
+          {t.body ? <span>{t.body}</span> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* TASK 113 : SANS le bloc de titre « Journal des méthodes essayées »
+   (jrn-head supprimé) et SANS fond bleu nuit — la racine porte la
+   variante .jrn-plain (transparente, texte sombre sur la section
+   blanche du site). Le reste du design du journal (pages, pliage,
+   notes papier, boutons + compteur) est restauré à l'identique. */
+export default function MethodesJournal({
+  spreads,
+  height = "min(66svh, 620px)",
+  initialIndex = 0,
+  autoPlay = 3600,
+  onIndexChange,
+  className,
+}: MethodesJournalProps) {
+  const n = spreads.length;
+  const start = clamp(Math.round(initialIndex), 0, Math.max(0, n - 1));
+  const [index, setIndex] = React.useState(start);
+  const [dragging, setDragging] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const items = useRef([] as (HTMLDivElement | null)[]);
+  const pages = useRef([] as (HTMLDivElement | null)[]);
+  const width = useRef(0);
+  const pos = useRef(start);
+  const target = useRef(start);
+  const tween = useRef<
+    null | { from: number; to: number; t0: number; dur: number; ease: (t: number) => number }
+  >(null);
+  const raf = useRef(0);
+  const drag = useRef<null | {
+    id: number;
+    x: number;
+    from: number;
+    lastX: number;
+    lastT: number;
+    v: number;
+    moved: boolean;
+  }>(null);
+  const touched = useRef(false);
+  const reducedRef = useRef(false);
+  const onIndexRef = useRef(onIndexChange);
+  /* Dernière valeur du callback SANS écriture pendant le rendu
+     (règle react-hooks/refs) — la copie vit dans un effet. */
+  useEffect(() => {
+    onIndexRef.current = onIndexChange;
+  }, [onIndexChange]);
+
+  const paint = useCallback(() => {
+    const w = width.current;
+    if (!w) return;
+    for (let i = 0; i < items.current.length; i++) {
+      const el = items.current[i];
+      if (!el) continue;
+      const q = poseFor(i - pos.current, w);
+      if (q.hidden) {
+        el.style.visibility = "hidden";
+        continue;
+      }
+      el.style.visibility = "visible";
+      el.style.opacity = String(q.opacity);
+      el.style.transform =
+        "translate3d(" + q.x.toFixed(2) + "px,0," + q.z.toFixed(2) + "px)";
+      const l = pages.current[i * 2];
+      const r = pages.current[i * 2 + 1];
+      if (l) {
+        l.style.transform = "rotateY(" + q.left.toFixed(2) + "deg)";
+        l.style.setProperty("--jrn-s", q.shadeLeft.toFixed(3));
+      }
+      if (r) {
+        r.style.transform = "rotateY(" + q.right.toFixed(2) + "deg)";
+        r.style.setProperty("--jrn-s", q.shadeRight.toFixed(3));
+      }
+    }
+  }, []);
+
+  const frameRef = useRef<(t: number) => void>(() => {});
+
+  const kick = useCallback(() => {
+    if (!raf.current)
+      raf.current = requestAnimationFrame((t) => frameRef.current(t));
+  }, []);
+
+  /* Boucle rAF — déclarée DANS l'effet (closure locale, pas
+     d'auto-référence) : tween de tour + peinture ; la boucle
+     s'arrête quand le tween est terminé, repart au prochain go(). */
+  useEffect(() => {
+    const frame = (t: number) => {
+      raf.current = 0;
+      const tw = tween.current;
+      if (tw) {
+        const k = tw.dur > 0 ? clamp((t - tw.t0) / tw.dur, 0, 1) : 1;
+        pos.current = tw.from + (tw.to - tw.from) * tw.ease(k);
+        if (k >= 1) tween.current = null;
+      }
+      paint();
+      if (tween.current) raf.current = requestAnimationFrame(frame);
+    };
+    frameRef.current = frame;
+    return () => {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+    };
+  }, [paint]);
+
+  const go = useCallback(
+    (to: number, ease = easeInOut) => {
+      const next = clamp(to, 0, Math.max(0, n - 1));
+      if (next !== target.current) {
+        target.current = next;
+        setIndex(next);
+        onIndexRef.current?.(next);
+      }
+      const dur = reducedRef.current ? 0 : durationFor(Math.abs(next - pos.current));
+      tween.current = { from: pos.current, to: next, t0: performance.now(), dur, ease };
+      kick();
+    },
+    [n, kick],
+  );
+
+  /* Reduced motion : détection + suivi. */
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => {
+      reducedRef.current = mq.matches;
+    };
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  /* Dimensions : mesurées une fois par resize (ResizeObserver) et
+     cachées — la boucle de peinture ne mesure jamais. */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const root = rootRef.current;
+    if (!stage || !root) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width: sw, height: sh } = entry.contentRect;
+      const w = spreadWidth(sw, sh);
+      width.current = w;
+      root.style.setProperty("--jrn-w", w + "px");
+      root.style.setProperty("--jrn-h", Math.round(w / spreadAspect(sw, sh)) + "px");
+      paint();
+    });
+    ro.observe(stage);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+    };
+  }, [paint]);
+
+  useEffect(() => {
+    if (pos.current > n - 1) {
+      /* Correction d'index APRÈS le rendu (rAF — jamais de setState
+         synchrone dans le corps de l'effet, règle react-hooks). */
+      const id = requestAnimationFrame(() => go(n - 1));
+      return () => cancelAnimationFrame(id);
+    }
+    paint();
+  }, [n, go, paint]);
+
+  /* Lecture automatique jusqu'au premier toucher ; pause hors écran
+     et dans un onglet caché (comportement d'origine restauré). */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!autoPlay || reducedRef.current || n < 2 || !root) return;
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+    });
+    io.observe(root);
+    const id = window.setInterval(() => {
+      if (touched.current || !visible || document.hidden || drag.current) return;
+      go(target.current >= n - 1 ? 0 : target.current + 1);
+    }, autoPlay);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+    };
+  }, [autoPlay, n, go]);
+
+  const stop = () => {
+    touched.current = true;
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, moved: false };
+    if (e.button !== 0 || n < 1) return;
+    stop();
+    tween.current = null;
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      from: pos.current,
+      lastX: e.clientX,
+      lastT: e.timeStamp,
+      v: 0,
+      moved: false,
+    };
   };
+
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d || d.moved) return;
+    const w = width.current;
+    if (!d || d.id !== e.pointerId || !w) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) >= SWIPE_MIN) {
+    if (!d.moved && Math.abs(dx) > 6) {
       d.moved = true;
-      go(index + (dx < 0 ? 1 : -1));
+      setDragging(true);
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* ignoré */
+      }
     }
+    if (!d.moved) return;
+    const dt = Math.max(1, e.timeStamp - d.lastT);
+    d.v =
+      d.v * 0.6 +
+      (-(e.clientX - d.lastX) / (w * 0.42) / (dt / 1000)) * 0.4;
+    d.lastX = e.clientX;
+    d.lastT = e.timeStamp;
+    pos.current = clamp(d.from - dx / (w * 0.42), -0.3, n - 0.7);
+    kick();
   };
-  const onPointerUp = () => {
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
     drag.current = null;
+    setDragging(false);
+    if (d.moved) {
+      go(settle(pos.current, d.v, n), easeOut);
+      return;
+    }
+    /* Simple clic : côté gauche de la scène → double page précédente,
+       sinon la plus proche du clic devient la double page ouverte. */
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (e.clientX - rect.left < rect.width * 0.22) {
+      go(target.current - 1);
+      return;
+    }
+    if (rect.right - e.clientX < rect.width * 0.22) {
+      go(target.current + 1);
+      return;
+    }
+    const hit = (e.target as HTMLElement).closest("[data-i]");
+    const i = hit ? Number(hit.getAttribute("data-i")) : target.current;
+    go(i);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowRight") {
-      go(index + 1);
-      e.preventDefault();
-    } else if (e.key === "ArrowLeft") {
-      go(index - 1);
-      e.preventDefault();
-    } else if (e.key === "Home") {
-      go(0);
-      e.preventDefault();
-    } else if (e.key === "End") {
-      go(n - 1);
-      e.preventDefault();
-    }
+    const map: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      PageDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1,
+      PageUp: -1,
+    };
+    if (e.target !== e.currentTarget) return;
+    if (e.key in map) go(target.current + map[e.key]);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(n - 1);
+    else return;
+    e.preventDefault();
+    stop();
   };
+
+  /* Molette horizontale (trackpads) : tourne les pages ; la molette
+     verticale continue de défiler la page. */
+  const wheel = useRef({ acc: 0, at: 0 });
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const w = wheel.current;
+      w.acc += e.deltaX;
+      if (Math.abs(w.acc) < 40 || e.timeStamp - w.at < 320) return;
+      touched.current = true;
+      w.at = e.timeStamp;
+      go(target.current + (w.acc > 0 ? 1 : -1));
+      w.acc = 0;
+    };
+    stage.addEventListener("wheel", onWheel, { passive: true });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, [go]);
 
   return (
     <div
-      className={className}
+      ref={rootRef}
+      className={"jrn-root jrn-plain" + (className ? " " + className : "")}
+      style={{ height }}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
       aria-label="Les méthodes essayées avant ce programme"
       onKeyDown={onKeyDown}
     >
-      {/* Piste des quatre cartes — une carte à la fois, glissée en
-          continu ; la carte visible fait TOUTE la largeur du conteneur
-          (≈ 3-4× la surface d'une page de l'ancien journal —
-          instruction : « augmente la taille de trois ou quatre fois »). */}
+      {/* TASK 113 : PAS de bloc de titre (jrn-head supprimé —
+          instruction : « supprime le titre journal etc. »), PAS de
+          fond bleu nuit ni de sol projeté (jrn-floor supprimé —
+          instruction : « supprime l'arrière-fond bleu qui est
+          derrière »). Ne restent que LA SCÈNE et la BARRE de
+          navigation — le design des cartes restauré. */}
       <div
-        className="overflow-hidden rounded-[12px] [touch-action:pan-y]"
+        ref={stageRef}
+        className="jrn-stage"
+        data-drag={dragging ? "" : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <div
-          className="flex w-full transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{ transform: `translateX(-${index * 100}%)` }}
-        >
-          {cards.map((carte) => (
-            <figure
-              key={carte.eyebrow}
-              /* Carte ÉNORMÉE (Task 111) : min-h 26rem mobile /
-                 34rem desktop — l'ancienne grille 2×2 portait
-                 21/23/24rem par carte, l'ancien journal ~une demi
-                 page. Le style du texte overlay est l'IDENTIQUE de la
-                 présentation d'origine. */
-              className="group relative flex min-h-[26rem] w-full shrink-0 flex-col justify-end overflow-hidden rounded-[12px] lg:min-h-[34rem]"
-              aria-hidden={cards[index] !== carte}
-            >
-              <ResponsiveImage
-                src={carte.image}
-                alt={carte.alt}
-                fill
-                sizes="(max-width: 1279px) 92vw, 1152px"
-                className="img-zoom object-cover"
-              />
-              {/* Voile dégradé — EXACTEMENT celui d'origine des
-                  quatre cartes (lisibilité du texte sur l'image). */}
+        <div className="jrn-view">
+          <div className="jrn-scene">
+            {spreads.map((s, i) => (
               <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/10"
-              />
-              {/* Texte overlay — style d'origine repris à
-                  l'identique : Eyebrow blanc/80, t-h3 blanc mt-2,
-                  corps 0.9375rem blanc/90 mt-2.5, ombre portée ;
-                  sur la carte pleine largeur le bloc garde une
-                  longueur de ligne lisible (max-w-[42rem]). */}
-              <figcaption className="relative p-6 [text-shadow:0_1px_12px_rgba(0,0,0,0.5)] md:p-7 lg:p-10">
-                <div className="max-w-[42rem]">
-                  <Eyebrow className="text-white/80">{carte.eyebrow}</Eyebrow>
-                  <h3 className="t-h3 mt-2 text-white">{carte.titre}</h3>
-                  <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-white/90">
-                    {carte.texte}
-                  </p>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
+                key={s.id ?? i}
+                ref={(el) => {
+                  items.current[i] = el;
+                }}
+                className="jrn-item"
+                data-i={i}
+                role="group"
+                aria-roledescription="double page"
+                aria-label={s.eyebrow + ", " + (i + 1) + " sur " + n}
+                aria-hidden={i !== index}
+              >
+                {s.alt ? <span className="jrn-sr">{s.alt}</span> : null}
+                {(["l", "r"] as const).map((side, k) => (
+                  <div
+                    key={side}
+                    ref={(el) => {
+                      pages.current[i * 2 + k] = el;
+                    }}
+                    className="jrn-page"
+                    data-side={side}
+                  >
+                    <Sheet spread={s} />
+                    <div className="jrn-gutter" />
+                    <div className="jrn-shade" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* EN BAS DES QUATRE (instruction) : les deux boutons de
-          navigation + la numérotation — boutons carrés à bordure,
-          chevrons SVG, compteur « 01 / 04 » tabulaire. */}
-      <div className="mt-6 flex items-center justify-center gap-4 lg:mt-8">
+      {/* Les DEUX BOUTONS DE NAVIGATION + la numérotation « 1 / 4 »
+          (instruction Task 111 conservée, design d'origine du journal). */}
+      <div className="jrn-bar">
         <button
           type="button"
-          onClick={() => go(index - 1)}
+          className="jrn-btn"
           aria-label="Méthode précédente"
-          className="flex h-12 w-12 items-center justify-center rounded-[12px] border-2 border-grey-line bg-white text-black transition-colors duration-200 hover:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-button/60 focus-visible:ring-offset-2"
+          onClick={() => {
+            stop();
+            go(target.current - 1);
+          }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-6 w-6"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>
-        <p
-          aria-live="polite"
-          className="min-w-[4.5rem] text-center text-sm font-semibold tabular-nums tracking-[0.08em] text-black"
-        >
-          {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+        <p className="jrn-count" aria-live="polite">
+          {index + 1} / {n}
         </p>
         <button
           type="button"
-          onClick={() => go(index + 1)}
+          className="jrn-btn"
           aria-label="Méthode suivante"
-          className="flex h-12 w-12 items-center justify-center rounded-[12px] border-2 border-grey-line bg-white text-black transition-colors duration-200 hover:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-button/60 focus-visible:ring-offset-2"
+          onClick={() => {
+            stop();
+            go(target.current + 1);
+          }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-6 w-6"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
           </svg>
         </button>
       </div>
 
-      <p className="sr-only" aria-live="polite">
-        {cards[index]
-          ? cards[index].eyebrow + ", carte " + (index + 1) + " sur " + n
+      <p className="jrn-sr" aria-live="polite">
+        {spreads[index]
+          ? spreads[index].eyebrow + ", " + (index + 1) + " sur " + n
           : ""}
       </p>
     </div>

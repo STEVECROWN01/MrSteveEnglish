@@ -1749,3 +1749,370 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 
+
+/* ============================================================
+ * TASK 113 (instruction propriétaire) — RESTAURATION DU DESIGN DU
+ * JOURNAL « Pourquoi ça ne marchait pas avant » SANS ses habits de
+ * scène : « supprime l'arrière-fond bleu qui est derrière, ainsi que
+ * le titre journal, etc., et maintiens le style des cartes… ramène
+ * ça à son état ». Racine TRANSPARENTE (.jrn-plain) posée sur la
+ * section blanche du site, texte sombre — le reste du design du
+ * journal (pages crème #efebe3, pliage 3D, notes papier #f6f1e6 en
+ * Fraunces italique, boutons + compteur) est REPRIS À L'IDENTIQUE
+ * de la Task 109. Pas de jrn-head (titre supprimé), pas de jrn-floor
+ * (sol bleu supprimé).
+ * ============================================================ */
+.jrn-root {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 12px;
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.jrn-plain {
+  background: transparent; /* TASK 113 : plus de scène bleu nuit */
+  color: #272a3f;
+}
+.jrn-root:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(39, 42, 63, 0.45);
+}
+.jrn-stage {
+  position: relative;
+  /* TASK 113 : sans le bloc de titre au-dessus, la scène colle au
+     flux de la section (l'ancien margin-top compensait le head). */
+  margin-top: clamp(4px, 1.5cqi, 16px);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.jrn-stage[data-drag] {
+  cursor: grabbing;
+}
+.jrn-view {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--jrn-w) * 2.3);
+  perspective-origin: 50% 46%;
+}
+.jrn-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.jrn-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  visibility: hidden;
+}
+.jrn-page {
+  position: absolute;
+  top: calc(var(--jrn-h) * -0.5);
+  width: calc(var(--jrn-w) * 0.5);
+  height: var(--jrn-h);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #efebe3;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+.jrn-page[data-side="l"] {
+  left: calc(var(--jrn-w) * -0.5);
+  transform-origin: 100% 50%;
+  border-radius:
+    calc(var(--jrn-w) * 0.034) 0 0 calc(var(--jrn-w) * 0.034);
+}
+.jrn-page[data-side="r"] {
+  left: 0;
+  transform-origin: 0 50%;
+  border-radius:
+    0 calc(var(--jrn-w) * 0.034) calc(var(--jrn-w) * 0.034) 0;
+}
+.jrn-sheet {
+  position: absolute;
+  top: 0;
+  width: var(--jrn-w);
+  height: var(--jrn-h);
+  pointer-events: none;
+}
+.jrn-page[data-side="l"] > .jrn-sheet {
+  left: 0;
+}
+.jrn-page[data-side="r"] > .jrn-sheet {
+  left: calc(var(--jrn-w) * -0.5);
+}
+.jrn-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  display: block;
+}
+.jrn-gutter {
+  position: absolute;
+  inset: 0;
+}
+.jrn-page[data-side="l"] .jrn-gutter {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 82%,
+    rgba(20, 18, 30, 0.08) 93%,
+    rgba(20, 18, 30, 0.26)
+  );
+}
+.jrn-page[data-side="r"] .jrn-gutter {
+  background: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0) 82%,
+    rgba(20, 18, 30, 0.08) 93%,
+    rgba(20, 18, 30, 0.26)
+  );
+}
+.jrn-shade {
+  position: absolute;
+  inset: 0;
+  background: #141729;
+  opacity: var(--jrn-s, 0);
+}
+.jrn-note {
+  position: absolute;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  color: #272a3f;
+}
+.jrn-note[data-style="card"] {
+  background: #f6f1e6;
+  padding: 0.7em 0.85em 0.8em;
+  box-shadow: 0 0.3em 0.9em rgba(18, 16, 30, 0.25);
+  clip-path: polygon(
+    0 3%, 7% 0, 18% 2%, 31% 0, 46% 2%, 60% 0, 74% 2%, 88% 0, 100% 2%,
+    99% 100%, 84% 98%, 69% 100%, 52% 98%, 37% 100%, 21% 98%, 6% 100%, 1% 97%
+  );
+}
+.jrn-note b {
+  display: block;
+  font-weight: 600;
+  font-size: calc(var(--jrn-w) * 0.045);
+  margin-bottom: 0.12em;
+}
+.jrn-note span {
+  display: block;
+  font-size: calc(var(--jrn-w) * 0.03);
+  line-height: 1.25;
+}
+.jrn-note[data-size="sm"] b {
+  font-size: calc(var(--jrn-w) * 0.036);
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.jrn-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 1.6cqi, 20px);
+  padding: clamp(14px, 1.8cqi, 28px) 0 clamp(10px, 1.4cqi, 22px);
+  position: relative;
+  z-index: 2;
+}
+.jrn-btn {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 3.6cqi, 52px);
+  height: clamp(40px, 3.6cqi, 52px);
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: #262a40;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(10, 12, 28, 0.28);
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.jrn-btn:hover {
+  transform: translateY(-2px);
+}
+.jrn-btn:active {
+  transform: scale(0.94);
+}
+.jrn-btn svg {
+  width: 44%;
+  height: 44%;
+}
+.jrn-btn:focus-visible {
+  outline: 2px solid #272a3f;
+  outline-offset: 3px;
+}
+.jrn-count {
+  margin: 0;
+  font-size: clamp(11px, 1.2cqi, 14px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+  min-width: 4.5em;
+  text-align: center;
+  color: inherit;
+}
+.jrn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============================================================
+ * TASK 113 — BOUTON PREUVE : « le bouton doit avoir un balayage
+ * lumineux PAR DÉFAUT. Mais lorsqu'on survole le bouton, le bouton
+ * doit devenir TRANSPARENT avec le TEXTE NOIR. » Fond noir + texte
+ * blanc + reflet périodique (même mécanique que .btn-primary::after,
+ * clé btn-shine-loop réutilisée) ; au survol : fond transparent,
+ * texte noir.
+ * ============================================================ */
+.btn-preuve {
+  position: relative;
+  overflow: hidden;
+  background: #000000;
+  border: 1.5px solid #000000;
+  color: #ffffff;
+}
+.btn-preuve:hover {
+  background: transparent;
+  border-color: #000000;
+  color: #000000;
+  transform: translateY(-2px);
+}
+.btn-preuve:active {
+  transform: translateY(0);
+}
+.btn-preuve::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.28) 34%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.28) 66%,
+    transparent 85%
+  );
+  transform: translateX(-150%) skewX(-14deg);
+  pointer-events: none;
+  animation: btn-shine-loop 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* ============================================================
+ * TASK 113 — BALAYAGE LUMINEUX DU BOUTON BLANC de la bande rouge
+ * (« tous les CTA doivent avoir des effets de balayage lumineux ») :
+ * sur fond blanc, la mêche lumineuse se teinte légèrement de rouge
+ * (lisible sur blanc, cohérente avec la bande rouge qui la porte).
+ * ============================================================ */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 26, 26, 0.12) 34%,
+    rgba(255, 26, 26, 0.22) 50%,
+    rgba(255, 26, 26, 0.12) 66%,
+    transparent 85%
+  );
+  transform: translateX(-150%) skewX(-14deg);
+  pointer-events: none;
+  animation: btn-shine-loop 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-preuve::after,
+  .btn-sweep::after {
+    display: none;
+  }
+}
+
+/* ============================================================
+ * TASK 113 — ANNEAU « CE QUI EST INCLUS » : LA CARTE DE DEVANT
+ * passe en EFFET GLACE / VERRE TRANSPARENT (« la carte qui est
+ * devant doit toujours avoir des effets glace, verre transparent »),
+ * et AU SURVOL : effets NÉON (« rouge, bleu, dégradé ») — anneau
+ * dégradé rouge→bleu, lueurs rouges et bleues, teintes néon à
+ * l'intérieur de la carte.
+ * ============================================================ */
+.glass-card-front {
+  background-color: rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(9px) saturate(1.25);
+  backdrop-filter: blur(9px) saturate(1.25);
+  box-shadow:
+    0 18px 50px -18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 0 26px rgba(255, 255, 255, 0.28);
+}
+.neon-card::before {
+  /* Anneau néon DÉGRADÉ rouge → violet → bleu (masque content-box :
+     seul le pourtour est peint, coins arrondis conservés). */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #ff1a1a, #7b2ff7 50%, #3b48e4);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.neon-card::after {
+  /* Teintes néon À L'INTÉRIEUR de la carte : rouge en haut-gauche,
+     bleu en bas-droite. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(130% 90% at 12% 0%, rgba(255, 26, 26, 0.16), transparent 55%),
+    radial-gradient(130% 90% at 88% 100%, rgba(59, 72, 228, 0.16), transparent 55%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.neon-card:hover::before,
+.neon-card:hover::after {
+  opacity: 1;
+}
+.neon-card:hover {
+  border-color: rgba(255, 26, 26, 0.6);
+  box-shadow:
+    0 0 20px rgba(255, 26, 26, 0.38),
+    0 0 44px rgba(59, 72, 228, 0.30),
+    0 18px 50px -18px rgba(0, 0, 0, 0.35);
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * GALERIE CIRCULAIRE 3D — « CE QUI EST INCLUS » (TASK 109 —
@@ -31,6 +32,17 @@ import React, { useEffect, useRef, useState } from "react";
  *  - TAILLE DES CARTES LÉGÈREMENT RÉDUITE (instruction : « réduis
  *    légèrement la taille des cartes circulaires ») : 230×300 →
  *    205×272 px à partir de 640 px, 190×260 → 172×238 px en dessous.
+ *
+ * TASK 113 (instruction propriétaire) — LA CARTE DE DEVANT PASSE EN
+ *   EFFET GLACE + NÉON AU SURVOL : « la carte qui est devant doit
+ *   toujours avoir des effets glace, verre transparent… et lorsqu'on
+ *   survole, on doit avoir des effets néon dedans… néon, rouge, bleu,
+ *   dégradé ». La carte qui fait face au visiteur (index actif tiré de
+ *   la rotation) se transforme en VERRE (fond translucide + flou d'arrière-plan
+ *   + liseré lumineux) avec une transition douce ; au survol de
+ *   n'importe quelle carte : anneau néon DÉGRADÉ ROUGE→BLEU + lueurs
+ *   rouges et bleues + teintes néon à l'intérieur (classes .glass-card-front
+ *   et .neon-card dans globals.css).
  *
  * ADAPTATION au site (modèle d'origine 21st.dev, réécrit pour le
  * design system du projet) : Tailwind/tokens du site — numéro
@@ -68,6 +80,11 @@ export function CircularGallery({
   const ringRef = useRef<HTMLDivElement>(null);
   const rotation = useRef(0);
   const [geom, setGeom] = useState<Geom>(DESK);
+  /* TASK 113 : index de la CARTE DE DEVANT (face au visiteur) — tiré de
+   *  la rotation pilotée par le défilement ; SEUL le changement de
+   * valeur déclenche un re-render (React ignore les setState identiques),
+   * donc le re-render ne coûte qu'un changement de carte. */
+  const [front, setFront] = useState(0);
 
   const n = items.length;
   const anglePer = n > 0 ? 360 / n : 360;
@@ -97,6 +114,11 @@ export function CircularGallery({
         const progress = clamp(-rect.top / extra, 0, 1);
         rotation.current = -progress * (n - 1) * anglePer;
         paint();
+        /* TASK 113 : carte de devant = la plus proche de l'angle zéro
+           (rotation −i×anglePer met la carte i en face). */
+        setFront(
+          clamp(Math.round(-rotation.current / anglePer), 0, n - 1),
+        );
       });
     };
     update();
@@ -146,8 +168,18 @@ export function CircularGallery({
           >
             {/* TASK 111 : carte en EFFET TRANSPARENT avec des BORDS
                 ARRONDIS — et TOUJOURS PLEINEMENT OPAQUE (plus aucun
-                fondu/flou : la lisibilité est garantie en défilement). */}
-            <div className="flex h-full w-full flex-col rounded-[14px] border border-grey-line bg-white/55 p-5 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.35)]">
+                fondu/flou : la lisibilité est garantie en défilement).
+                TASK 113 : la carte DE DEVANT (i === front) se transforme
+                en EFFET GLACE/VERRE (.glass-card-front — translucide,
+                flou d'arrière-plan, liseré lumineux) ; au SURVOL de
+                n'importe quelle carte : anneau néon DÉGRADÉ ROUGE→BLEU
+                + lueurs + teintes néon à l'intérieur (.neon-card). */}
+            <div
+              className={cn(
+                "neon-card relative flex h-full w-full flex-col rounded-[14px] border border-grey-line bg-white/55 p-5 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.35)] transition-[background-color,border-color,box-shadow] duration-500",
+                i === front && "glass-card-front",
+              )}
+            >
               <div className="flex items-start justify-between gap-2">
                 <span className="font-display text-[1.75rem] font-medium leading-none text-black/50">
                   {item.num}

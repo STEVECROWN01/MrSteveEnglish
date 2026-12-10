@@ -7,7 +7,7 @@ import { useInView, usePrefersReducedMotion } from "@/lib/motion";
 import { CTA_LABELS, OFFRE } from "@/lib/site";
 import { INCLUS, VALUE_STACK } from "@/lib/inclusions";
 import { Container, Eyebrow, Prose, Section } from "../layout-primitives";
-import { CtaButton, SecondaryLink } from "../buttons";
+import { CtaButton } from "../buttons";
 import { IconCheck, IconCross } from "../icons";
 import { Reveal } from "../reveal";
 import { CountUp } from "../count-up";
@@ -22,9 +22,8 @@ import {
   type TemoignageItem,
 } from "../stagger-testimonials";
 import { CircularGallery } from "../circular-gallery";
-import {
-  MethodesCarousel,
-  type MethodeCard,
+import MethodesJournal, {
+  type MethodeSpread,
 } from "../methodes-carousel";
 import { PRODUIT, trackPixelWithCAPI, pixelEventId } from "@/lib/meta-pixel";
 
@@ -965,18 +964,28 @@ function Solution() {
               </p>
 
               {/* Chiffre clé — noir pur sur fond blanc, jamais en rouge (DA §5) */}
-              <div className="mt-10 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-grey-line pt-8">
-                <Reveal as="p" variant="pop" delay={180} className="t-stat text-black">
-                  <CountUp value={98} />
-                  <span className="t-stat-unit"> %</span>
-                </Reveal>
-                <p className="max-w-[22rem] text-[0.9375rem] leading-snug text-grey-mid">
-                  {/* TASK 107 (instruction propriétaire) : « commencent
-                      à s'exprimer » — même formulation que la partie
-                      Preuve. */}
-                  de mes débutants absolus commencent à s&apos;exprimer
-                  après un mois de coaching
-                </p>
+              {/* TASK 113 (instruction propriétaire) : à la DROITE du
+                  texte « 98 % de mes débutants absolus commencent à
+                  s'exprimer après un mois de coaching », un bouton
+                  CTA « S'inscrire » TOTALEMENT À DROITE, dans l'angle
+                  inférieur droit de la carte. */}
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-grey-line pt-8">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                  <Reveal as="p" variant="pop" delay={180} className="t-stat text-black">
+                    <CountUp value={98} />
+                    <span className="t-stat-unit"> %</span>
+                  </Reveal>
+                  <p className="max-w-[22rem] text-[0.9375rem] leading-snug text-grey-mid">
+                    {/* TASK 107 (instruction propriétaire) : « commencent
+                        à s'exprimer » — même formulation que la partie
+                        Preuve. */}
+                    de mes débutants absolus commencent à s&apos;exprimer
+                    après un mois de coaching
+                  </p>
+                </div>
+                <span data-wa-cta className="inline-flex shrink-0">
+                  <CtaButton href="/inscription">S&apos;inscrire</CtaButton>
+                </span>
               </div>
             </div>
           </Reveal>
@@ -1042,20 +1051,26 @@ const ANCIENNES_METHODES = [
   },
 ];
 
-/* TASK 111 (instruction propriétaire) : PLUS DE JOURNAL — « on n'a
-   pas besoin du titre “Journal des méthodes essayées” avec la mention
-   huit pages… on n'a pas besoin d'un plan pour ça. On veut juste
-   simplement les quatre [cartes] animées, après le sous-titre, avec
-   en bas les deux boutons de navigation et la numérotation » — les
-   quatre méthodes partent en GRANDES CARTES (une à la fois, style de
-   texte overlay d'origine repris à l'identique) dans le composant
-   methodes-carousel. */
-const QUATRE_METHODES: MethodeCard[] = ANCIENNES_METHODES.map((carte) => ({
+/* TASK 113 (instruction propriétaire) : « On avait bien le design des
+   cartes, très bien. Comme le design du journal… je t'avais dit de
+   simplement supprimer l'arrière-fond bleu qui est derrière, ainsi
+   que le titre journal, etc., et de maintenir le style des cartes…
+   ramène ça à son état. » — les quatre méthodes redeviennent les
+   DOUBLES PAGES DU JOURNAL (photo sur toute la double page + trois
+   notes papier : eyebrow sans-serif, titre manuscrit, texte long),
+   SANS la scène bleu nuit ni le bloc de titre. */
+const JOURNAL_SPREADS: MethodeSpread[] = ANCIENNES_METHODES.map((carte) => ({
+  id: carte.eyebrow,
   image: carte.image,
   alt: carte.alt,
   eyebrow: carte.eyebrow,
   titre: carte.titre,
   texte: carte.texte,
+  notes: [
+    { x: 7, y: 12, w: 28, rotate: -2, title: carte.eyebrow, size: "sm" },
+    { x: 52, y: 8, w: 40, rotate: 1.5, title: carte.titre },
+    { x: 51, y: 40, w: 43, rotate: -1, body: carte.texte },
+  ],
 }));
 
 function PourquoiCaMarchaitPas() {
@@ -1083,14 +1098,18 @@ function PourquoiCaMarchaitPas() {
           </Prose>
         </Reveal>
 
-        {/* TASK 111 (instruction propriétaire) : le JOURNAL (titre
-            « Journal des méthodes essayées » + mention « 08 pages » +
-            artefact livre 3D) est SUPPRIMÉ — juste les QUATRE CARTES
-            ÉNORMES après le sous-titre (style de texte overlay
-            d'origine), et en bas les deux boutons de navigation
-            avec la numérotation (composant methodes-carousel). */}
+        {/* TASK 113 (instruction propriétaire : « ramène ça à son
+            état ») : RESTAURATION DU DESIGN DU JOURNAL — les quatre
+            cartes du journal (pages crème, notes papier, pliage 3D)
+            SANS le fond bleu de scène et SANS le bloc de titre
+            « Journal des méthodes essayées / 08 pages » ; en bas les
+            deux boutons de navigation + la numérotation 1/4. */}
         <Reveal variant="zoom" className="mt-10 lg:mt-14">
-          <MethodesCarousel cards={QUATRE_METHODES} />
+          <MethodesJournal
+            spreads={JOURNAL_SPREADS}
+            height="min(66svh, 620px)"
+            className="mx-auto"
+          />
         </Reveal>
       </Container>
     </Section>
@@ -1349,7 +1368,9 @@ function CeQueTuAchetes() {
       <Container>
         <Reveal>
           <Prose className="mx-auto max-w-[46rem] text-center">
-            <Eyebrow>Ce que tu achètes vraiment</Eyebrow>
+            {/* TASK 113 (instruction propriétaire) : « Ce que tu
+                achètes vraiment » → « Ce que tu OBTIENS vraiment ». */}
+            <Eyebrow>Ce que tu obtiens vraiment</Eyebrow>
             <h2 className="t-h2 mt-4 text-black">
               Tu n&apos;achètes pas 03 mois de cours d&apos;anglais.
             </h2>
@@ -1372,6 +1393,17 @@ function CeQueTuAchetes() {
             </Reveal>
           ))}
         </div>
+
+        {/* TASK 113 (instruction propriétaire) : « je veux que tu
+            ajoutes un CTA dans cette session également — bien stylé,
+            bien animé, avec effet de balayage lumineux, comme les
+            autres » : bouton CTA rouge standard (reflet périodique
+            .btn-primary::after), centré sous les axes. */}
+        <Reveal className="mt-10 text-center lg:mt-12">
+          <span data-wa-cta className="inline-flex">
+            <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
+          </span>
+        </Reveal>
       </Container>
     </Section>
   );
@@ -1458,11 +1490,17 @@ function Temoignages() {
           </Prose>
         </Reveal>
       </Container>
-      {/* TASK 109 : pile « stagger » PLEINE LARGEUR — la scène gris
-          très clair vit hors du conteneur, comme le modèle d’origine. */}
-      <Reveal variant="zoom" className="mt-10 lg:mt-14">
-        <StaggerTestimonials items={TEMOIGNAGES} />
-      </Reveal>
+      {/* TASK 113 (instruction propriétaire : « le témoignage ne peut
+          pas aller jusqu'au bord de l'écran de gauche à droite… ça doit
+          respecter le margin du site ») : la scène vit DÉSORMAIS DANS
+          LE CONTENEUR du site — les cartes s'arrêtent aux marges du
+          site (clippées par overflow-hidden au bord du conteneur) — et
+          les cartes sont plus petites (320/250 px côté composant). */}
+      <Container className="mt-10 lg:mt-14">
+        <Reveal variant="zoom">
+          <StaggerTestimonials items={TEMOIGNAGES} />
+        </Reveal>
+      </Container>
     </Section>
   );
 }
@@ -2063,20 +2101,18 @@ function Garantie() {
                 pas, tu ne perds pas ton investissement.
               </p>
               <div className="mt-auto pt-8">
-                {/* TASK 107 (instruction propriétaire) : le bouton de la
-                    partie Preuve est renommé « Rejoindre le programme »
-                    et mène à l&apos;inscription (la page Résultats est
-                    supprimée — les témoignages vivent sur l&apos;accueil).
-                    TASK 109 (instruction propriétaire) : le bouton passe
-                    au FOND NOIR PAR DÉFAUT (plus transparent) — mt-auto
-                    l’aligne en bas de la colonne, au même niveau que le
-                    bas du cadre Garantie (hauteurs égales). */}
-                <SecondaryLink
-                  href="/inscription"
-                  className="border-black bg-black text-white hover:bg-black hover:text-white"
-                >
-                  {CTA_LABELS.voirResultats}
-                </SecondaryLink>
+                {/* TASK 113 (instruction propriétaire) : le bouton de la
+                    partie Preuve devient « S&apos;inscrire maintenant » —
+                    FOND NOIR + BALAYAGE LUMINEUX PAR DÉFAUT (.btn-preuve),
+                    et au SURVOL il devient TRANSPARENT avec le TEXTE
+                    NOIR (instruction dictée) ; mt-auto l&apos;aligne en
+                    bas de la colonne, au même niveau que le bas du cadre
+                    Garantie (hauteurs égales). */}
+                <span data-wa-cta className="inline-flex">
+                  <Link href="/inscription" className="btn btn-preuve t-btn">
+                    {CTA_LABELS.voirResultats}
+                  </Link>
+                </span>
               </div>
             </Prose>
           </Reveal>

@@ -192,14 +192,16 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
 export const StaggerTestimonials: React.FC<{
   items: TemoignageItem[];
 }> = ({ items }) => {
-  const [cardSize, setCardSize] = useState(365);
-  /* TASK 111 : hauteur de SCÈNE compacte sur mobile et tablette —
-     l'espace entre les cartes et les deux boutons de navigation est
-     RÉDUIT DE MOITIÉ (ancienne scène fixe 600 px → 452 px sous 640 px
-     / 527 px de 640 à 767 px) afin que l'ENSEMBLE cartes + boutons
-     soit ENTIÈREMENT VISIBLE À L'ÉCRAN, sans devoir défiler pour
-     découvrir les boutons ; 600 px conservés ≥ 768 px. */
-  const [sceneH, setSceneH] = useState(600);
+  const [cardSize, setCardSize] = useState(320);
+  /* TASK 113 (instruction propriétaire : « les cartes de témoignage
+     sont trop trop trop grosses — réduis un peu la taille des cartes ») :
+     365 → 320 px desktop / 290 → 250 px mobile (−12/−14 %). La scène
+     vit désormais DANS LE CONTENEUR du site (home-page) — les cartes
+     respectent les marges gauche/droite du site et se CLIPENT au bord
+     du conteneur (« le témoignage ne peut pas aller jusqu'au bord de
+     l'écran… ça doit respecter le margin du site »), et la hauteur de
+     scène suit la nouvelle taille des cartes : 420/480/560 px. */
+  const [sceneH, setSceneH] = useState(560);
   const [list, setList] = useState<CardItem[]>(() =>
     items.map((t, i) => ({ ...t, key: i })),
   );
@@ -231,10 +233,11 @@ export const StaggerTestimonials: React.FC<{
     const updateSize = () => {
       const desktop = window.matchMedia("(min-width: 768px)").matches;
       const wide = window.matchMedia("(min-width: 640px)").matches;
-      setCardSize(wide ? 365 : 290);
-      /* TASK 111 : hauteur compacte mobile/tablette (boutons visibles
-         à l'écran avec les cartes) — 452/527/600 px. */
-      setSceneH(desktop ? 600 : wide ? 527 : 452);
+      /* TASK 113 : cartes réduites — 320 px (≥640) / 250 px (<640). */
+      setCardSize(wide ? 320 : 250);
+      /* TASK 113 : hauteurs de scène ajustées aux nouvelles cartes —
+         560 px desktop / 480 px tablette / 420 px mobile. */
+      setSceneH(desktop ? 560 : wide ? 480 : 420);
     };
 
     updateSize();
@@ -247,6 +250,11 @@ export const StaggerTestimonials: React.FC<{
       className="relative w-full overflow-hidden bg-muted/30"
       style={{ height: sceneH }}
     >
+      {/* TASK 113 (instruction propriétaire : « ça doit respecter le
+          margin du site… ça s'arrête au margin du site ») : la scène est
+          rendue DANS le conteneur de la page (home-page) — ses bords
+          suivent les marges du site, et overflow-hidden y CLIPPE les
+          cartes latérales exactement au margin. */}
       {list.map((testimonial, index) => {
         /* TASK 110-ter : (L−1)/2 pour un nombre impair — pile
            symétrique (−2/−1/0/+1/+2 à 5 cartes), la carte vedette

@@ -78,36 +78,48 @@ export const OFFRE = {
   sousCtaPrix: "Paiement sécurisé",
 } as const;
 
-/** Libellés des CTA (instruction propriétaire : ne pas multiplier les CTA
- *  différents — principalement « Je veux parler anglais avec confiance »,
- *  secondairement « Découvrir le programme »). Le CTA principal mène au
- *  formulaire d'inscription, le secondaire à la page Programme. */
+/** Libellés des CTA — TASK 113 (instruction propriétaire) : TERMINOLOGIE
+ *  « S'INSCRIRE » PARTOUT — « au lieu d'utiliser je veux rejoindre,
+ *  rejoindre, réserver, réserver, je veux parler, je préfère qu'on
+ *  utilise le terme s'inscrire ». Le bouton du formulaire d'inscription
+ *  GARDE son libellé actuel (instruction explicite). Tous les CTA
+ *  principaux mènent au formulaire d'inscription. */
 export const CTA_LABELS = {
-  hero: "Je veux parler anglais avec confiance",
+  /** TASK 113 (instruction propriétaire) : le bouton du HERO devient
+   *  « Je m'inscris maintenant » (dicté) — même libellé pour le CTA de
+   *  la section « Trois mois. Trois séances par semaine. Une
+   *  transformation. » (« Je m'inscris maintenant » ou « Je veux
+   *  m'inscrire maintenant » — premier libellé dicté retenu). */
+  hero: "Je m'inscris maintenant",
   decouvrir: "Découvrir le programme →",
   decouvrirCourt: "Découvrir le programme",
-  rejoindre: "Rejoindre le programme — 70 000 FCFA",
-  /** Task 50 (recommandation expert marketing) : libellé du CTA FINAL
-   *  de l'accueil, après le bloc de conversion « première cohorte ». */
-  rejoindreCohorte: "Rejoindre la cohorte — 70 000 FCFA →",
-  /** TASK 107 (instruction propriétaire) : bouton de la section
-   *  « Qui suis-je ? » — remplace « Découvrir mon parcours → » (la
-   *  page À propos est supprimée), mène au formulaire d'inscription. */
-  pourquoiMoi: "Rejoindre maintenant →",
-  /** TASK 107 (instruction propriétaire) : bouton de la partie Preuve
-   *  (la page Résultats est supprimée — le témoignage vit désormais
-   *  sur l'accueil) : « Rejoindre le programme → » vers l'inscription. */
-  voirResultats: "Rejoindre le programme →",
+  /** TASK 113 (instruction propriétaire) : carte « Prix de lancement » —
+   *  « corrige la portion “rejoindre le programme” en “s'inscrire
+   *  maintenant” » (le prix reste affiché à droite, inchangé). */
+  rejoindre: "S'inscrire maintenant — 70 000 FCFA",
+  /** TASK 113 (instruction propriétaire) : sous la carte « Le coût de
+   *  l'inaction » — « renomme ce bouton en s'inscrire maintenant au
+   *  lieu de rejoindre la cohorte » (prix inchangé). */
+  rejoindreCohorte: "S'inscrire maintenant — 70 000 FCFA →",
+  /** TASK 113 (instruction propriétaire) : bouton de la section
+   *  « Qui suis-je ? » — « s'inscrire maintenant au lieu de rejoindre
+   *  maintenant ». */
+  pourquoiMoi: "S'inscrire maintenant →",
+  /** TASK 113 (instruction propriétaire) : bouton de la partie Preuve —
+   *  « s'inscrire maintenant au lieu de rejoindre le programme » ; le
+   *  bouton (fond noir + balayage lumineux par défaut) devient
+   *  TRANSPARENT avec TEXTE NOIR au survol. */
+  voirResultats: "S'inscrire maintenant →",
   faq: "Pose-moi ta question →",
   /** Task 57 (instruction propriétaire) : libellé du bouton de
    *  soumission du formulaire d'inscription — l'action suivante
-   *  (le paiement) doit être parfaitement claire. Remplace « Rejoindre
-   *  le Programme » (Task 28). Renommé contact → inscription
-   *  (cohérence totale avec la page Inscription). */
+   *  (le paiement) doit être parfaitement claire. TASK 113 : le nom du
+   *  bouton du formulaire est CONSERVÉ (instruction explicite). */
   inscription: "Réserver ma place pour 70 000 FCFA",
-  /** TASK 107 (instruction propriétaire) : bouton de la bande rouge
-   *  d'annonce (header) — « Réserver ma place », vers /inscription. */
-  reserverPlace: "Réserver ma place",
+  /** TASK 113 (instruction propriétaire) : bouton de la bande rouge
+   *  d'annonce (header) ET du footer — « S'inscrire » (dicté : « sera
+   *  renommé en s'inscrire »), vers /inscription. */
+  reserverPlace: "S'inscrire",
 } as const;
 
 /* ============================================================
