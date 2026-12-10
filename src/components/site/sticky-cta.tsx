@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { CtaArrow } from "./buttons";
 
 /**
  * Barre CTA sticky mobile (DA §15) : présente sur Accueil (hero), Offres
@@ -101,18 +102,26 @@ export function StickyCTA({
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
+      {/* TASK 114 (instruction propriétaire) : « ajoute cette icône de
+          flèche à tous les CTA en rouge du site » — la barre mobile est
+          un CTA rouge : icône ↗ (CtaArrow) après le libellé. */}
       <div className="border-t border-grey-line bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-[12px]">
         {isPath ? (
-          <Link href={href} className="btn btn-primary t-btn w-full">
+          <Link
+            href={href}
+            className="btn btn-primary t-btn cta-with-arrow w-full"
+          >
             {label}
+            <CtaArrow />
           </Link>
         ) : (
           <a
             href={href}
             {...(isAnchor ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            className="btn btn-primary t-btn w-full"
+            className="btn btn-primary t-btn cta-with-arrow w-full"
           >
             {label}
+            <CtaArrow />
           </a>
         )}
       </div>

@@ -86,29 +86,47 @@ export const OFFRE = {
  *  principaux mènent au formulaire d'inscription. */
 export const CTA_LABELS = {
   /** TASK 113 (instruction propriétaire) : le bouton du HERO devient
-   *  « Je m'inscris maintenant » (dicté) — même libellé pour le CTA de
-   *  la section « Trois mois. Trois séances par semaine. Une
-   *  transformation. » (« Je m'inscris maintenant » ou « Je veux
-   *  m'inscrire maintenant » — premier libellé dicté retenu). */
-  hero: "Je m'inscris maintenant",
+   *  « Je m'inscris maintenant » (dicté).
+   *  TASK 114 (instruction propriétaire) : « renomme le CTA du hero en
+   *  “Je veux m'inscrire maintenant” » — libellé du HERO SEULEMENT ; les
+   *  deux CTA qui partageaient la clé (sections « Trois mois. Trois
+   *  séances par semaine. Une transformation. » et « Ce que tu obtiens
+   *  vraiment ») gardent « Je m'inscris maintenant » (clé accompagnement). */
+  hero: "Je veux m'inscrire maintenant",
+  /** TASK 114 : libellé des CTA rouges des sections « Trois mois. Trois
+   *  séances par semaine. Une transformation. » et « Ce que tu obtiens
+   *  vraiment » — inchangé (« Je m'inscris maintenant », Task 113). */
+  accompagnement: "Je m'inscris maintenant",
   decouvrir: "Découvrir le programme →",
   decouvrirCourt: "Découvrir le programme",
   /** TASK 113 (instruction propriétaire) : carte « Prix de lancement » —
    *  « corrige la portion “rejoindre le programme” en “s'inscrire
    *  maintenant” » (le prix reste affiché à droite, inchangé). */
   rejoindre: "S'inscrire maintenant — 70 000 FCFA",
-  /** TASK 113 (instruction propriétaire) : sous la carte « Le coût de
-   *  l'inaction » — « renomme ce bouton en s'inscrire maintenant au
-   *  lieu de rejoindre la cohorte » (prix inchangé). */
-  rejoindreCohorte: "S'inscrire maintenant — 70 000 FCFA →",
+  /** TASK 113 (instruction propriétaire) : bouton de la carte
+   *  « 10 places seulement » — « renomme ce bouton en s'inscrire
+   *  maintenant au lieu de rejoindre la cohorte » (prix inchangé).
+   *  TASK 112 (instruction propriétaire) : le bouton vit désormais SUR
+   *  la carte « 10 places seulement » — plus étroit sur téléphone, le
+   *  libellé passe sur deux lignes ; espaces INSÉCABLES dans
+   *  « 70 000 FCFA » pour que le montant ne soit jamais coupé entre
+   *  « 70 » et « 000 » (le prix reste entier sur sa ligne).
+   *  TASK 114 (instruction propriétaire) : la flèche « → » du libellé est
+   *  SUPPRIMÉE — tous les CTA rouges portent désormais l'icône ↗
+   *  (CtaArrow), une double flèche ferait doublon. */
+  rejoindreCohorte: "S'inscrire maintenant — 70\u00A0000\u00A0FCFA",
   /** TASK 113 (instruction propriétaire) : bouton de la section
    *  « Qui suis-je ? » — « s'inscrire maintenant au lieu de rejoindre
-   *  maintenant ». */
-  pourquoiMoi: "S'inscrire maintenant →",
+   *  maintenant ».
+   *  TASK 114 : flèche « → » du libellé supprimée, remplacée par l'icône
+   *  ↗ (CtaArrow). */
+  pourquoiMoi: "S'inscrire maintenant",
   /** TASK 113 (instruction propriétaire) : bouton de la partie Preuve —
    *  « s'inscrire maintenant au lieu de rejoindre le programme » ; le
    *  bouton (fond noir + balayage lumineux par défaut) devient
-   *  TRANSPARENT avec TEXTE NOIR au survol. */
+   *  TRANSPARENT avec TEXTE NOIR au survol. TASK 114 : bouton NOIR, pas
+   *  rouge — inchangé (l'icône ↗ est réservée aux CTA rouges + le bouton
+   *  blanc de la bande rouge). */
   voirResultats: "S'inscrire maintenant →",
   faq: "Pose-moi ta question →",
   /** Task 57 (instruction propriétaire) : libellé du bouton de

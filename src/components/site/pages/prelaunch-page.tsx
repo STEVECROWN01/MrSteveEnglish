@@ -12,6 +12,7 @@ import {
 import { Container, Eyebrow, Prose } from "../layout-primitives";
 import { Reveal } from "../reveal";
 import { StickyCTA } from "../sticky-cta";
+import { CtaArrow } from "../buttons";
 import { ScrollTopButton } from "../scroll-top-button";
 import { ResponsiveImage } from "../responsive-image";
 import { FaqAccordion } from "../faq-accordion";
@@ -140,7 +141,10 @@ function YouTubeIconPrelaunch() {
  *  (Maketou ou repli WhatsApp), avec événement Meta InitiateCheckout
  *  (produit pre-launch, 15 000 XOF) au clic. `data-wa-cta` :
  *  la barre sticky mobile n'apparaît que quand aucun CTA in-page
- *  n'est visible (règle DA §18 conservée). */
+ *  n'est visible (règle DA §18 conservée).
+ *  TASK 114 (instruction propriétaire) : « ajoute cette icône de flèche
+ *  à tous les CTA en rouge du site » — icône ↗ (CtaArrow) après le
+ *  libellé, animée au survol. */
 function CtaOffre({ label, className }: { label: string; className?: string }) {
   return (
     <a
@@ -163,9 +167,10 @@ function CtaOffre({ label, className }: { label: string; className?: string }) {
         );
       }}
       data-wa-cta
-      className={cn("btn btn-primary t-btn", className)}
+      className={cn("btn btn-primary t-btn cta-with-arrow", className)}
     >
       {label}
+      <CtaArrow />
     </a>
   );
 }

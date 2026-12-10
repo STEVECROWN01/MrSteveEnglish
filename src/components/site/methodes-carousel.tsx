@@ -32,36 +32,76 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  * un bord, molette horizontale (trackpads), flèches clavier, écran
  * tactile. Perf : peinture par requestAnimationFrame (aucun re-render
  * par image), dimensions mesurées une fois par resize (ResizeObserver).
+ *
+ * TASK 114 (instruction propriétaire) — DEUX RETOURS SUR CETTE SECTION :
+ *  1. « les textes qui sont affichés sous forme de papier déchiré sur
+ *     les cartes, je ne veux pas… je veux qu'ils soient affichés sur
+ *     ces cartes comme ils l'étaient avant » → les NOTES PAPIER sont
+ *     SUPPRIMÉES : eyebrow, titre et texte sont affichés DIRECTEMENT
+ *     SUR LA CARTE (couche .jrn-overlay : voile dégradé noir sur le bas
+ *     de l'image, texte blanc), la présentation d'origine des quatre
+ *     cartes d'avant le journal (Task 111). Les doubles pages, le
+ *     pliage 3D, la photo pleine page, les boutons et le compteur sont
+ *     conservés.
+ *  2. « augmente la taille du groupe des quatre… Augmente la taille de
+ *     moitié » → +50 % partout où l'écran le permet : part de largeur
+ *     54 % → 81 % ( téléphone : 84 % → 96 %), plafond 980 → 1470 px,
+ *     hauteur d'écran disponible 66svh/620px → 99svh/930px. La hauteur
+ *     de la scène suit désormais la double page (plus de hauteur
+ *     imposée à la racine) : le journal reste ENTIER à l'écran.
  */
+
+/* — Taille (TASK 114 : × 1,5) — */
+/* Part de largeur de la double page dans la scène : 81 % sur grand
+ * écran (54 % × 1,5), 96 % sur téléphone (84 % × 1,5, borné par la
+ * largeur du conteneur du site). */
+const SPREAD_SHARE = 0.81;
+const SPREAD_SHARE_NARROW = 0.96;
+/* Plafond de largeur de la double page : 980 px × 1,5. */
+const SPREAD_MAX_W = 1470;
+/* Hauteur d'écran que le journal peut occuper : min(66svh, 620 px) ×
+ * 1,5 → min(99svh, 930 px). */
+const STAGE_MAX_H = 930;
+const STAGE_MAX_SVH = 0.99;
+/* TASK 114 : borne exacte du « +50 % » — la double page ne dépasse
+   JAMAIS 1,5 fois sa largeur d'avant, recalculée avec la règle d'origine
+   (54 % de la largeur de la scène, 84 % sur téléphone ; 90 % d'une scène
+   haute de min(66svh, 620 px) hors barre et marge ; 980 px au plus).
+   Sans cette borne, un grand écran autorisait ×1,6. */
+const PREV_SHARE = 0.54;
+const PREV_SHARE_NARROW = 0.84;
+const PREV_MAX_W = 980;
+const PREV_STAGE_MAX_H = 620;
+const PREV_STAGE_SVH = 0.66;
+const GROWTH = 1.5;
 
 /* — Pose (portée du journal d'origine) — */
 const OPEN = 5; /* léger V du dos du livre ouvert, degrés */
 const SIDE = 80; /* amplitude d'une page empilée sur le côté */
 const FOLD = 174; /* une page qui se replie sur sa voisine */
 
-function clamp(v: number, lo: number, hi: number) {
+function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
 /** Format d'une double page : 5:4 sur les grandes scènes, plus haute
- *  sur un téléphone portrait. */
+ *  sur un téléphone portrait (format des cartes d'origine, Task 111). */
 function spreadAspect(stageW: number, stageH: number): number {
-  return stageW < 640 && stageH > stageW ? 0.86 : 1.25;
+  return stageW < 640 && stageH > stageW ? 0.84 : 1.25;
 }
 
-/** Largeur d'une double page pour la scène (garde la place des piles
- *  latérales) — 54 % de la scène sur grand écran (jusqu'à 980 px),
- *  84 % sur téléphone portrait : LA TAILLE DU JOURNAL D'ORIGINE,
- *  restaurée après l'intermède Task 111 des cartes « extrêmement
- *  larges » (pleine largeur du conteneur). */
+/** Largeur d'une double page pour la scène (TASK 114 : × 1,5) — la
+ *  double page occupe 81 % de la largeur (96 % sur téléphone), dans
+ *  la limite de la hauteur d'écran disponible (90 % de la scène,
+ *  comme à l'origine) et de 1470 px. */
 function spreadWidth(stageW: number, stageH: number): number {
   if (stageW <= 0 || stageH <= 0) return 0;
   const narrow = stageW < 640;
   return Math.round(
     Math.min(
-      stageW * (narrow ? 0.84 : 0.54),
+      stageW * (narrow ? SPREAD_SHARE_NARROW : SPREAD_SHARE),
       stageH * 0.9 * spreadAspect(stageW, stageH),
-      980,
+      SPREAD_MAX_W,
     ),
   );
 }
@@ -116,16 +156,6 @@ function easeOut(t: number): number {
 }
 
 /* — Données d'une double page — */
-export interface MethodeNote {
-  x: number;
-  y: number;
-  w: number;
-  title?: string;
-  body?: string;
-  rotate?: number;
-  size?: "sm" | "md";
-}
-
 export interface MethodeSpread {
   id?: string;
   image: string;
@@ -133,13 +163,10 @@ export interface MethodeSpread {
   eyebrow: string;
   titre: string;
   texte: string;
-  notes?: MethodeNote[];
 }
 
 export interface MethodesJournalProps {
   spreads: MethodeSpread[];
-  /** Hauteur de la scène (défaut du journal d'origine). */
-  height?: string;
   initialIndex?: number;
   /** ms entre deux tours automatiques ; false coupe. S'arrête au
    *  premier toucher. */
@@ -148,39 +175,41 @@ export interface MethodesJournalProps {
   className?: string;
 }
 
-function Sheet({ spread }: { spread: MethodeSpread }) {
+/* TASK 114 (instruction propriétaire) : les textes sont affichés SUR LA
+   CARTE, comme avant le design « papier déchiré » — plus aucune note
+   papier. La couche .jrn-overlay couvre toute la double page (chaque
+   page en montre sa moitié, exactement comme la photo) : voile dégradé
+   noir + eyebrow, titre et texte en blanc (présentation d'origine des
+   quatre cartes, Task 111). Le texte occupe le bas de la double page
+   sur toute sa largeur (max. 42rem), comme sur les cartes d'origine ;
+   la page de droite en porte une copie masquée aux lecteurs d'écran
+   (le texte lisible vit dans la page de gauche). */
+function Sheet({ spread, side }: { spread: MethodeSpread; side: "l" | "r" }) {
   return (
     <div className="jrn-sheet">
       <img className="jrn-bg" src={spread.image} alt="" draggable={false} decoding="async" />
-      {spread.notes?.map((t, k) => (
-        <div
-          key={k}
-          className="jrn-note"
-          data-style="card"
-          data-size={t.size ?? "md"}
-          style={{
-            left: t.x + "%",
-            top: t.y + "%",
-            width: t.w + "%",
-            transform: "rotate(" + (t.rotate ?? 0) + "deg)",
-          }}
-        >
-          {t.title ? <b>{t.title}</b> : null}
-          {t.body ? <span>{t.body}</span> : null}
+      <div className="jrn-overlay" aria-hidden={side === "r" ? true : undefined}>
+        <div className="jrn-overlay-texte">
+          <p className="t-eyebrow text-white/80">{spread.eyebrow}</p>
+          <h3 className="t-h3 mt-2 text-white">{spread.titre}</h3>
+          <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-white/90">
+            {spread.texte}
+          </p>
         </div>
-      ))}
+      </div>
     </div>
   );
 }
 
 /* TASK 113 : SANS le bloc de titre « Journal des méthodes essayées »
-   (jrn-head supprimé) et SANS fond bleu nuit — la racine porte la
-   variante .jrn-plain (transparente, texte sombre sur la section
-   blanche du site). Le reste du design du journal (pages, pliage,
-   notes papier, boutons + compteur) est restauré à l'identique. */
+ * (jrn-head supprimé) et SANS fond bleu nuit — la racine porte la
+ * variante .jrn-plain (transparente, texte sombre sur la section
+ * blanche du site). Le reste du design du journal (pages, pliage,
+ * boutons + compteur) est restauré à l'identique.
+ * TASK 114 : plus de prop `height` — la hauteur de la scène suit la
+ * double page (effet de dimensions ci-dessous). */
 export default function MethodesJournal({
   spreads,
-  height = "min(66svh, 620px)",
   initialIndex = 0,
   autoPlay = 3600,
   onIndexChange,
@@ -192,6 +221,7 @@ export default function MethodesJournal({
   const [dragging, setDragging] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const items = useRef([] as (HTMLDivElement | null)[]);
   const pages = useRef([] as (HTMLDivElement | null)[]);
   const width = useRef(0);
@@ -303,22 +333,61 @@ export default function MethodesJournal({
   }, []);
 
   /* Dimensions : mesurées une fois par resize (ResizeObserver) et
-     cachées — la boucle de peinture ne mesure jamais. */
+   * cachées — la boucle de peinture ne mesure jamais.
+   * TASK 114 (× 1,5) : la mesure part de la LARGEUR de la racine et de
+   * la hauteur d'écran disponible [min(99svh, 930 px) − barre de
+   * navigation − marge de scène] ; la scène reçoit ensuite exactement
+   * la hauteur de la double page (90 % de la scène, comme à l'origine).
+   * La racine n'a plus de hauteur imposée : le journal grandit de 50 %
+   * et reste entier à l'écran. */
   useEffect(() => {
     const stage = stageRef.current;
     const root = rootRef.current;
-    if (!stage || !root) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width: sw, height: sh } = entry.contentRect;
-      const w = spreadWidth(sw, sh);
+    const bar = barRef.current;
+    if (!stage || !root || !bar) return;
+    const measure = () => {
+      const sw = root.clientWidth;
+      const stageMargin = parseFloat(getComputedStyle(stage).marginTop) || 0;
+      const sh = Math.max(
+        Math.min(window.innerHeight * STAGE_MAX_SVH, STAGE_MAX_H) -
+          bar.offsetHeight -
+          stageMargin,
+        200,
+      );
+      const narrow = sw < 640;
+      /* Largeur d'AVANT (règle d'origine) × 1,5 : plafond de l'agrandissement. */
+      const prevSh = Math.max(
+        Math.min(window.innerHeight * PREV_STAGE_SVH, PREV_STAGE_MAX_H) -
+          bar.offsetHeight -
+          stageMargin,
+        0,
+      );
+      const cap =
+        GROWTH *
+        Math.min(
+          sw * (narrow ? PREV_SHARE_NARROW : PREV_SHARE),
+          prevSh * 0.9 * spreadAspect(sw, sh),
+          PREV_MAX_W,
+        );
+      const w = Math.round(Math.min(spreadWidth(sw, sh), cap));
+      if (!w) return;
+      const h = Math.round(w / spreadAspect(sw, sh));
       width.current = w;
       root.style.setProperty("--jrn-w", w + "px");
-      root.style.setProperty("--jrn-h", Math.round(w / spreadAspect(sw, sh)) + "px");
+      root.style.setProperty("--jrn-h", h + "px");
+      const stageH = Math.round(h / 0.9);
+      if (stage.style.height !== stageH + "px") {
+        stage.style.height = stageH + "px";
+      }
       paint();
-    });
-    ro.observe(stage);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    window.addEventListener("resize", measure);
+    measure();
     return () => {
       ro.disconnect();
+      window.removeEventListener("resize", measure);
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     };
@@ -465,7 +534,6 @@ export default function MethodesJournal({
     <div
       ref={rootRef}
       className={"jrn-root jrn-plain" + (className ? " " + className : "")}
-      style={{ height }}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -512,7 +580,7 @@ export default function MethodesJournal({
                     className="jrn-page"
                     data-side={side}
                   >
-                    <Sheet spread={s} />
+                    <Sheet spread={s} side={side} />
                     <div className="jrn-gutter" />
                     <div className="jrn-shade" />
                   </div>
@@ -525,7 +593,7 @@ export default function MethodesJournal({
 
       {/* Les DEUX BOUTONS DE NAVIGATION + la numérotation « 1 / 4 »
           (instruction Task 111 conservée, design d'origine du journal). */}
-      <div className="jrn-bar">
+      <div ref={barRef} className="jrn-bar">
         <button
           type="button"
           className="jrn-btn"

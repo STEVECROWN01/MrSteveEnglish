@@ -1056,9 +1056,13 @@ const ANCIENNES_METHODES = [
    simplement supprimer l'arrière-fond bleu qui est derrière, ainsi
    que le titre journal, etc., et de maintenir le style des cartes…
    ramène ça à son état. » — les quatre méthodes redeviennent les
-   DOUBLES PAGES DU JOURNAL (photo sur toute la double page + trois
-   notes papier : eyebrow sans-serif, titre manuscrit, texte long),
-   SANS la scène bleu nuit ni le bloc de titre. */
+   DOUBLES PAGES DU JOURNAL (photo sur toute la double page), SANS la
+   scène bleu nuit ni le bloc de titre.
+   TASK 114 (instruction propriétaire) : « les textes qui sont affichés
+   sous forme de papier déchiré sur les cartes, je ne veux pas… comme
+   ils l'étaient avant » — PLUS DE NOTES PAPIER : eyebrow, titre et
+   texte sont affichés directement sur la carte (composant
+   MethodesJournal), à la présentation d'origine des quatre cartes. */
 const JOURNAL_SPREADS: MethodeSpread[] = ANCIENNES_METHODES.map((carte) => ({
   id: carte.eyebrow,
   image: carte.image,
@@ -1066,11 +1070,6 @@ const JOURNAL_SPREADS: MethodeSpread[] = ANCIENNES_METHODES.map((carte) => ({
   eyebrow: carte.eyebrow,
   titre: carte.titre,
   texte: carte.texte,
-  notes: [
-    { x: 7, y: 12, w: 28, rotate: -2, title: carte.eyebrow, size: "sm" },
-    { x: 52, y: 8, w: 40, rotate: 1.5, title: carte.titre },
-    { x: 51, y: 40, w: 43, rotate: -1, body: carte.texte },
-  ],
 }));
 
 function PourquoiCaMarchaitPas() {
@@ -1100,16 +1099,15 @@ function PourquoiCaMarchaitPas() {
 
         {/* TASK 113 (instruction propriétaire : « ramène ça à son
             état ») : RESTAURATION DU DESIGN DU JOURNAL — les quatre
-            cartes du journal (pages crème, notes papier, pliage 3D)
+            doubles pages du journal (photo pleine page, pliage 3D)
             SANS le fond bleu de scène et SANS le bloc de titre
             « Journal des méthodes essayées / 08 pages » ; en bas les
-            deux boutons de navigation + la numérotation 1/4. */}
+            deux boutons de navigation + la numérotation 1/4.
+            TASK 114 : textes affichés SUR la carte comme avant le
+            design « papier déchiré » ; taille du journal +50 % —
+            plus de prop `height`, la scène suit la double page. */}
         <Reveal variant="zoom" className="mt-10 lg:mt-14">
-          <MethodesJournal
-            spreads={JOURNAL_SPREADS}
-            height="min(66svh, 620px)"
-            className="mx-auto"
-          />
+          <MethodesJournal spreads={JOURNAL_SPREADS} className="mx-auto" />
         </Reveal>
       </Container>
     </Section>
@@ -1181,7 +1179,9 @@ function Accompagnement() {
 
             <Reveal variant="left" className="mt-12">
               <span data-wa-cta className="inline-flex">
-                <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
+                <CtaButton href="/inscription">
+                  {CTA_LABELS.accompagnement}
+                </CtaButton>
               </span>
               {/* Ligne programme sous le CTA (instruction propriétaire) */}
               <p className="t-caption mt-4 text-white/70">
@@ -1401,7 +1401,9 @@ function CeQueTuAchetes() {
             .btn-primary::after), centré sous les axes. */}
         <Reveal className="mt-10 text-center lg:mt-12">
           <span data-wa-cta className="inline-flex">
-            <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
+            <CtaButton href="/inscription">
+              {CTA_LABELS.accompagnement}
+            </CtaButton>
           </span>
         </Reveal>
       </Container>
@@ -1474,8 +1476,17 @@ const TEMOIGNAGES: TemoignageItem[] = [
 ];
 
 function Temoignages() {
+  /* TASK 114 (instruction propriétaire) : « j'ai constaté que derrière
+     les cartes, tu as ajouté une couleur grise. Je veux que ce soit
+     toute la session entière… que le fond de la session entière soit
+     en gris » — le gris doux du site (grey-soft) est posé sur TOUTE la
+     section, des deux côtés et de haut en bas (et non plus seulement
+     derrière les cartes). */
   return (
-    <Section id="temoignages" className="scroll-mt-20 lg:scroll-mt-24">
+    <Section
+      id="temoignages"
+      className="scroll-mt-20 bg-grey-soft lg:scroll-mt-24"
+    >
       <Container>
         <Reveal>
           <Prose className="mx-auto max-w-[46rem] text-center">
@@ -1492,10 +1503,15 @@ function Temoignages() {
       </Container>
       {/* TASK 113 (instruction propriétaire : « le témoignage ne peut
           pas aller jusqu'au bord de l'écran de gauche à droite… ça doit
-          respecter le margin du site ») : la scène vit DÉSORMAIS DANS
-          LE CONTENEUR du site — les cartes s'arrêtent aux marges du
-          site (clippées par overflow-hidden au bord du conteneur) — et
-          les cartes sont plus petites (320/250 px côté composant). */}
+          respecter le margin du site ») : la scène vit DANS LE
+          CONTENEUR du site — les cartes s'arrêtent aux marges du site.
+          TASK 114 (instruction propriétaire) : « tout le texte entier
+          des cartes ne s'affiche pas… il n'y aura pas de contenu
+          découpé ou caché » + « les cartes de part et d'autre doivent
+          être inférieures de taille par rapport à la carte qui est
+          présentée en avant » — la carte de devant prend la hauteur de
+          son contenu (citation entière toujours visible), les cartes
+          latérales sont plus petites qu'elle (voir stagger-testimonials). */}
       <Container className="mt-10 lg:mt-14">
         <Reveal variant="zoom">
           <StaggerTestimonials items={TEMOIGNAGES} />
@@ -2241,7 +2257,17 @@ function FaqSection() {
       Comprendre à Parler™ » passe APRÈS le bouton — ordre final :
       carte « coût de l'inaction » → bouton + résumé → carte
       décision. La carte inaction reste le déclencheur immédiat du
-      CTA (esprit Task 28/55) ; la carte décision clôt la section. — */
+      CTA (esprit Task 28/55) ; la carte décision clôt la section.
+    TASK 112 (instruction propriétaire) : les DEUX cartes sont
+      PERMUTÉES — la carte décision « 10 places seulement » OUVRE
+      désormais la section et la carte « Le coût de l'inaction » la
+      CLÔT (dernier élément de la page, juste au-dessus du footer).
+      Le bouton « Rejoindre la cohorte » vit DANS la carte décision,
+      en TOUTE DERNIÈRE position (sous « Délivré à chaque apprenant
+      ayant complété le programme. »), avec « Paiement sécurisé » puis
+      les logos de moyens de paiement dessous ; le résumé texte qui
+      vivait sous le bouton est SUPPRIMÉ ; le certificat suit
+      directement le prix (son trait de séparation est supprimé). — */
 function CtaFinal() {
   return (
     <Section className="on-dark relative overflow-hidden bg-black pb-12 text-white lg:pb-16">
@@ -2254,7 +2280,12 @@ function CtaFinal() {
           « coût de l'inaction » (1re) et le CTA ; la nappe rouge
           descend (left, top 38rem) derrière la carte décision (606
           → 1174 px dans la section, centre 890 px) qui clôt
-          désormais la section. */}
+          désormais la section.
+          TASK 112 (instruction propriétaire) : les deux cartes sont
+          PERMUTÉES — la nappe bleue (tête de section) traverse
+          désormais la carte décision « 10 places seulement » (1re) et
+          la nappe rouge (bas de section) la carte « coût de
+          l'inaction » (2e, dernière). Positions inchangées. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-[8rem] top-[4rem] h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.30)_0%,transparent_62%)] blur-2xl"
@@ -2264,30 +2295,12 @@ function CtaFinal() {
         className="pointer-events-none absolute left-[8rem] top-[38rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.32)_0%,transparent_62%)] blur-2xl"
       />
       <Container className="relative">
-        {/* Task 56 (instruction propriétaire) : la carte « Le coût de
-            l'inaction » OUVRE la section — le bouton « Rejoindre la
-            cohorte » et son résumé vivent directement sous elle
-            (esprit Task 28/55 conservé : l'inaction déclenche le
-            CTA). */}
+        {/* TASK 112 (instruction propriétaire) : la carte décision
+            « 10 places seulement » OUVRE désormais la section — elle
+            prend la place de la carte « coût de l'inaction ». Task 50 :
+            présentation experte de la décision — 10 places → prix de
+            lancement → certificat → bouton. */}
         <Reveal variant="zoom">
-          <CarteUrgenceEthique className="mx-auto max-w-[46rem]" />
-        </Reveal>
-
-        <Reveal className="mt-10 lg:mt-14" delay={200}>
-          <div className="flex flex-col items-center gap-5 text-center">
-            <span data-wa-cta className="inline-flex">
-              <CtaButton href="/inscription">{CTA_LABELS.rejoindreCohorte}</CtaButton>
-            </span>
-            <p className="t-caption text-white/70">{OFFRE.resumeSousCta}</p>
-          </div>
-        </Reveal>
-
-        {/* Task 56 (instruction propriétaire) : la carte décision
-            « De Comprendre à Parler™ » FERME désormais la section,
-            APRÈS le bouton — le CTA reste accroché à la carte « coût
-            de l'inaction ». Task 50 : présentation experte de la
-            décision — 10 places → prix de lancement → certificat. */}
-        <Reveal variant="zoom" className="mt-10 lg:mt-14">
           <div className="glass-card glass-dark mx-auto max-w-[46rem] p-6 md:p-10">
             {/* TASK 107 (instruction propriétaire) : le titre de la carte
                 « « De Comprendre à Parler™ » — 03 mois de coaching »
@@ -2335,6 +2348,34 @@ function CtaFinal() {
                   <span className="t-stat-unit text-white max-sm:text-[0.9375rem]">{OFFRE.devise}</span>
                 </span>
               </p>
+            </div>
+
+            {/* Certificat de fin de programme — TASK 112 (instruction
+                propriétaire) : DIRECTEMENT à la suite du prix affiché ;
+                le trait horizontal de séparation qui le précédait est
+                SUPPRIMÉ. */}
+            <div className="mt-6">
+              <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
+                Certificat de fin de programme
+              </p>
+              <p className="t-body mt-2 text-white/85">
+                Délivré à chaque apprenant ayant complété le programme.
+              </p>
+            </div>
+
+            {/* TASK 112 (instruction propriétaire) : le bouton « Rejoindre
+                la cohorte » vit SUR la carte, en TOUTE DERNIÈRE position —
+                juste après « Délivré à chaque apprenant ayant complété le
+                programme. » ; le résumé texte qui vivait sous lui est
+                SUPPRIMÉ. « Paiement sécurisé » puis les logos de moyens
+                de paiement suivent, SOUS le bouton. Bouton pleine largeur
+                de la carte, comme celui de la carte « Prix de lancement ». */}
+            <div className="mt-6">
+              <span data-wa-cta className="inline-flex w-full">
+                <CtaButton href="/inscription" className="w-full">
+                  {CTA_LABELS.rejoindreCohorte}
+                </CtaButton>
+              </span>
               {/* TASK 107 (instruction propriétaire) : la mention
                   italique « Tarif de lancement pour la première
                   cohorte. » devient « Paiement sécurisé », suivie de la
@@ -2349,19 +2390,16 @@ function CtaFinal() {
                   GAUCHE, comme le texte de la carte. */}
               <PaymentLogos className="mt-3 justify-start" />
             </div>
-
-            {/* Certificat de fin de programme */}
-            <div className="mt-6 border-t border-white/15 pt-6">
-              <p className="t-caption font-medium uppercase tracking-[0.14em] text-white/75">
-                Certificat de fin de programme
-              </p>
-              <p className="t-body mt-2 text-white/85">
-                Délivré à chaque apprenant ayant complété le programme.
-              </p>
-            </div>
           </div>
         </Reveal>
 
+        {/* TASK 112 (instruction propriétaire) : la carte « Le coût de
+            l'inaction » CLÔT désormais la section — elle prend la place
+            de la carte décision et devient le dernier élément de la
+            page, juste au-dessus du footer. */}
+        <Reveal variant="zoom" className="mt-10 lg:mt-14">
+          <CarteUrgenceEthique className="mx-auto max-w-[46rem]" />
+        </Reveal>
       </Container>
     </Section>
   );

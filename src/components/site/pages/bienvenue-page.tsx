@@ -21,6 +21,7 @@ import {
 } from "@/lib/receipt";
 import { Container } from "../layout-primitives";
 import { Reveal } from "../reveal";
+import { CtaArrow } from "../buttons";
 import { IconCheck, WhatsAppGlyph } from "../icons";
 import { TelField } from "../tel-field";
 import { FireworksSnow } from "../fireworks-snow";
@@ -255,7 +256,10 @@ const FALLBACK_INSCRIPTION: InscriptionData = {
 /** Bouton principal / final — Task 57 : lien DIRECT vers le groupe
  *  WhatsApp du programme (plus de message pré-rempli au coach).
  *  Task 69 : href paramétré — groupe de la COHORTE (lien fourni par
- *  le propriétaire) ou repli contact coach pour le pre-launch. */
+ *  le propriétaire) ou repli contact coach pour le pre-launch.
+ *  TASK 114 (instruction propriétaire) : « ajoute cette icône de flèche
+ *  à tous les CTA en rouge du site » — icône ↗ (CtaArrow) après le
+ *  libellé, animée au survol. */
 function WhatsAppCta({
   href,
   label,
@@ -270,10 +274,11 @@ function WhatsAppCta({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("btn btn-primary t-btn", className)}
+      className={cn("btn btn-primary t-btn cta-with-arrow", className)}
     >
       <WhatsAppGlyph />
       {label}
+      <CtaArrow />
     </a>
   );
 }

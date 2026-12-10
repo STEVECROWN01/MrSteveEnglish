@@ -37,35 +37,82 @@ import { cn } from "@/lib/utils";
  *   - celtiis-cash.png : logo officiel Celtiis (celtiis.bj, SVG re-rendu)
  *   (bitcoin.png : SUPPRIMÉ du dépôt — Task 111, fichier restant)
  *
+ * TASK 114 (instruction propriétaire) — MTN MoMO ET CELTIIS CASH
+ * REMPLISSENT ENTIÈREMENT LEUR EMPLACEMENT : « au niveau du logo MTN
+ * Money et Celtiis Cash, le logo devra couvrir le placeholder réservé
+ * à ça entièrement. Mais j'ai constaté qu'il y a actuellement des
+ * espaces vides autour du logo à l'intérieur… supprime ces espaces-là
+ * et que le logo couvre entièrement le placeholder. » Pour ces deux
+ * logos-carres (fond de marque plein), l'image EST le badge : elle
+ * occupe les 20 px de hauteur du badge, sans pastille blanche, sans
+ * marge intérieure ni bordure (mode « fill »). Les règles Task 113
+ * restent respectées : même hauteur de badge (20 px), même ligne,
+ * mêmes coins arrondis 4 px que les autres — les cinq autres marques
+ * (wordmarks sur fond transparent : Moov Money, Wave, Orange Money,
+ * Visa, MasterCard) restent sur la pastille blanche.
+ *
  * HABILLAGE (hauteur de rangée UNIFORME 20 px partout — Task 113 :
- * TOUTES les marques sur la même pastille) : logo 14 px centré
- * (padding 3/2 px, coins 4 px, fine bordure neutre).
+ * TOUTES les marques sur la même ligne) : wordmarks sur pastille
+ * blanche (logo 14 px centré, padding 3/2 px, coins 4 px, fine bordure
+ * neutre) ; MTN MoMo et Celtiis Cash en couverture totale du badge
+ * (Task 114).
  */
 
-/* Dimension naturelle de chaque logo (fichier sous /public). */
+/* Dimension naturelle de chaque logo (fichier sous /public) et mode
+   d'habillage : fill = le logo remplit tout le badge (TASK 114, logos
+   à fond de marque plein). */
 const PAYMENT_LOGO_SOURCES = [
-  { src: "/assets/logos/mtn-momo.png", alt: "MTN MoMo", iw: 153, ih: 153 },
+  { src: "/assets/logos/mtn-momo.png", alt: "MTN MoMo", iw: 153, ih: 153, fill: true },
   { src: "/assets/logos/moov-money.png", alt: "Moov Money", iw: 325, ih: 150 },
   { src: "/assets/logos/wave.png", alt: "Wave", iw: 230, ih: 101 },
   { src: "/assets/logos/orange-money.png", alt: "Orange Money", iw: 430, ih: 115 },
-  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 444, ih: 408 },
+  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 444, ih: 408, fill: true },
 ] as const;
 
 const LOGO_HEIGHT = 14;
+/* Hauteur commune de TOUS les badges (Task 113 : même hauteur) :
+   14 px de logo + 2 × 2 px d'espacement + 2 × 1 px de bordure. */
+const BADGE_HEIGHT = 20;
 
-/** Badge d'un logo officiel : pastille blanche identique pour les 7
- *  marques (Task 113) — même hauteur, même ligne, mêmes coins 4 px. */
+/** Badge d'un logo officiel. TASK 114 : MTN MoMo et Celtiis Cash
+ *  (mode fill) COUVRENT tout le badge — l'image tient toute la place,
+ *  sans pastille ni marge (seul un filet de 1 px, posé PAR-DESSUS
+ *  l'image, rappelle la bordure des autres badges : classe
+ *  .logo-badge-fill dans globals.css). Les autres marques restent sur
+ *  la pastille blanche (Task 113). */
 function LogoBadge({
   src,
   alt,
   iw,
   ih,
+  fill = false,
 }: {
   src: string;
   alt: string;
   iw: number;
   ih: number;
+  fill?: boolean;
 }) {
+  if (fill) {
+    const w = Math.round((iw * BADGE_HEIGHT) / ih);
+    return (
+      <span
+        role="img"
+        aria-label={alt}
+        className="logo-badge-fill relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[4px]"
+        style={{ width: w, height: BADGE_HEIGHT }}
+      >
+        <img
+          src={src}
+          alt=""
+          width={w}
+          height={BADGE_HEIGHT}
+          aria-hidden="true"
+          className="block h-full w-full max-w-none object-cover"
+        />
+      </span>
+    );
+  }
   const w = Math.round((iw * LOGO_HEIGHT) / ih);
   return (
     <span

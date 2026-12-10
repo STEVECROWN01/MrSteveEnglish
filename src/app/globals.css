@@ -1229,24 +1229,24 @@ body[data-listbox-open] .sticky-cta {
    ratio 4:3 mobile / 4:5 bureau, même image que le hero pre-launch) ; .hero-bas (texte bas), .hero-desc
    (sous-titre), .hero-avis / .hero-avis-link (bloc d'avis en flux
    au-dessus du titre, dans la colonne de texte). — */
-/* TÉLÉPHONES ÉTROITS (≤ 400 px) — TASK 96 : le plancher 2 rem du titre
-   de base (+ 3,2 vw) fait déborder le hero empilé sur les téléphones
-   étroits (mesuré : +11 px à 390×844, +49 px à 360×780 — la 1re phrase
-   du titre saute à 3 lignes) : retour aux valeurs Task 94 (plancher
-   1,75 rem, pente 3 vw) sur ces largeurs, éprouvées pour tenir — le
-   hero reste ENTIÈREMENT visible, l'augmentation du titre garde les
-   écrans ≥ 401 px et les tablettes. */
-@media (max-width: 400px) {
-  /* TASK 109 (instruction propriétaire : titre LÉGÈREMENT plus grand
-     sur mobile) : plancher 1,75 → 1,875 rem et pente 1,1 → 1,15 rem —
-     +3 % mesuré à 390 px. Les paliers des téléphones courts
-     (≤ 480 px × ≤ 820 px ci-dessous) conservent leur calibration
-     exacte (« hero entièrement visible »). */
-  #hero h1 {
-    font-size: clamp(1.875rem, 1.15rem + 3vw, 4rem);
-  }
-}
-
+/* — TASK 112 (instruction propriétaire : « le fait qu'on a dit que sur
+   tous les appareils, sur toutes les tailles d'écran, le hero doit
+   s'adapter pour qu'on voit entièrement le contenu… ça nous crée des
+   problèmes… il faut revoir cela pour que le contenu puisse respirer,
+   pour que le contenu puisse être aéré ») : FIN DES PALIERS DE COMPACITÉ
+   DES TÉLÉPHONES. Les paliers « hero entièrement visible » (titre réduit
+   à 20-30 px, image au 16:9 ou au 16:10, écarts description→CTA de 8 px
+   et CTA→texte de 4 px) sont SUPPRIMÉS : le hero de TOUS les téléphones
+   revient au rythme aéré des styles de base — titre 36 px (plancher
+   2,25 rem de la classe du h1), image 4:3 PLEINE LARGEUR (même taille
+   que l'image du hero pre-launch), écarts image→titre 36 px,
+   titre→description 32 px, description→CTA 36 px, CTA→texte 16 px.
+   La section garde min-height 100svh et GRANDIT si le contenu dépasse
+   un écran (même comportement que le hero pre-launch). Restent
+   inchangés : l'instance épinglée (TASK 104), le palier de la pastille
+   ≤ 340 px, la tablette, le bureau et les paliers paysage/portrait
+   (hauteur ≤ 480 px). Le bloc reste HORS de tout @layer pour les
+   règles conservées. — */
 /* TASK 104 — INSTANCE ÉPINGLÉE (mobile/tablette vertical < lg) : FOND
    VERRE + RANGEMENT 2-RANGÉES + TÊTE DÉGAGÉE (instructions
    propriétaire : « le bloc d'avis client épinglé sur l'image doit
@@ -1285,205 +1285,6 @@ body[data-listbox-open] .sticky-cta {
   #hero :where(.hero-avis.hero-anim-name) .hero-avis-text {
     font-size: 9.5px;
   }
-}
-/* TÉLÉPHONES (≤ 480 px) PEU HAUTS (hauteur ≤ 820 px : 360×780,
-   375×667, 390×640…) — TASK 100 : le bloc d'avis vit désormais EN
-   FLUX AU-DESSUS DU TITRE (~70 px de contenu ajouté à la pile) — le
-   ratio de la photo passe de 4:3 à 16:10 (MÊME mécanisme que les
-   paliers Task 98, PLEINE LARGEUR conservée, simplement moins haute
-   — la référence rend son image mobile ~197 px de haut à 350 px de
-   large) pour que TOUT le hero tienne à l'écran ; les téléphones
-   hauts (390×844, 412×883…) gardent le 4:3 intégral. */
-/* TASK 102-bis — TÉLÉPHONES HAUTS DE 401 À 480 PX DE LARGE, HAUTEUR ≤ 890
-   (Samsung 412×867/883, pliables 480×854…) : la 4:3 intégrale (image
-   (L−40)/4×3 ≈ 232-330 px de haut) fait déborder le hero (mesuré +5 à +23 px
-   sur la production) — l'image passe au 16:10 comme les téléphones plus
-   étroits de cette hauteur : le hero revient ENTIÈREMENT visible avec 25-40 px
-   de marge, SANS toucher au rythme aéré. Placé AVANT le palier compact ≤ 820 :
-   sur les hauteurs ≤ 820 de cette plage de largeurs, c'est le compact (16:9,
-   plus court) qui gagne. Les 393×852/396×828/400×860 (qui TIENNENT en 4:3) et
-   les ≥ 891 px de haut (414×896, 428×926, 430×932 — tous vérifiés) ne sont
-   PAS touchés : ils gardent la 4:3 intégrale. */
-@media (min-width: 401px) and (max-width: 480px) and (max-height: 890px) {
-  #hero .hero-anim-img figure {
-    aspect-ratio: 1.6; /* 16:10 — forme décimale (lightningcss) */
-  }
-}
-
-/* TASK 102-bis — PALIER COMPACT (largeur ≤ 480 px, hauteur ≤ 820 px) :
-   toutes les hauteurs de téléphones jusqu'à 820 px. TASK 98 : image
-   PLEINE LARGEUR au 16:9 NATIF de la référence (1672×941 en h-auto —
-   la 4:3/16:10 intégrale fait déborder le hero empilé) ; TASK 100 :
-   le badge en flux au-dessus du titre ajoute ~50 px à la pile ;
-   TASK 102-bis : AVANT ce correctif, la production mesurait des débords
-   +3 à +63 px sur TOUTE la plage 701-820 px de haut (360×740/760/780,
-   375×754, 390×744/760 — jamais testés par les QA précédentes) : le
-   seuil passe de ≤ 700 à ≤ 820 px — ces téléphones reçoivent le même
-   ensemble compact éprouvé (épans 640-700) qui tient avec 20-180 px de
-   marge ; resserrages supplémentaires (desc lh 1,3, cta mt 8, caption
-   mt 4, bas mt 4) pour absorber le +5 mesuré à 390×640. Les téléphones
-   hauts > 820 px gardent le rythme aéré (4:3 ou 16:10 selon la
-   largeur — voir paliers précédents). */
-@media (max-width: 480px) and (max-height: 820px) {
-  #hero .hero-anim-img figure {
-    aspect-ratio: 1.778; /* 16:9 — ratio natif de la référence mobile (1672×941) — forme décimale (lightningcss laisse tomber « 16/9 » sans espaces) */
-  }
-  #hero {
-    padding-top: 64px;
-    padding-bottom: 8px;
-  }
-  #hero .hero-wrap > div.absolute {
-    inset: -6px; /* plaque : débord 12 → 6 px sur ce palier court */
-  }
-  #hero .hero-grid {
-    gap: 0.75rem;
-  }
-  /* TASK 102 : marges du bloc image à 0 sur ce palier (l'écart vit
-     par le gap de grille — budget vertical de l'ancien ordre
-     conservé avec le badge au-dessus de l'image). */
-  #hero .hero-visual {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-  #hero h1 {
-    font-size: clamp(1.5rem, 0.9rem + 3vw, 1.75rem);
-  }
-  #hero .hero-desc {
-    line-height: 1.3; /* TASK 102-bis : 1,4 → 1,3 (390×640 mesuré +5 px) */
-  }
-  #hero .hero-bas {
-    margin-top: 0.25rem; /* TASK 102-bis : 6 → 4 px (budget vertical) */
-  }
-  #hero .hero-cta {
-    margin-top: 0.5rem; /* TASK 102-bis : 10 → 8 px (budget vertical) */
-  }
-  #hero .hero-caption {
-    margin-top: 0.25rem; /* TASK 102-bis : 6 → 4 px (budget vertical) */
-  }
-  /* TASK 101 — PALIER 1 : le rythme de la base (badge 20 px + mb 12 px
-     + caption mt 16 px) est trop riche pour ces écrans courts —
-     compactage de survie. L'image reste PLEINE LARGEUR au 16:9 natif.
-     TASK 102 — badge AU-DESSUS DE L'IMAGE : les marges de la chaîne
-     badge→image→titre sont compactées à 0 (badge mb et h1 mt) —
-     l'écart vit par le seul gap de grille 12 px de part et d'autre
-     de l'image (6 px nets de chaque côté après le débord de plaque
-     réduit à 6 px sur ce palier) : le hero reste ENTIÈREMENT
-     visible sur les téléphones courts avec le badge au-dessus de
-     l'image (budget vertical équivalent à l'ancien ordre).
-     TASK 104 — ce palier ne concerne plus que l'instance ÉPINGLÉE
-     (le flux est caché < lg) : l'image 16:9/16:10 rapproche la tête
-     du bord droit (bbox tête jusqu'à 59 % de la largeur) — la
-     pastille verre 2-rangées se compacte d'un cran (avatars 14 px,
-     étoiles 9 px, texte 9 px → ~112 px de large) pour rester
-     entièrement À DROITE de la tête (mesuré : ≥ 7 px de dégagement
-     à 360×740/780/800). */
-  #hero .hero-avis {
-    margin-bottom: 0;
-  }
-  #hero h1 {
-    margin-top: 0;
-  }
-  #hero .hero-avis img {
-    height: 14px;
-    width: 14px;
-  }
-  #hero .hero-avis svg {
-    height: 9px;
-    width: 9px;
-  }
-  #hero .hero-avis-text {
-    font-size: 9px;
-  }
-}
-/* Palier 2 — très petits téléphones (≤ 620 px de haut, ex. 320×568)
-   et écrans très étroits (≤ 300 px — écran de couverture Galaxy
-   Fold) : image TOUJOURS pleine largeur au ratio 16:9 natif (le cran
-   extrême du Task 100 — le badge en flux exige la hauteur), texte au
-   maximum resserré (titre au plancher 1,25 rem, écart image→texte
-   14 px minimum) ; le badge d'avis en flux se compacte d'un cran
-   (avatars 12 px, texte 9 px). */
-@media (max-width: 480px) and (max-height: 620px), (max-width: 300px) {
-  #hero .hero-anim-img figure {
-    aspect-ratio: 1.778; /* 16:9 natif — forme décimale (lightningcss laisse tomber « 16/9 » sans espaces) */
-  }
-  #hero {
-    padding-top: 64px;
-    padding-bottom: 2px;
-  }
-  #hero .hero-wrap > div.absolute {
-    inset: -6px;
-  }
-  #hero .hero-grid {
-    gap: 0.75rem;
-  }
-  #hero .hero-visual {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-  #hero h1 {
-    font-size: clamp(1.25rem, 0.55rem + 3vw, 1.6rem);
-  }
-  #hero .hero-desc {
-    line-height: 1.25;
-  }
-  #hero .hero-bas {
-    margin-top: 0.125rem; /* TASK 102-bis : 4 → 2 px (320×568 mesuré +7 px) */
-  }
-  #hero .hero-cta {
-    margin-top: 0.375rem; /* TASK 102-bis : 8 → 6 px */
-  }
-  #hero .hero-caption {
-    font-size: 12px; /* TASK 102-bis : 13 → 12 px (la caption passe de 3 lignes
-    à 2 sur 280 px de large) + interligne 1,3 */
-    line-height: 1.3;
-  }
-  #hero .hero-cta {
-    margin-top: 0.5rem;
-  }
-  #hero .hero-caption {
-    margin-top: 0.25rem; /* TASK 102-bis : 8 → 4 px */
-  }
-  /* TASK 100 : badge d'avis (en flux) — compactage du palier 2.
-     TASK 102 : badge AU-DESSUS DE L'IMAGE — marges de chaîne
-     compactées à 0 (badge mb, h1 mt), l'écart vit par le seul gap
-     de grille 12 px ; le budget vertical de l'ancien ordre est
-     conservé (hero entièrement visible). */
-  #hero .hero-avis {
-    margin-bottom: 0;
-  }
-  #hero h1 {
-    margin-top: 0;
-  }
-  #hero .hero-avis img {
-    height: 12px;
-    width: 12px;
-  }
-  #hero .hero-avis svg {
-    height: 10px;
-    width: 10px;
-  }
-  #hero .hero-avis-text {
-    font-size: 9px;
-  }
-}
-/* Palier 3 — iPhone SE 1re génération et équivalents (320×568) :
-   dernier cran — interligne 1,25, marge minimale. */
-@media (max-width: 480px) and (max-height: 580px) {
-  #hero {
-    padding-bottom: 0;
-  }
-  #hero .hero-visual {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-  #hero .hero-desc {
-    line-height: 1.25;
-  }
-  #hero .hero-bas {
-    margin-top: 0.125rem;
-  }
-  /* TASK 100 : le badge en flux hérite du compactage du palier 2 —
-     plus AUCUN positionnement top/right (l'épinglage est retiré). */
 }
 /* TASK 98 — PALIER ULTRA-COMPACT (≤ 340 px de large, ex. 320×568,
    Galaxy Fold fermé) : le badge d'avis (désormais en flux au-dessus
@@ -1862,6 +1663,7 @@ body[data-listbox-open] .sticky-cta {
 .jrn-gutter {
   position: absolute;
   inset: 0;
+  z-index: 1; /* TASK 114 : sous le texte (.jrn-overlay), au-dessus de la photo */
 }
 .jrn-page[data-side="l"] .jrn-gutter {
   background: linear-gradient(
@@ -1882,43 +1684,45 @@ body[data-listbox-open] .sticky-cta {
 .jrn-shade {
   position: absolute;
   inset: 0;
+  z-index: 3; /* TASK 114 : l'ombrage du pliage couvre aussi le texte */
   background: #141729;
   opacity: var(--jrn-s, 0);
 }
-.jrn-note {
+/* TASK 114 (instruction propriétaire) — TEXTES DU JOURNAL AFFICHÉS
+   SUR LA CARTE, COMME AVANT LE DESIGN « PAPIER DÉCHIRÉ » : « je ne
+   veux pas que ces textes soient affichés [sous forme de papier
+   déchiré]… je veux qu'ils soient affichés sur ces cartes comme ils
+   l'étaient avant ». Les notes papier (.jrn-note : fond crème, bords
+   déchirés, Fraunces italique) sont SUPPRIMÉES ; les textes reviennent
+   à la présentation d'origine des quatre cartes (Task 111) : voile
+   dégradé noir sur l'image (95 % en bas → 65 % → 10 % en haut), eyebrow
+   blanc/80, titre blanc, corps blanc/90, ombre portée du texte.
+   La couche couvre TOUTE la double page (chaque page en montre sa
+   moitié, comme la photo) et le texte occupe le bas de la double page
+   sur toute sa largeur (max. 42rem), exactement comme sur les cartes
+   d'origine. */
+.jrn-overlay {
   position: absolute;
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.05;
-  color: #272a3f;
-}
-.jrn-note[data-style="card"] {
-  background: #f6f1e6;
-  padding: 0.7em 0.85em 0.8em;
-  box-shadow: 0 0.3em 0.9em rgba(18, 16, 30, 0.25);
-  clip-path: polygon(
-    0 3%, 7% 0, 18% 2%, 31% 0, 46% 2%, 60% 0, 74% 2%, 88% 0, 100% 2%,
-    99% 100%, 84% 98%, 69% 100%, 52% 98%, 37% 100%, 21% 98%, 6% 100%, 1% 97%
+  inset: 0;
+  z-index: 2; /* au-dessus du pli (.jrn-gutter), sous l'ombrage (.jrn-shade) */
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(1.5rem, 4.3cqi, 2.5rem); /* p-6 → lg:p-10 */
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.65) 50%,
+    rgba(0, 0, 0, 0.1) 100%
   );
 }
-.jrn-note b {
-  display: block;
-  font-weight: 600;
-  font-size: calc(var(--jrn-w) * 0.045);
-  margin-bottom: 0.12em;
-}
-.jrn-note span {
-  display: block;
-  font-size: calc(var(--jrn-w) * 0.03);
-  line-height: 1.25;
-}
-.jrn-note[data-size="sm"] b {
-  font-size: calc(var(--jrn-w) * 0.036);
+.jrn-overlay-texte {
+  max-width: 42rem;
   font-family: var(--font-public-sans), system-ui, sans-serif;
   font-style: normal;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #ffffff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
 }
 .jrn-bar {
   display: flex;
@@ -2107,12 +1911,126 @@ body[data-listbox-open] .sticky-cta {
 }
 .neon-card:hover::before,
 .neon-card:hover::after {
-  opacity: 1;
+  /* TASK 114 (instruction propriétaire) : « Réduis de moitié l'effet
+     néon. C'est trop » — anneau néon + teintes intérieures à MOITIÉ
+     (opacité 1 → 0,5). */
+  opacity: 0.5;
 }
 .neon-card:hover {
-  border-color: rgba(255, 26, 26, 0.6);
+  /* TASK 114 : lueur rouge, lueur bleue et liseré de bordure réduits
+     de MOITIÉ eux aussi (0,38 → 0,19 ; 0,30 → 0,15 ; 0,6 → 0,3). */
+  border-color: rgba(255, 26, 26, 0.3);
   box-shadow:
-    0 0 20px rgba(255, 26, 26, 0.38),
-    0 0 44px rgba(59, 72, 228, 0.30),
+    0 0 20px rgba(255, 26, 26, 0.19),
+    0 0 44px rgba(59, 72, 228, 0.15),
     0 18px 50px -18px rgba(0, 0, 0, 0.35);
+}
+
+/* ============================================================
+ * TASK 114 (instruction propriétaire) — ICÔNE « FLÈCHE OBLIQUE
+ * ASCENDANTE » (↗) DES CTA ROUGES + DU BOUTON BLANC de la bande rouge :
+ * « avec une icône flèche oblique ascendante qui bouge au survol ».
+ * Le calque .cta-arrow (1 em, CLOUT par overflow hidden) porte deux
+ * flèches superposées ; au survol (ou au focus clavier) du bouton
+ * .cta-with-arrow, la flèche de devant sort par en haut à droite
+ * pendant que la seconde entre par en bas à gauche.
+ * ============================================================ */
+.cta-arrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+}
+.cta-arrow > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 320ms var(--ease-std);
+}
+.cta-arrow > svg + svg {
+  transform: translate(-125%, 125%);
+}
+.cta-with-arrow:hover > .cta-arrow > svg,
+.cta-with-arrow:focus-visible > .cta-arrow > svg {
+  transform: translate(125%, -125%);
+}
+.cta-with-arrow:hover > .cta-arrow > svg + svg,
+.cta-with-arrow:focus-visible > .cta-arrow > svg + svg {
+  transform: translate(0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-arrow > svg {
+    transition: none;
+  }
+}
+
+/* ============================================================
+ * TASK 114 (instruction propriétaire) — ANNEAU « CE QUI EST INCLUS » :
+ * ÉTOILE « BONUS » de la carte 09 (« sur la carte numéro 9, la mention
+ * bonus… je veux que tu la transformes en une étoile. Et dans cette
+ * étoile-là sera gravé Bonus, simplement »). Étoile rouge à cinq
+ * branches posée sur l'angle supérieur droit de la carte, « BONUS »
+ * gravé en blanc au centre (une copie rouge foncé décalée vers le bas
+ * donne le relief de la gravure). L'étoile déborde légèrement du coin
+ * de la carte (aspect badge autocollant) : elle ne recouvre ni le
+ * numéro ni le titre — le titre de la carte commence plus bas.
+ * ============================================================ */
+.bonus-star {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+}
+.bonus-star > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bonus-star-texte {
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-size: 12.6px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  fill: #ffffff;
+}
+.bonus-star-texte-fond {
+  fill: #8f0000; /* ombre de la gravure, 0,8 unité plus bas */
+  transform: translateY(0.8px);
+}
+@media (max-width: 639px) {
+  /* TASK 114 : sur mobile, la carte de devant touche le bord haut de la
+     scène (l'anneau est plus serré) — l'étoile reste donc DANS la
+     hauteur de la carte, posée à ras de l'angle, pour ne pas être coupée
+     par la scène ; et elle ne déborde que très peu sur la droite : la
+     carte voisine de l'anneau passe par-dessus ce qui dépasse. */
+  .bonus-star {
+    top: 8px;
+    right: -7px;
+  }
+}
+
+/* ============================================================
+ * TASK 114 (instruction propriétaire) — LOGOS DE PAIEMENT MTN MoMo
+ * ET CELTIIS CASH : « le logo devra couvrir le placeholder réservé à
+ * ça entièrement… supprime ces espaces-là ». Ces deux logos remplissent
+ * tout leur badge (image pleine surface, plus de pastille ni de marge
+ * intérieure). Un filet de 1 px, posé PAR-DESSUS l'image (la bordure
+ * même du badge aurait laissé un cadre vide autour du logo), rappelle
+ * la fine bordure des cinq autres badges — même hauteur, même rayon
+ * de 4 px (règles Task 113 conservées).
+ * ============================================================ */
+.logo-badge-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
 }

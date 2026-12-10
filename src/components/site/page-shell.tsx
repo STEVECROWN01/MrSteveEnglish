@@ -27,9 +27,13 @@ export function PageShell({
   children,
   /** Page focalisée (bienvenue) : ni header ni footer. */
   focused = false,
+  /** TASK 112 : true → la carte « Le coût de l'inaction » ouvre le
+   * footer (page /inscription). */
+  carteInaction = false,
 }: {
   children: ReactNode;
   focused?: boolean;
+  carteInaction?: boolean;
 }) {
   useSectionScroll();
   usePageEffects();
@@ -71,8 +75,11 @@ export function PageShell({
       <ScrollTopButton />
       {/* TASK 107 : le footer est un bloc unique — plus de carte
           « coût de l'inaction » en tête (elle vit sur l'accueil, dans
-          la section CTA finale) — le prop hideCarte disparaît. */}
-      <Footer />
+          la section CTA finale) — le prop hideCarte disparaît.
+          TASK 112 (instruction propriétaire) : la carte revient en
+          tête de footer sur la SEULE page /inscription (prop
+          carteInaction, posée par la page). */}
+      <Footer carteInaction={carteInaction} />
     </div>
   );
 }

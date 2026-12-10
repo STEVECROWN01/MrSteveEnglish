@@ -51,7 +51,10 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <PageShell>
+      {/* TASK 112 (instruction propriétaire) : sur cette page, le
+          footer contient la carte « Le coût de l'inaction » en
+          première position. */}
+      <PageShell carteInaction>
         <InscriptionPage />
       </PageShell>
       {/* Task 60 : repli <noscript> du pixel Meta — rendu page par

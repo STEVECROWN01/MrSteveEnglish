@@ -15,7 +15,53 @@ import { cn } from "@/lib/utils";
  * sont rendus par <Link> Next.js — navigation douce + préchargement
  * automatique ; les href externes (http…) restent des <a> classiques
  * dans un nouvel onglet.
+ *
+ * TASK 114 (instruction propriétaire) : « ajoute cette icône de flèche
+ * à tous les CTA en rouge du site, sauf le bouton du formulaire
+ * d'inscription » — tout CtaButton porte l'icône ↗ (CtaArrow) après
+ * son libellé.
  */
+
+/**
+ * TASK 114 (instruction propriétaire) : ICÔNE « FLÈCHE OBLIQUE
+ * ASCENDANTE » (↗) des CTA — « avec une icône flèche oblique ascendante
+ * qui bouge au survol ». Calque de 1 em coupé (overflow hidden) portant
+ * DEUX flèches superposées : au survol du bouton (classe .cta-with-arrow),
+ * celle de devant sort par en haut à droite pendant que la seconde entre
+ * par en bas à gauche — l'animation vit dans globals.css (.cta-arrow).
+ * Décorative : masquée aux lecteurs d'écran (le libellé suffit).
+ */
+export function CtaArrow({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("cta-arrow", className)}>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        focusable="false"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        focusable="false"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </svg>
+    </span>
+  );
+}
+
 export function CtaButton({
   href,
   children,
@@ -27,11 +73,13 @@ export function CtaButton({
   className?: string;
   ariaLabel?: string;
 }) {
-  const cls = cn("btn btn-primary t-btn", className);
+  /* TASK 114 : icône ↗ après le libellé sur tous les CTA rouges. */
+  const cls = cn("btn btn-primary t-btn cta-with-arrow", className);
   if (href.startsWith("/")) {
     return (
       <Link href={href} aria-label={ariaLabel} className={cls}>
         {children}
+        <CtaArrow />
       </Link>
     );
   }
@@ -44,6 +92,7 @@ export function CtaButton({
       className={cls}
     >
       {children}
+      <CtaArrow />
     </a>
   );
 }

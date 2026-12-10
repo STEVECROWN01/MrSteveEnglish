@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CTA_LABELS, OFFRE } from "@/lib/site";
+import { CtaArrow } from "./buttons";
 import { Container } from "./layout-primitives";
 
 /**
@@ -33,6 +34,9 @@ import { Container } from "./layout-primitives";
  * TASK 113 (« tous les CTA doivent avoir des effets de balayage
  * lumineux ») : le bouton blanc porte .btn-sweep — mêche lumineuse
  * rouge discrète traversante (clé btn-shine-loop).
+ * TASK 114 (instruction propriétaire) : le bouton porte l'icône
+ * « flèche oblique ascendante » (CtaArrow) après son libellé, animée
+ * au survol comme tous les CTA du site.
  * NB : PAS de data-wa-cta — la barre CTA sticky mobile ne doit jamais
  * se cacher derrière le bouton de la bande (règle Task 91).
  */
@@ -78,7 +82,10 @@ export function Header() {
           </p>
           {/* Bouton « S'inscrire » (TASK 113) → page d'inscription —
               UNIQUEMENT desktop (hidden md:inline-flex), JAMAIS sur
-              /inscription ; balayage lumineux .btn-sweep (Task 113). */}
+              /inscription ; balayage lumineux .btn-sweep (Task 113).
+              TASK 114 (instruction propriétaire) : « ajoute cette icône
+              de flèche au CTA de la bande rouge top » — icône ↗ (CtaArrow)
+              après le libellé, animée au survol (.cta-with-arrow). */}
           {showButton ? (
             <Link
               href="/inscription"
@@ -88,9 +95,10 @@ export function Header() {
                   window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
                 }
               }}
-              className="btn-sweep hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-4 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:px-5 md:text-sm"
+              className="btn-sweep cta-with-arrow hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-white px-4 text-[0.8125rem] font-bold text-black transition-transform duration-[180ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 md:inline-flex md:px-5 md:text-sm"
             >
               {CTA_LABELS.reserverPlace}
+              <CtaArrow className="text-[1.15em]" />
             </Link>
           ) : null}
         </div>

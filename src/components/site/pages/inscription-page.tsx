@@ -17,6 +17,7 @@ import {
 } from "@/lib/profil-prospect";
 import { Container, PageHero } from "../layout-primitives";
 import { Reveal } from "../reveal";
+import { CtaArrow } from "../buttons";
 import { SelectPaysField, SelectVilleField, ListboxField } from "../pays-ville-fields";
 import { PaymentLogos } from "../payment-logos";
 import { WhatsAppField } from "../whatsapp-field";
@@ -653,7 +654,12 @@ export function InscriptionPage() {
                   />
                 </div>
 
-                {/* Soumission : email direct + redirection paiement */}
+                {/* Soumission : email direct + redirection paiement.
+                    TASK 114 (instruction propriétaire) : « …tous les CTA
+                    en rouge du site, SAUF le bouton du formulaire
+                    d'inscription » — ce bouton ne porte PAS l'icône ↗.
+                    Le lien de secours WhatsApp (plus bas) en porte une,
+                    comme les autres CTA rouges. */}
                 <div className="mt-10" data-wa-cta>
                   <button
                     type="submit"
@@ -693,9 +699,10 @@ export function InscriptionPage() {
                         href={waLink(fallbackMessage)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn btn-primary t-btn mt-5 inline-flex"
+                        className="btn btn-primary t-btn cta-with-arrow mt-5 inline-flex"
                       >
-                        Envoyer ma demande via WhatsApp →
+                        Envoyer ma demande via WhatsApp
+                        <CtaArrow />
                       </a>
                     ) : null}
                     <p className="t-caption mt-4 text-white/70">
