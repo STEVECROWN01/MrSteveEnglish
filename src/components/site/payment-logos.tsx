@@ -69,6 +69,26 @@ import { cn } from "@/lib/utils";
  * plus grand (9 px de haut), en blanc et légèrement épaissi. Même ligne
  * et même hauteur que les six autres logos (règles Task 113 et Task 114
  * conservées).
+ *
+ * TASK 116 (instruction propriétaire) — NOM BLANC ET CONTENU CENTRÉ :
+ * « sur le logo de CeltisCash, le nom doit être en blanc pour être
+ * lisible… ce texte Celtis a débordé vers le haut, c'est pas bien. Il
+ * faut que ce soit centré à l'intérieur. Le contenu du logo doit être
+ * centré à l'intérieur du logo. Ça doit être centré verticalement et
+ * centré horizontalement à l'intérieur du logo. »
+ *  - NOUVELLE ADRESSE DE FICHIER (celtiis-cash-v2.png). Les fichiers
+ *    de /assets sont mis en cache 7 jours par les navigateurs
+ *    (vercel.json) : après le changement de forme du badge (Task 115),
+ *    un visiteur pouvait encore voir l'ANCIENNE image en cache — un logo
+ *    carré au nom sombre, recadré dans le badge paysage : lettres
+ *    sombres et contenu rejeté vers le haut. Avec une adresse inédite,
+ *    le navigateur charge forcément le nouveau fichier.
+ *  - CONTENU CENTRÉ : le badge garde exactement la même taille (46 × 20
+ *    px) et la même position ; le groupe « nom blanc + feuilles » est
+ *    légèrement plus petit (92 %) et centré — le nom est à égale
+ *    distance des bords gauche et droit, et les feuilles gardent une
+ *    marge de 1,8 px en haut et en bas du badge (elles en touchaient
+ *    les bords).
  */
 
 /* Dimension naturelle de chaque logo (fichier sous /public) et mode
@@ -79,8 +99,10 @@ const PAYMENT_LOGO_SOURCES = [
   { src: "/assets/logos/moov-money.png", alt: "Moov Money", iw: 325, ih: 150 },
   { src: "/assets/logos/wave.png", alt: "Wave", iw: 230, ih: 101 },
   { src: "/assets/logos/orange-money.png", alt: "Orange Money", iw: 430, ih: 115 },
-  /* TASK 115 : badge paysage 46 × 20 px (fichier 480 × 210) — nom lisible. */
-  { src: "/assets/logos/celtiis-cash.png", alt: "Celtiis Cash", iw: 480, ih: 210, fill: true },
+  /* TASK 115 : badge paysage 46 × 20 px (fichier 480 × 210) — nom lisible.
+     TASK 116 : nouvelle adresse de fichier (cache des navigateurs) et
+     contenu centré (scripts/celtiis-wordmark-v2.py). */
+  { src: "/assets/logos/celtiis-cash-v2.png", alt: "Celtiis Cash", iw: 480, ih: 210, fill: true },
 ] as const;
 
 const LOGO_HEIGHT = 14;

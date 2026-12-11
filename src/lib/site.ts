@@ -99,6 +99,13 @@ export const CTA_LABELS = {
   accompagnement: "Je m'inscris maintenant",
   decouvrir: "Découvrir le programme →",
   decouvrirCourt: "Découvrir le programme",
+  /** TASK 116 (instruction propriétaire) : « le bouton qui s'affiche au
+   *  bottom de l'écran quand on scroll, le bouton découvrir le
+   *  programme ou bien je sais pas, ça doit être s'inscrire maintenant.
+   *  S'inscrire maintenant. Renomme ça. » — libellé de la barre mobile
+   *  fixe du bas de l'écran (StickyCTA) sur la page d'accueil, qui
+   *  portait « Découvrir le programme » (clé decouvrirCourt). */
+  sticky: "S'inscrire maintenant",
   /** TASK 113 (instruction propriétaire) : carte « Prix de lancement » —
    *  « corrige la portion “rejoindre le programme” en “s'inscrire
    *  maintenant” » (le prix reste affiché à droite, inchangé). */

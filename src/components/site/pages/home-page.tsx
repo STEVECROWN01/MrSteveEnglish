@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useInView, usePrefersReducedMotion } from "@/lib/motion";
@@ -83,7 +83,10 @@ export function HomePage() {
       <Garantie />
       <FaqSection />
       <CtaFinal />
-      <StickyCTA href="/inscription" label={CTA_LABELS.decouvrirCourt} />
+      {/* TASK 116 (instruction propriétaire) : « le bouton qui s'affiche
+          au bottom de l'écran quand on scroll, le bouton découvrir le
+          programme… ça doit être s'inscrire maintenant. Renomme ça. » */}
+      <StickyCTA href="/inscription" label={CTA_LABELS.sticky} />
     </>
   );
 }
@@ -765,6 +768,13 @@ function Hero() {
                 (téléphones courts) restent inchangés : la marge y
                 est écrasée (8/6 px) pour la contrainte « hero
                 entièrement visible ». */}
+            {/* TASK 116 (instruction propriétaire) : « le texte du CTA du
+                hero doit être uniquement sur une ligne. Le texte, je veux
+                m'inscrire maintenant, doit être uniquement en une ligne,
+                que ce soit sur mobile » — le libellé ne peut plus rompre ;
+                sur les écrans les plus étroits le bouton se resserre pour
+                le garder sur sa ligne (règle #hero .hero-cta .btn dans
+                globals.css). */}
             <div className="hero-line hero-cta mt-9 lg:mt-[clamp(0.625rem,2vw,1.4rem)]" style={{ animationDelay: "880ms" }}>
               <span data-wa-cta className="inline-flex">
                 <CtaButton href="/inscription">{CTA_LABELS.hero}</CtaButton>
@@ -968,10 +978,22 @@ function Solution() {
                   texte « 98 % de mes débutants absolus commencent à
                   s'exprimer après un mois de coaching », un bouton
                   CTA « S'inscrire » TOTALEMENT À DROITE, dans l'angle
-                  inférieur droit de la carte. */}
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-grey-line pt-8">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                  <Reveal as="p" variant="pop" delay={180} className="t-stat text-black">
+                  inférieur droit de la carte.
+                  TASK 116 (instruction propriétaire) : « sur desktop, le
+                  bouton de cette section doit obligatoirement être
+                  totalement à droite du texte "de mes débutants absolus
+                  commencent à s'exprimer après un mois de coaching" et
+                  non en dessous de lui ». La rangée repassait à la ligne
+                  sur tous les écrans : il manquait une vingtaine de px
+                  (≈ 660 px nécessaires pour 638 px de contenu de carte à
+                  partir de 1280 px). À partir de 768 px, la rangée ne
+                  repasse plus à la ligne : le texte se resserre (deux
+                  lignes) et le bouton reste dans l'angle droit. Sur
+                  téléphone, la rangée garde son empilement actuel (le
+                  texte n'a pas la place de se serrer davantage). */}
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-grey-line pt-8 md:flex-nowrap">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-2 md:flex-nowrap">
+                  <Reveal as="p" variant="pop" delay={180} className="t-stat shrink-0 text-black">
                     <CountUp value={98} />
                     <span className="t-stat-unit"> %</span>
                   </Reveal>
@@ -1516,7 +1538,16 @@ function Temoignages() {
           mesuré pour que la citation entière de chacune tienne ; les
           cartes latérales sont plus petites qu'elle (voir
           stagger-testimonials). */}
-      <Container className="mt-10 lg:mt-14">
+      {/* TASK 116 (instruction propriétaire) : « au niveau de la section
+          témoignage, réduis l'espace qui est entre le sous-titre et les
+          cartes. Réduis cet espace de moitié. » — l'écart sous-titre →
+          cartes se compose de cette marge et du pavage intérieur de la
+          scène (32 px sur téléphone, 40 px à partir de 640 px). La marge
+          passe de 40/40/56 px à 4/0/8 px (téléphone / à partir de 640 px
+          / à partir de 1024 px) : l'écart total passe de 72 à 36 px sur
+          téléphone, de 80 à 40 px sur tablette et de 96 à 48 px sur
+          bureau — de moitié à chaque fois. */}
+      <Container className="mt-1 sm:mt-0 lg:mt-2">
         <Reveal variant="zoom">
           <StaggerTestimonials items={TEMOIGNAGES} />
         </Reveal>
@@ -1534,7 +1565,14 @@ function Temoignages() {
      section (tous appareils) ; la légende « Fais défiler la page… » 
      est SUPPRIMÉE ; les cartes sont en effet TRANSPARENT avec des
      bords arrondis, PARFAITEMENT NETTES (plus de fondu/flou) et
-     légèrement plus petites. — */
+     légèrement plus petites.
+     TASK 116 (instruction propriétaire) : « sur mobile, lorsqu'on
+     scroll, la section ne doit pas se bloquer pour le défilement
+     circulaire. On doit pouvoir librement scroller » — le trajet
+     épinglé reste en place À PARTIR DE 640 px ; sur téléphone, la
+     section occupe seulement la hauteur de son contenu (la page
+     défile librement) et l'anneau se tourne au balayage horizontal
+     (voir circular-gallery). — */
 
 function CeQuiEstInclus() {
   const rideRef = useRef<HTMLDivElement>(null);
@@ -1549,17 +1587,24 @@ function CeQuiEstInclus() {
       {/* TASK 111 : ENVELOPPE DU TRAJET — 100svh (l'écran épinglé) +
           0,4svh × (n−1) de défilement dédié au parcours des cartes.
           L'enfant sticky reste BLOQUÉ plein écran tout le long du
-          trajet. */}
+          trajet. TASK 116 : cette hauteur ne s'applique qu'à partir de
+          640 px — sur téléphone, l'enveloppe n'a aucune hauteur imposée
+          (la section suit son contenu, la page défile librement). La
+          part de défilement des cartes est posée en variable CSS
+          (restant pilotée par le nombre de cartes), la hauteur même
+          restant une classe fixe lisible par Tailwind. */}
       <div
         ref={rideRef}
-        style={{
-          height: `calc(100svh + ${RIDE_PAR_CARTE * (n - 1)}svh)`,
-        }}
+        className="sm:h-[calc(100svh+var(--ride))]"
+        style={{ "--ride": `${RIDE_PAR_CARTE * (n - 1)}svh` } as CSSProperties}
       >
         {/* Écran épinglé : titre + anneau restent à l'écran pendant
             tout le trajet ; les nappes vivent ici (derrière le cœur
-            de l'anneau — translucidité lisible). */}
-        <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden">
+            de l'anneau — translucidité lisible).
+            TASK 116 : sur téléphone, plus d'écran épinglé — un bloc
+            ordinaire de la page (marges verticales du site), que le
+            doigt traverse en défilant. */}
+        <div className="relative flex flex-col items-center justify-center overflow-hidden py-12 sm:sticky sm:top-0 sm:h-[100svh] sm:py-0">
           {/* Task 29 (instruction propriétaire) : les cartes vivent sur
               un anneau en VERRE — nappes de couleur derrière la scène
               pour que la translucidité du fond reste lisible. */}
@@ -1866,6 +1911,35 @@ function BandeMotsCles() {
   );
 }
 
+/** TASK 116 (instruction propriétaire) — LIBELLÉ DES BOUTONS DES CARTES
+ *  « Prix de lancement » et « 10 places seulement » : « sur les appareils
+ *  mobiles […] il y a le mot s'inscrire qui s'affiche en première
+ *  position et les autres mots s'affichent en dessous, c'est pas bien
+ *  […] s'inscrire maintenant soit sur une première ligne en haut et le
+ *  reste du nom du bouton va s'afficher en dessous. Donc on aura deux
+ *  lignes […] et non affiché mot par mot, ligne par ligne. »
+ *  Le libellé « S'inscrire maintenant — 70 000 FCFA » est présenté en
+ *  DEUX MORCEAUX insécables — « S'inscrire maintenant », puis
+ *  « — 70 000 FCFA » — séparés par une espace sécable : quand le bouton
+ *  est trop étroit pour une ligne, le libellé passe exactement sur ces
+ *  deux lignes (jamais mot à mot) ; quand tout tient, il reste sur une
+ *  seule ligne. Les deux morceaux vivent dans un seul élément (un seul
+ *  item du bouton) : l'icône de flèche reste collée au libellé. */
+function LibelleMontant({ texte }: { texte: string }) {
+  const [titre, ...reste] = texte.split(" — ");
+  return (
+    <span>
+      <span className="whitespace-nowrap">{titre}</span>
+      {reste.length > 0 ? (
+        <>
+          {" "}
+          <span className="whitespace-nowrap">— {reste.join(" — ")}</span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
 function SectionPrix() {
   return (
     <Section className="on-dark relative overflow-hidden bg-black text-white">
@@ -1924,17 +1998,28 @@ function SectionPrix() {
                   barré « 120 000 FCFA » vit DÉSORMAIS sur la MÊME LIGNE,
                   À GAUCHE du prix réel « 70 000 FCFA » (l&apos;affichage
                   empilé de deux blocs est remplacé par une seule ligne
-                  de prix : barré d&apos;abord, prix fort ensuite). */}
-              <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="whitespace-nowrap text-[1.125rem] font-[550] tabular-nums text-white/50 line-through">
+                  de prix : barré d'abord, prix fort ensuite).
+                  TASK 116 (instruction propriétaire) : « sur la carte
+                  prix lancement, au niveau du montant affiché en
+                  dessous, le prix barré doit être à la gauche du prix,
+                  non barré. Obligatoirement, et non au-dessus. Ça doit
+                  être à gauche, sur la même ligne. » — la ligne de prix
+                  ne repasse PLUS à la ligne, sur aucun écran : sur
+                  téléphone, les trois écritures se resserrent (prix
+                  barré 14 px, prix 24 → 28 px, unité 13 → 15 px selon
+                  la largeur de l'écran — mêmes tailles que la carte
+                  « 10 places seulement »), si bien que le trio tient
+                  jusqu'à 320 px d'écran. */}
+              <p className="mt-6 flex flex-nowrap items-baseline gap-x-3 max-sm:gap-x-2">
+                <span className="whitespace-nowrap text-[1.125rem] font-[550] tabular-nums text-white/50 line-through max-sm:text-[0.875rem]">
                   {OFFRE.prixNormal} {OFFRE.devise}
                 </span>
                 {/* Prix fort + unité insécables — le « FCFA » ne passe
                     JAMAIS seul à la ligne (QA : le trio barré + prix +
                     unité tient sur UNE ligne dès 416 px de contenu). */}
                 <span className="whitespace-nowrap">
-                  <span className="t-stat text-white">{OFFRE.prix}</span>{" "}
-                  <span className="t-stat-unit text-white">{OFFRE.devise}</span>
+                  <span className="t-stat text-white max-sm:text-[clamp(1.5rem,7.78vw,1.75rem)]">{OFFRE.prix}</span>{" "}
+                  <span className="t-stat-unit text-white max-sm:text-[clamp(0.8125rem,4.17vw,0.9375rem)]">{OFFRE.devise}</span>
                 </span>
               </p>
               <p className="t-caption mt-4 italic text-white/70">
@@ -1967,9 +2052,14 @@ function SectionPrix() {
               </p>
 
               <div>
+                {/* TASK 116 (instruction propriétaire) : libellé sur
+                    deux lignes propres sur téléphone (« s'inscrire
+                    maintenant » puis le montant) — LibelleMontant ; la
+                    classe cta-montant resserre le bouton sur les
+                    écrans les plus étroits (globals.css). */}
                 <span data-wa-cta className="inline-flex w-full">
-                  <CtaButton href="/inscription" className="w-full">
-                    {CTA_LABELS.rejoindre}
+                  <CtaButton href="/inscription" className="w-full cta-montant">
+                    <LibelleMontant texte={CTA_LABELS.rejoindre} />
                   </CtaButton>
                 </span>
                 {/* TASK 107 (instruction propriétaire) : sous le bouton,
@@ -2338,8 +2428,12 @@ function CtaFinal() {
                   « 70 000 FCFA », sur la MÊME ligne — même ordre que la
                   carte « Prix de lancement » de la section
                   De COMPRENDRE à PARLER™ (barré d’abord, prix fort
-                  ensuite). */}
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 min-[360px]:flex-nowrap">
+                  ensuite).
+                  TASK 116 (instruction propriétaire) : même correction
+                  que sur l’autre carte — la ligne ne repasse plus à la
+                  ligne et les tailles du téléphone tiennent jusqu’à 320
+                  px d’écran. */}
+              <p className="mt-2 flex flex-nowrap items-baseline gap-x-3 max-sm:gap-x-2">
                 <span className="whitespace-nowrap text-[0.875rem] font-[550] tabular-nums text-white/50 line-through sm:text-[1.25rem]">
                   {OFFRE.prixNormal} {OFFRE.devise}
                 </span>
@@ -2347,9 +2441,13 @@ function CtaFinal() {
                   {/* TASK 109-bis (instruction propriétaire : « sur la
                       MÊME ligne toujours ») : tailles resserrées sous
                       640 px pour que le trio barré + prix + unité tienne
-                      sur UNE seule ligne dès 360 px de contenu. */}
-                  <span className="t-stat text-white max-sm:text-[1.75rem]">{OFFRE.prix}</span>{" "}
-                  <span className="t-stat-unit text-white max-sm:text-[0.9375rem]">{OFFRE.devise}</span>
+                      sur UNE seule ligne dès 360 px de contenu.
+                      TASK 116 : la taille suit la largeur de l’écran
+                      (24 → 28 px) pour que la ligne tienne jusqu’à
+                      320 px d’écran, comme sur la carte « Prix de
+                      lancement ». */}
+                  <span className="t-stat text-white max-sm:text-[clamp(1.5rem,7.78vw,1.75rem)]">{OFFRE.prix}</span>{" "}
+                  <span className="t-stat-unit text-white max-sm:text-[clamp(0.8125rem,4.17vw,0.9375rem)]">{OFFRE.devise}</span>
                 </span>
               </p>
             </div>
@@ -2375,9 +2473,16 @@ function CtaFinal() {
                 de paiement suivent, SOUS le bouton. Bouton pleine largeur
                 de la carte, comme celui de la carte « Prix de lancement ». */}
             <div className="mt-6">
+              {/* TASK 116 (instruction propriétaire) : « sur la carte, dix
+                  places seulement aussi… il faut que s'inscrire
+                  maintenant soit sur la première ligne obligatoirement
+                  et le reste du texte sera sur la deuxième ligne et non
+                  affiché mot par mot » — LibelleMontant ; la classe
+                  cta-montant resserre le bouton sur les écrans les plus
+                  étroits (globals.css). */}
               <span data-wa-cta className="inline-flex w-full">
-                <CtaButton href="/inscription" className="w-full">
-                  {CTA_LABELS.rejoindreCohorte}
+                <CtaButton href="/inscription" className="w-full cta-montant">
+                  <LibelleMontant texte={CTA_LABELS.rejoindreCohorte} />
                 </CtaButton>
               </span>
               {/* TASK 107 (instruction propriétaire) : la mention

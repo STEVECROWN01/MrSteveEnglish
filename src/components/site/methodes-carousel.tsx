@@ -49,14 +49,25 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  *     hauteur d'écran disponible 66svh/620px → 99svh/930px. La hauteur
  *     de la scène suit désormais la double page (plus de hauteur
  *     imposée à la racine) : le journal reste ENTIER à l'écran.
+ *
+ * TASK 116 (instruction propriétaire) — SUR TÉLÉPHONE, LES DOUBLES PAGES
+ *   SONT LÉGÈREMENT PLUS PETITES : « je veux que tu réduises légèrement
+ *   la taille des cartes. Légèrement, juste pour qu'on puisse voir de
+ *   part et d'autre qu'il y a d'autres cartes derrière la carte
+ *   présentée. Juste légèrement sur les appareils mobiles. » La part de
+ *   largeur de la double page ouverte passe de 96 % à 88 % de la scène
+ *   sur téléphone : la double page ouverte laisse voir une bande
+ *   d'environ 15 px des pages empilées derrière elle, de chaque côté.
+ *   Sur grand écran (81 %) et sur tablette, rien ne change.
  */
 
 /* — Taille (TASK 114 : × 1,5) — */
 /* Part de largeur de la double page dans la scène : 81 % sur grand
- * écran (54 % × 1,5), 96 % sur téléphone (84 % × 1,5, borné par la
- * largeur du conteneur du site). */
+ * écran (54 % × 1,5), 88 % sur téléphone (TASK 116 : 96 % avant, borné
+ * par la largeur du conteneur du site — la double page ouverte laisse
+ * voir les pages empilées derrière elle, de part et d'autre). */
 const SPREAD_SHARE = 0.81;
-const SPREAD_SHARE_NARROW = 0.96;
+const SPREAD_SHARE_NARROW = 0.88;
 /* Plafond de largeur de la double page : 980 px × 1,5. */
 const SPREAD_MAX_W = 1470;
 /* Hauteur d'écran que le journal peut occuper : min(66svh, 620 px) ×
@@ -91,8 +102,8 @@ function spreadAspect(stageW: number, stageH: number): number {
 }
 
 /** Largeur d'une double page pour la scène (TASK 114 : × 1,5) — la
- *  double page occupe 81 % de la largeur (96 % sur téléphone), dans
- *  la limite de la hauteur d'écran disponible (90 % de la scène,
+ *  double page occupe 81 % de la largeur (88 % sur téléphone, TASK 116),
+ *  dans la limite de la hauteur d'écran disponible (90 % de la scène,
  *  comme à l'origine) et de 1470 px. */
 function spreadWidth(stageW: number, stageH: number): number {
   if (stageW <= 0 || stageH <= 0) return 0;

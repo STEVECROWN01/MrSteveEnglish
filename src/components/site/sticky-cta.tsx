@@ -104,8 +104,13 @@ export function StickyCTA({
     >
       {/* TASK 114 (instruction propriétaire) : « ajoute cette icône de
           flèche à tous les CTA en rouge du site » — la barre mobile est
-          un CTA rouge : icône ↗ (CtaArrow) après le libellé. */}
-      <div className="border-t border-grey-line bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-[12px]">
+          un CTA rouge : icône ↗ (CtaArrow) après le libellé.
+          TASK 116 (instruction propriétaire) : « réduis l'espace blanc
+          qui est au top du bouton à l'extérieur et au bottom du bouton
+          à l'extérieur. Réduis de moitié » — l'espacement du bandeau
+          blanc au-dessus et au-dessous du bouton passe de 12 px à 6 px
+          (py-3 → py-1.5) ; son espacement latéral est inchangé. */}
+      <div className="border-t border-grey-line bg-white/95 px-4 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-[12px]">
         {isPath ? (
           <Link
             href={href}

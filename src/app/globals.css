@@ -1977,13 +1977,18 @@ body[data-listbox-open] .sticky-cta {
  * donne le relief de la gravure).
  * TASK 115 (instruction propriétaire) : « réduis la taille du badge
  * étoile "Bonus" pour que ça ne déborde pas de la carte » — l'étoile
- * ne déborde PLUS de la carte : plus petite (côté fixé dans
- * circular-gallery.tsx : 60 px / 54 px), elle est posée ENTIÈREMENT
- * dans la carte, à 6 px de son bord haut et de son bord droit — à
- * droite du numéro et au-dessus du titre (le titre commence à 64 px du
- * haut de la carte, l'encre de l'étoile s'arrête à 60 px sur desktop et
- * à 55 px sur mobile). Cette position convient à tous les écrans : plus
- * de règle particulière pour mobile.
+ * ne déborde PLUS de la carte, elle est posée ENTIÈREMENT dans la
+ * carte, à 6 px de son bord haut et de son bord droit — à droite du
+ * numéro et au-dessus du titre (le titre commence à 64 px du haut de
+ * la carte). Cette position convient à tous les écrans : plus de règle
+ * particulière pour mobile.
+ * TASK 116 (instruction propriétaire) : « réduis la taille de l'étoile
+ * bonus » — l'étoile est plus petite (côté fixé dans
+ * circular-gallery.tsx : 50 px sur desktop, 44 px sur mobile, au lieu
+ * de 60 et 54 px). « Rassure-toi que le texte bonus ne déborde pas de
+ * l'étoile » — les lettres gardent leur hauteur (15 unités du repère
+ * de l'étoile) mais le mot « BONUS » est resserré (textLength 44 au
+ * lieu de 50) : il reste entièrement à l'intérieur de l'étoile.
  * ============================================================ */
 .bonus-star {
   position: absolute;
@@ -2004,7 +2009,9 @@ body[data-listbox-open] .sticky-cta {
   font-family: var(--font-public-sans), system-ui, sans-serif;
   /* TASK 115 : lettres un peu plus grandes (15 unités, au lieu de
      12,6) pour rester lisibles dans l'étoile plus petite — dans le
-     repère 0–100 du SVG, donc proportionnelles à l'étoile. */
+     repère 0–100 du SVG, donc proportionnelles à l'étoile.
+     TASK 116 : hauteur conservée ; la largeur du mot est fixée par
+     textLength (44 unités) dans circular-gallery.tsx. */
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -2032,4 +2039,45 @@ body[data-listbox-open] .sticky-cta {
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   pointer-events: none;
+}
+
+/* ============================================================
+ * TASK 116 (instruction propriétaire) — LIBELLÉS DES BOUTONS ROUGES
+ * SUR LES TÉLÉPHONES (moins de 640 px ; tablette et bureau inchangés).
+ *
+ * 1. « Le texte du CTA du hero doit être uniquement sur une ligne. Le
+ *    texte "Je veux m'inscrire maintenant" doit être uniquement en une
+ *    ligne, que ce soit sur mobile. » — le libellé du CTA du héros ne
+ *    peut plus rompre (white-space: nowrap). Il tient tel quel (18 px)
+ *    dès 372 px d'écran ; en dessous, le bouton resserre son espacement
+ *    intérieur (28 → 16 px) et sa police se réduit juste assez pour que
+ *    le libellé reste sur sa ligne :
+ *      18 px × (largeur disponible / largeur du libellé à 18 px),
+ *    la largeur disponible étant celle de l'écran moins les marges du
+ *    site (40 px), l'espacement intérieur (2 × 16 px), l'écart et
+ *    l'icône de flèche (28 px).
+ *
+ * 2. Cartes « Prix de lancement » et « 10 places seulement » : « il
+ *    faut que s'inscrire maintenant soit sur une première ligne en haut
+ *    et le reste du nom du bouton va s'afficher en dessous. Donc on
+ *    aura deux lignes. » — le libellé est coupé en deux morceaux
+ *    insécables (LibelleMontant, home-page.tsx). Pour que
+ *    « S'inscrire maintenant » tienne toujours entier sur sa première
+ *    ligne, même à 320 px d'écran, ces deux boutons (classe
+ *    .cta-montant) resserrent de même leur espacement intérieur et leur
+ *    police sur les écrans les plus étroits (largeur disponible : écran
+ *    moins les marges du site et de la carte, 88 px au total).
+ * ============================================================ */
+@media (max-width: 639.98px) {
+  #hero .hero-cta .btn {
+    padding-left: 16px;
+    padding-right: 16px;
+    font-size: min(18px, calc((100vw - 100px) * 0.0663));
+    white-space: nowrap;
+  }
+  .btn.cta-montant {
+    padding-left: 16px;
+    padding-right: 16px;
+    font-size: min(18px, calc((100vw - 148px) * 0.091));
+  }
 }
