@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CTA_LABELS } from "@/lib/site";
 import { CtaArrow } from "./buttons";
 import { Container } from "./layout-primitives";
@@ -25,6 +28,17 @@ import { CarteUrgenceEthique } from "./carte-inaction";
  * douce en haut de page (même règle que l'ancien bouton de la bande
  * rouge). data-wa-cta : la barre CTA sticky mobile se range quand ce
  * bouton devient visible (un seul CTA à la fois).
+ *
+ * TASK 119 (instruction propriétaire) : « Sur la page description, dans
+ * le footer de la page description, ne doit plus y avoir de bouton
+ * s'inscrire parce que nous sommes déjà sur la page description. » —
+ * l'accueil EST la page description de l'offre (méthode, témoignages,
+ * prix, FAQ…) : son corps porte déjà tous les CTA « S'inscrire
+ * maintenant » (hero, barre sticky mobile, carte Méthode, prix, CTA
+ * final, carte d'inaction) — le bouton « S'inscrire » du footer y est
+ * RETIRÉ (route "/" : plus que le copyright). Il subsiste sur les
+ * autres pages où il apporte une navigation réelle (ex. /inscription :
+ * remontée douce au formulaire).
  */
 export function Footer({
   /** TASK 112 : true → la carte « Le coût de l'inaction » ouvre le
@@ -33,6 +47,14 @@ export function Footer({
 }: {
   carteInaction?: boolean;
 }) {
+  /* TASK 119 : PAS de bouton « S'inscrire » dans le footer de la page
+     description (l'accueil — route "/"), même règle que la bande
+     rouge du header, dont le bouton n'apparaît jamais sur
+     /inscription (Task 113). usePathname est déjà la règle établie
+     (header.tsx) — même recette. */
+  const pathname = usePathname();
+  const afficherCta = pathname !== "/";
+
   return (
     <footer className="on-dark mt-auto bg-black text-white">
       {/* TASK 112 (instruction propriétaire) : carte « Le coût de
@@ -75,24 +97,28 @@ export function Footer({
               (reflet périodique), mène à l'inscription.
               TASK 114 (instruction propriétaire) : « ajoute cette icône
               de flèche à tous les CTA en rouge du site » — icône ↗
-              (CtaArrow) après le libellé, animée au survol. */}
-          <div className="flex shrink-0 items-center sm:justify-end">
-            <span data-wa-cta className="inline-flex">
-              <Link
-                href="/inscription"
-                onClick={(e) => {
-                  if (window.location.pathname === "/inscription") {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-                  }
-                }}
-                className="btn btn-primary t-btn cta-with-arrow"
-              >
-                {CTA_LABELS.reserverPlace}
-                <CtaArrow />
-              </Link>
-            </span>
-          </div>
+              (CtaArrow) après le libellé, animée au survol.
+              TASK 119 (instruction propriétaire) : retiré de la page
+              description (l'accueil) — footer = copyright seul là-bas. */}
+          {afficherCta ? (
+            <div className="flex shrink-0 items-center sm:justify-end">
+              <span data-wa-cta className="inline-flex">
+                <Link
+                  href="/inscription"
+                  onClick={(e) => {
+                    if (window.location.pathname === "/inscription") {
+                      e.preventDefault();
+                      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+                    }
+                  }}
+                  className="btn btn-primary t-btn cta-with-arrow"
+                >
+                  {CTA_LABELS.reserverPlace}
+                  <CtaArrow />
+                </Link>
+              </span>
+            </div>
+          ) : null}
         </div>
       </Container>
     </footer>
