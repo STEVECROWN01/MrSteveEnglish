@@ -24,21 +24,16 @@ import { CarteUrgenceEthique } from "./carte-inaction";
  * répète pas : la carte clôt déjà la section CTA finale, juste
  * au-dessus (permutation TASK 112 de home-page.tsx).
  *
- * Déjà sur /inscription : la navigation serait un no-op → remontée
- * douce en haut de page (même règle que l'ancien bouton de la bande
- * rouge). data-wa-cta : la barre CTA sticky mobile se range quand ce
- * bouton devient visible (un seul CTA à la fois).
- *
- * TASK 119 (instruction propriétaire) : « Sur la page description, dans
- * le footer de la page description, ne doit plus y avoir de bouton
- * s'inscrire parce que nous sommes déjà sur la page description. » —
- * l'accueil EST la page description de l'offre (méthode, témoignages,
- * prix, FAQ…) : son corps porte déjà tous les CTA « S'inscrire
- * maintenant » (hero, barre sticky mobile, carte Méthode, prix, CTA
- * final, carte d'inaction) — le bouton « S'inscrire » du footer y est
- * RETIRÉ (route "/" : plus que le copyright). Il subsiste sur les
- * autres pages où il apporte une navigation réelle (ex. /inscription :
- * remontée douce au formulaire).
+ * TASK 119 CORRIGÉE (instruction propriétaire) : « quand on est sur
+ * la page d'accueil, le bouton S'inscrire doit être dans le footer.
+ * Mais quand on est sur la page d'inscription, on ne doit pas voir le
+ * bouton S'inscrire… parce que nous sommes déjà sur la page
+ * d'inscription, donc il est inutile sur la page d'inscription. » —
+ * le bouton « S'inscrire » du footer est masqué sur la SEULE page
+ * /inscription (auto-référence : il y mènerait déjà). Il RESTE
+ * VISIBLE partout ailleurs, et EN PARTICULIER sur l'accueil (premier
+ * lieu d'où l'on s'inscrit) — même règle que la bande rouge du
+ * header (Task 109/113 : showButton = pathname !== "/inscription").
  */
 export function Footer({
   /** TASK 112 : true → la carte « Le coût de l'inaction » ouvre le
@@ -47,13 +42,12 @@ export function Footer({
 }: {
   carteInaction?: boolean;
 }) {
-  /* TASK 119 : PAS de bouton « S'inscrire » dans le footer de la page
-     description (l'accueil — route "/"), même règle que la bande
-     rouge du header, dont le bouton n'apparaît jamais sur
-     /inscription (Task 113). usePathname est déjà la règle établie
-     (header.tsx) — même recette. */
+  /* TASK 119 corrigée : PAS de bouton « S'inscrire » dans le footer
+     sur la page /inscription UNIQUEMENT — on y est déjà, il serait
+     auto-référentiel. Partout ailleurs (accueil en tête) il reste
+     affiché — même recette que la bande rouge du header (Task 113). */
   const pathname = usePathname();
-  const afficherCta = pathname !== "/";
+  const afficherCta = pathname !== "/inscription";
 
   return (
     <footer className="on-dark mt-auto bg-black text-white">
@@ -98,19 +92,13 @@ export function Footer({
               TASK 114 (instruction propriétaire) : « ajoute cette icône
               de flèche à tous les CTA en rouge du site » — icône ↗
               (CtaArrow) après le libellé, animée au survol.
-              TASK 119 (instruction propriétaire) : retiré de la page
-              description (l'accueil) — footer = copyright seul là-bas. */}
+              TASK 119 corrigée : masqué sur /inscription uniquement —
+              sur l'accueil et les autres pages il reste affiché. */}
           {afficherCta ? (
             <div className="flex shrink-0 items-center sm:justify-end">
               <span data-wa-cta className="inline-flex">
                 <Link
                   href="/inscription"
-                  onClick={(e) => {
-                    if (window.location.pathname === "/inscription") {
-                      e.preventDefault();
-                      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-                    }
-                  }}
                   className="btn btn-primary t-btn cta-with-arrow"
                 >
                   {CTA_LABELS.reserverPlace}
