@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+/* TASK 117 — PERFORMANCE : les doubles pages passent par
+ * ResponsiveImage (variantes pré-générées + chargement différé) —
+ * voir le commentaire au composant Sheet ci-dessous. */
+import { ResponsiveImage } from "./responsive-image";
 
 /**
  * TASK 113 — SECTION « POURQUOI ÇA NE MARCHAIT PAS AVANT » :
@@ -198,7 +202,19 @@ export interface MethodesJournalProps {
 function Sheet({ spread, side }: { spread: MethodeSpread; side: "l" | "r" }) {
   return (
     <div className="jrn-sheet">
-      <img className="jrn-bg" src={spread.image} alt="" draggable={false} decoding="async" />
+      {/* TASK 117 — PERFORMANCE : variantes pré-générées
+          (480/768/1080/1728) + chargement DIFFÉRÉ — le téléphone ne
+          télécharge plus les quatre originales 1448 px (~700 Ko au
+          total) mais la largeur utile (~30-50 Ko l'unité), et rien ne
+          charge tant que le journal n'approche pas du viewport. */}
+      <ResponsiveImage
+        className="jrn-bg"
+        src={spread.image}
+        alt=""
+        fill
+        sizes="(min-width: 1280px) 920px, (min-width: 768px) 90vw, 94vw"
+        draggable={false}
+      />
       <div className="jrn-overlay" aria-hidden={side === "r" ? true : undefined}>
         <div className="jrn-overlay-texte">
           <p className="t-eyebrow text-white/80">{spread.eyebrow}</p>

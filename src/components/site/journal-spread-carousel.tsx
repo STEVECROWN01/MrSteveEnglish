@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+/* TASK 117 — PERFORMANCE : les doubles pages passent par
+ * ResponsiveImage (variantes pré-générées + chargement différé) —
+ * voir le commentaire au composant Sheet ci-dessous. */
+import { ResponsiveImage } from "./responsive-image";
 
 /**
  * JOURNAL 3D À DOUBLE PAGES — « POURQUOI ÇA NE MARCHAIT PAS AVANT »
@@ -148,7 +152,19 @@ export interface JournalSpreadCarouselProps {
 function Sheet({ spread }: { spread: JournalSpread }) {
   return (
     <div className="jrn-sheet">
-      <img className="jrn-bg" src={spread.image} alt="" draggable={false} decoding="async" />
+      {/* TASK 117 — PERFORMANCE : variantes pré-générées
+          (480/768/1080/1728) + chargement DIFFÉRÉ — le téléphone ne
+          télécharge plus les quatre originales 1448 px (~700 Ko au
+          total) mais la largeur utile (~30-50 Ko l'unité), et rien ne
+          charge tant que le carrousel n'approche pas du viewport. */}
+      <ResponsiveImage
+        className="jrn-bg"
+        src={spread.image}
+        alt=""
+        fill
+        sizes="(min-width: 1280px) 920px, (min-width: 768px) 90vw, 94vw"
+        draggable={false}
+      />
       {spread.notes?.map((t, k) => (
         <div
           key={k}

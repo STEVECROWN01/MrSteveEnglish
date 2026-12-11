@@ -1164,6 +1164,170 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 
+/* ============================================================
+ * TASK 117 (instruction propriétaire) — TOAST DE GUIDAGE de la page
+ * Bienvenue : « il y aura un toast qui va dire de cliquer sur le
+ * bouton de téléchargement de reçu… puis scroller vers le bas pour
+ * cliquer sur le bouton d'adhésion au groupe WhatsApp. Et le toast
+ * sera à l'écran jusqu'à ce qu'on finisse de télécharger le reçu,
+ * qu'on vienne scroller en bas et cliquer sur le bouton… avant que
+ * le toast ne disparaisse. Le toast aura un balayage lumineux,
+ * peut-être pour qu'on puisse vite voir qu'il y a un toast à
+ * l'écran. Professionnel, pas un toast rempli de texte, juste
+ * informatif avec une icône. »
+ * Pastille fixe en BAS d'écran : verre sombre + liseré clair, une
+ * ICÔNE ronde (téléchargement, puis WhatsApp) qui pulse doucement,
+ * UNE phrase courte — et un BALAYAGE LUMINEUX périodique qui
+ * traverse le toast (même mécanique que le reflet des boutons,
+ * clé btn-shine-loop réutilisée, adoucie). pointer-events: none :
+ * le toast ne bloque AUCUN clic — le bouton WhatsApp peut être
+ * juste dessous. Il ne s'efface que lorsque les DEUX actions sont
+ * faites (reçu téléchargé + bouton WhatsApp cliqué).
+ * ============================================================ */
+.toast-guidage {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 0);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: min(92vw, 30rem);
+  padding: 0.5625rem 1.125rem 0.5625rem 0.5625rem;
+  border-radius: 999px;
+  background: rgba(12, 12, 14, 0.88);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  pointer-events: none; /* informatif — ne bloque jamais un clic */
+  animation: toast-guidage-apparait 0.55s cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+/* Icône ronde — téléchargement puis WhatsApp selon l'étape ; pulse
+   doucement pour attirer l'œil (lueur rouge qui respire). */
+.toast-guidage-icone {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--red-button);
+  color: #ffffff;
+  animation: toast-guidage-pulse 2.2s ease-in-out infinite;
+}
+.toast-guidage-icone > svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.toast-guidage-texte {
+  position: relative;
+  z-index: 1;
+}
+/* BALAYAGE LUMINEUX PÉRIODIQUE — pour qu'on voie VITE qu'il y a un
+   toast à l'écran : une lumière blanche oblique traverse la pastille
+   (cycle 3,2 s, même respiration que le reflet des CTA). */
+.toast-guidage::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.1) 36%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.1) 64%,
+    transparent 82%
+  );
+  transform: translateX(-150%) skewX(-14deg);
+  pointer-events: none;
+  animation: btn-shine-loop 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes toast-guidage-apparait {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes toast-guidage-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.45);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 7px rgba(255, 0, 0, 0);
+  }
+}
+/* Effacement — les deux actions attendues sont faites. */
+.toast-guidage-partant {
+  animation: toast-guidage-disparait 0.55s cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+/* TASK 117 — ÉCARTEMENT : le toast recouvre le bouton du reçu ou le
+   bouton WhatsApp ? il s'efface doucement le temps que la voie se
+   libère (le client voit toujours NET le bouton qu'il cherche) — il
+   revient dès que la zone est dégagée (l'animation d'entrée se
+   rejoue au retour), jusqu'à ce que les deux actions soient faites.
+   Animation dédiée (et non simple propriété) : l'animation d'entrée
+   en fill « both » garderait la main sur opacity/transform — seule
+   une AUTRE animation peut la remplacer proprement. */
+.toast-guidage-ecarte {
+  animation: toast-guidage-ecarte-anim 0.3s ease both;
+}
+@keyframes toast-guidage-ecarte-anim {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 150%);
+  }
+}
+@keyframes toast-guidage-disparait {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-guidage,
+  .toast-guidage-partant {
+    animation: none;
+  }
+  .toast-guidage-icone {
+    animation: none;
+  }
+  .toast-guidage::after {
+    display: none;
+  }
+}
+
 /* — TASK 81 + TASK 82 (instructions propriétaire) : sous 1024 px — la
    mise en page mobile de la page pre-launch.
    TASK 81 : « sur mobile, tous les contenus textes devraient être
@@ -1927,13 +2091,22 @@ body[data-listbox-open] .sticky-cta {
 }
 
 /* ============================================================
- * TASK 114 (instruction propriétaire) — ICÔNE « FLÈCHE OBLIQUE
- * ASCENDANTE » (↗) DES CTA ROUGES + DU BOUTON BLANC de la bande rouge :
- * « avec une icône flèche oblique ascendante qui bouge au survol ».
- * Le calque .cta-arrow (1 em, CLOUT par overflow hidden) porte deux
- * flèches superposées ; au survol (ou au focus clavier) du bouton
- * .cta-with-arrow, la flèche de devant sort par en haut à droite
- * pendant que la seconde entre par en bas à gauche.
+ * TASK 117 (instruction propriétaire) — SURVOL DES CTA À FLÈCHE ↗ :
+ * « l'animation hover que tu as mis dessus ne correspond pas à ma
+ * préférence. La préférence que je veux, c'est l'animation au hover
+ * de l'icône flèche du CTA du header du site du projet
+ * SteveMarketing » — CE survol est un REMPLISSAGE PROGRESSIF qui
+ * entre PAR LE BAS et COUVRE le bouton (le calque glisse
+ * translateY(101 %) → 0 en 0,4 s, cubic-bezier(0.22, 1, 0.36, 1),
+ * le contenu reste AU-DESSUS), pendant que le bouton se soulève à
+ * peine (translateY(-2px) déjà porté par .btn-primary:hover). La
+ * couleur du remplissage est UN CRAN EN DESSOUS du fond du bouton —
+ * exactement la règle du site de référence (#a9d400 sur le citron
+ * #BFFF00) : #d60000 sur le rouge #FF0000 des CTA, et le gris clair
+ * #e4e4e4 sur le bouton BLANC de la bande rouge (même choix que les
+ * boutons blancs de SteveMarketing). L'ancien échange des deux
+ * flèches est SUPPRIMÉ : l'icône ↗ reste UNIQUE et IMMOBILE, comme
+ * la pastille flèche du CTA du header du site de référence.
  * ============================================================ */
 .cta-arrow {
   position: relative;
@@ -1941,28 +2114,55 @@ body[data-listbox-open] .sticky-cta {
   flex: none;
   width: 1em;
   height: 1em;
-  overflow: hidden;
 }
 .cta-arrow > svg {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  transition: transform 320ms var(--ease-std);
 }
-.cta-arrow > svg + svg {
-  transform: translate(-125%, 125%);
+/* Le bouton porteur : calque de remplissage POSÉ SOUS le contenu
+   (z-index -1 + isolation), coupé par overflow hidden — il monte
+   du bas et couvre tout le bouton au survol / au focus clavier.
+   :not(:disabled) : un bouton verrouillé ne joue JAMAIS le
+   remplissage (le bouton de reçu de la page Bienvenue). */
+.cta-with-arrow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
-.cta-with-arrow:hover > .cta-arrow > svg,
-.cta-with-arrow:focus-visible > .cta-arrow > svg {
-  transform: translate(125%, -125%);
+.cta-with-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #d60000;
+  transform: translateY(101%);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
-.cta-with-arrow:hover > .cta-arrow > svg + svg,
-.cta-with-arrow:focus-visible > .cta-arrow > svg + svg {
-  transform: translate(0, 0);
+/* Bouton BLANC de la bande rouge (header) : le remplissage prend le
+   gris clair un cran en dessous du blanc — texte noir lisible. */
+.btn-sweep.cta-with-arrow::before {
+  background: #e4e4e4;
+}
+.cta-with-arrow:not(:disabled):hover::before,
+.cta-with-arrow:focus-visible::before {
+  transform: translateY(0);
+}
+/* Le libellé et l'icône restent AU-DESSUS du remplissage. */
+.cta-with-arrow > * {
+  position: relative;
+  z-index: 1;
+}
+/* Le fond instantané de .btn-primary:hover (#d60000 direct) est
+   neutralisé SUR LES CTA À FLÈCHE : c'est le remplissage qui
+   assombrit, en montant — pas un changement de couleur sec. */
+.cta-with-arrow.btn-primary:hover,
+.cta-with-arrow.btn-primary:active {
+  background: var(--red-button);
 }
 @media (prefers-reduced-motion: reduce) {
-  .cta-arrow > svg {
+  .cta-with-arrow::before {
     transition: none;
   }
 }
@@ -2079,5 +2279,34 @@ body[data-listbox-open] .sticky-cta {
     padding-left: 16px;
     padding-right: 16px;
     font-size: min(18px, calc((100vw - 148px) * 0.091));
+  }
+}
+
+/* ============================================================
+ * TASK 117 (instruction propriétaire) — BUREAU : LE TEXTE ENTIER DU
+ * BOUTON DES CARTES « PRIX DE LANCEMENT » ET « 10 PLACES SEULEMENT »
+ * SUR UNE SEULE LIGNE. « L'instruction que je t'ai donnée à propos de
+ * l'affichage du texte du bouton, c'est particulièrement pour les
+ * appareils mobiles, peut-être des tablettes, mais pour desktop, le
+ * texte entier du bouton doit s'afficher sur une seule ligne.
+ * S'inscrire maintenant — 70 000 FCFA et le bouton complet. Tout
+ * doit être affiché sur une ligne sur le bouton. »
+ * Dès 1024 px (les deux cartes passent côte à côte : ~392 px de
+ * contenu chacune), « S'inscrire maintenant — 70 000 FCFA » + l'icône
+ * ne tiennent plus à 18 px avec 2 × 28 px d'espacement — le libellé
+ * repassait donc à deux lignes AU BUREAU. Sur desktop (≥ 1024 px),
+ * le bouton redevient INSÉCABLE (white-space: nowrap) et sa police
+ * se resserre juste assez (18 → 16 px, espacement 2 × 28 → 2 × 20 px)
+ * pour que le libellé ENTIER tienne sur UNE ligne dès 1024 px — et
+ * garde sa taille complète quand la place grandit. Les mobiles et
+ * tablettes (< 1024 px) gardent les deux lignes propres de la
+ * Task 116.
+ * ============================================================ */
+@media (min-width: 1024px) {
+  .btn.cta-montant {
+    white-space: nowrap;
+    font-size: 16px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
 }

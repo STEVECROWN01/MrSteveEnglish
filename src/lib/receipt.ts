@@ -390,8 +390,16 @@ export async function buildReceiptPdf(
   /* Task 72 : ligne contact — l'e-mail du formulaire (programme)
      PRIME ; pour le pre-launch (pas d'e-mail collecté), c'est le
      NUMÉRO DE TÉLÉPHONE saisi sur la page Bienvenue qui s'affiche —
-     bien plus utile qu'un « Non renseigné ». */
-  doc.text(dash(data.email || telLisible(data)), M, 227);
+     bien plus utile qu'un « Non renseigné ».
+     TASK 117 : le formulaire du reçu du programme collecte DÉSORMAIS
+     l'email ET le téléphone — les DEUX s'affichent sur la ligne
+     contact (« email · +229 01 … ») ; s'il n'y en a qu'un, il
+     s'affiche seul (comportement inchangé). */
+  doc.text(
+    dash([data.email, telLisible(data)].filter(Boolean).join("  ·  ")),
+    M,
+    227,
+  );
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);

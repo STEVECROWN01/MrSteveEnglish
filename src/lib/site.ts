@@ -13,14 +13,20 @@
 export const WHATSAPP_NUMBER = "2290159173098";
 
 /**
- * Page PRODUIT Maketou vers laquelle le prospect est dirigé
- * automatiquement après l'envoi du formulaire (instruction
- * propriétaire — mise à jour : redirection désormais vers la PAGE
- * PRODUIT, plus la page /checkout : le prospect voit la fiche du
- * programme avant de payer).
+ * URL de CHECKOUT Maketou vers laquelle le prospect est dirigé
+ * automatiquement pendant que le formulaire d'inscription part par
+ * email à stevensakpovi@gmail.com (instruction propriétaire — TASK
+ * 117 : « au même moment que le formulaire est soumis et envoyé à ma
+ * boîte mail, l'utilisateur est redirigé directement vers le
+ * checkout. Et le lien du checkout, actuellement c'est vers la page
+ * de vente que ça dirige. Non, c'est pas ce que nous voulons. Ça
+ * doit rediriger vers le checkout. Et voici le lien du checkout :
+ * https://mrsteveenglish.mymaketou.shop/products/coaching-danglais-de-comprendre-a-parler-en-03-mois/checkout »
+ * — le bouton de soumission envoie l'email ET redirige VERS LE
+ * CHECKOUT (plus la fiche produit).
  */
 export const CHECKOUT_URL =
-  "https://mrsteveenglish.mymaketou.shop/en/products/coaching-danglais-de-comprendre-a-parler-en-03-mois";
+  "https://mrsteveenglish.mymaketou.shop/products/coaching-danglais-de-comprendre-a-parler-en-03-mois/checkout";
 
 /**
  * Groupe WhatsApp du programme (Task 57 — instruction propriétaire) :

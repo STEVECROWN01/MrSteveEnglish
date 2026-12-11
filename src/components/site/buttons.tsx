@@ -23,29 +23,22 @@ import { cn } from "@/lib/utils";
  */
 
 /**
- * TASK 114 (instruction propriétaire) : ICÔNE « FLÈCHE OBLIQUE
- * ASCENDANTE » (↗) des CTA — « avec une icône flèche oblique ascendante
- * qui bouge au survol ». Calque de 1 em coupé (overflow hidden) portant
- * DEUX flèches superposées : au survol du bouton (classe .cta-with-arrow),
- * celle de devant sort par en haut à droite pendant que la seconde entre
- * par en bas à gauche — l'animation vit dans globals.css (.cta-arrow).
- * Décorative : masquée aux lecteurs d'écran (le libellé suffit).
+ * TASK 117 (instruction propriétaire) : « La préférence que je veux,
+ * c'est l'animation au hover de l'icône flèche du CTA du header du
+ * site du projet SteveMarketing » — l'animation du CTA du header de
+ * STEVEMARKETING est un REMPLISSAGE PROGRESSIF qui entre PAR LE BAS
+ * et COUVRE le bouton au survol (classe .btn-fill : un calque couleur
+ * glisse translateY(101%) → 0, 0,4 s, cubic-bezier(0.22, 1, 0.36, 1))
+ * pendant que le bouton se soulève légèrement — l'icône, ELLE, RESTE
+ * IMMOBILE. L'ancien échange de deux flèches (celle de devant sortait
+ * en haut à droite pendant que la seconde entrait en bas à gauche)
+ * est SUPPRIMÉ au profit de CE remplissage, posé sur .cta-with-arrow
+ * dans globals.css. L'icône ↗ reste UNIQUE et fixe — décorative,
+ * masquée aux lecteurs d'écran (le libellé suffit).
  */
 export function CtaArrow({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" className={cn("cta-arrow", className)}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        focusable="false"
-      >
-        <path d="M7 17 17 7" />
-        <path d="M8 7h9v9" />
-      </svg>
       <svg
         viewBox="0 0 24 24"
         fill="none"

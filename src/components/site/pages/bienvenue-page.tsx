@@ -135,9 +135,43 @@ import { FireworksSnow } from "../fireworks-snow";
  *  — au clic : le reçu se télécharge ET sa copie PDF part
  *    automatiquement à stevensakpovi@gmail.com (même instant, même
  *    blob — Task 43/44), désormais enrichie du prénom, du numéro de
- *    téléphone et du pays de l'apprenant ;
- *  — le tunnel du programme principal (sans paramètre) est
- *    STRICTEMENT inchangé : aucun champ, bouton immédiatement actif. */
+ *    téléphone et du pays de l'apprenant.
+ *
+ * TASK 117 (instruction propriétaire) — QUATRE demandes :
+ *  1. LE TITRE : « corrige le titre de la page en “Merci pour ta
+ *     confiance”, ou bien “merci pour votre confiance” en fonction
+ *     de ce qui est plus approprié » — le site tutoie ses clients
+ *     partout (« Ton nom », « Rejoins le groupe », « Tu viens de
+ *     faire le premier pas ») : c'est « Merci pour ta confiance. »
+ *     qui est approprié (le vouvoiement casserait le registre).
+ *  2. LE FORMULAIRE DU REÇU ÉTENDU AU PROGRAMME PRINCIPAL : « Je veux
+ *     que nous ajoutions un formulaire pour le bouton de
+ *     téléchargement du reçu, exactement comme on l'a fait pour le
+ *     pre-launch. Sans avoir rempli le formulaire, on ne peut pas
+ *     cliquer, le bouton n'est pas cliquable. C'est en fonction des
+ *     informations remplies que le reçu sera conçu. On s'assure que
+ *     le mail saisi suit un format valide, et que le numéro fait
+ *     exactement [le bon format] » — le tunnel principal reçoit
+ *     QUATRE champs obligatoires (Ton nom, Ton prénom, Ton email au
+ *     format valide, Ton numéro de téléphone validé par pays), le
+ *     bouton reste verrouillé tant que tout n'est pas valide, et le
+ *     reçu est construit À PARTIR DE CES informations (persistées
+ *     localement — n° de reçu stable au re-téléchargement ; l'âge,
+ *     la profession et la ville du formulaire d'inscription
+ *     enrichissent le reçu quand ils sont connus). Le pre-launch
+ *     garde ses trois champs (Task 72).
+ *  3. LA MÊME SECTION : « le bloc “prêt à commencer” doit être dans
+ *     la même section que le bloc “voici ce qui se passe maintenant”
+ *     — l'espace entre les cartes et le bloc est trop grand, il
+ *     semble y avoir une séparation » — les DEUX blocs vivent
+ *     désormais dans UNE SEULE section : le titre « Voici ce qui se
+ *     passe maintenant. », les trois cartes étapes, puis le bloc
+ *     « Prêt à commencer » et son bouton, dans le même fond continu.
+ *  4. LE TOAST DE GUIDAGE : un toast informatif (icône + une courte
+ *     phrase, balayage lumineux périodique pour se faire remarquer)
+ *     guide le client — télécharger le reçu, PUIS rejoindre le groupe
+ *     WhatsApp — et RESTE à l'écran jusqu'à ce que les DEUX actions
+ *     soient faites (reçu téléchargé ET bouton WhatsApp cliqué). */
 /* TASK 76 (instruction propriétaire) : libellé raccourci — « Rejoindre
    le groupe WhatsApp » (le même libellé que la variante pre-launch). */
 const COMMUNAUTE_LABEL = "Rejoindre le groupe WhatsApp";
@@ -253,33 +287,203 @@ const FALLBACK_INSCRIPTION: InscriptionData = {
   dateInscription: "",
 };
 
+/* ============================================================
+ * TASK 117 — FORMULAIRE DU REÇU DU PROGRAMME PRINCIPAL (sans
+ * paramètre d'URL). Exactement la mécanique du pre-launch (Task
+ * 72) : le client renseigne ses informations AVANT de pouvoir
+ * cliquer sur « Télécharger mon Reçu (PDF) », elles sont persistées
+ * localement (n° de reçu stable au re-téléchargement, champs
+ * pré-remplis à son retour) et LE REÇU EST CONSTRUIT À PARTIR
+ * D'ELLES. Le tunnel principal collecte en plus L'ADRESSE EMAIL
+ * (format validé en direct) : nom, prénom, email, téléphone.
+ * ============================================================ */
+const PROGRAMME_CLIENT_KEY = "mse_programme_client";
+type ProgrammeClient = {
+  /** Nom de famille. */
+  nom: string;
+  /** Prénom (champ séparé, comme le pre-launch). */
+  prenom: string;
+  /** Adresse email — format validé avant l'activation du bouton. */
+  email: string;
+  /** Code ISO du pays du numéro (préfixe téléphonique). */
+  telPays: string;
+  /** Numéro local — chiffres uniquement. */
+  tel: string;
+  date: string;
+};
+
+/** TASK 117 — validation de l'adresse email : un VRAI format
+ *  (partie locale classique, domaine à labels séparés par des
+ *  points, extension d'au moins deux lettres). « pasunemail »,
+ *  « marie@entreprise » (sans extension) et « test@site..com »
+ *  (double point) sont refusés NET ; « marie.dupont@entreprise.com »
+ *  et « contact@site.co.uk » passent. */
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+function emailValide(v: string): boolean {
+  return EMAIL_RE.test(v.trim());
+}
+
 /** Bouton principal / final — Task 57 : lien DIRECT vers le groupe
  *  WhatsApp du programme (plus de message pré-rempli au coach).
  *  Task 69 : href paramétré — groupe de la COHORTE (lien fourni par
  *  le propriétaire) ou repli contact coach pour le pre-launch.
  *  TASK 114 (instruction propriétaire) : « ajoute cette icône de flèche
  *  à tous les CTA en rouge du site » — icône ↗ (CtaArrow) après le
- *  libellé, animée au survol. */
+ *  libellé, animée au survol.
+ *  TASK 117 : onClique — le clic est SIGNALÉ au toast de guidage
+ *  (deuxième action attendue du client) sans rien changer au lien
+ *  (nouvel onglet, la page reste ouverte). */
 function WhatsAppCta({
   href,
   label,
   className,
+  onClique,
 }: {
   href: string;
   label: string;
   className?: string;
+  onClique?: () => void;
 }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={onClique}
       className={cn("btn btn-primary t-btn cta-with-arrow", className)}
     >
       <WhatsAppGlyph />
       {label}
       <CtaArrow />
     </a>
+  );
+}
+
+/* ============================================================
+ * TASK 117 — TOAST DE GUIDAGE (voir le bloc de documentation en
+ * tête de fichier, point 4). Petite pastille fixe en bas d'écran :
+ * informative (une icône + UNE courte phrase — jamais un pavé de
+ * texte), avec UN BALAYAGE LUMINEUX périodique pour qu'on voie
+ * vite qu'il y a un toast à l'écran. pointer-events: none : elle
+ * ne bloque AUCUN clic (le bouton WhatsApp peut être juste
+ * dessous). Elle RESTE à l'écran jusqu'à ce que le client ait
+ * téléchargé son reçu PUIS cliqué le bouton du groupe WhatsApp —
+ * les deux actions faites, elle s'efface doucement.
+ * ============================================================ */
+function ToastGuidage({
+  recuTelecharge,
+  whatsappClique,
+}: {
+  recuTelecharge: boolean;
+  whatsappClique: boolean;
+}) {
+  const [phase, setPhase] = useState<"visible" | "partant" | "fini">(
+    "visible",
+  );
+  /* TASK 117 — LE TOAST NE COUVRE JAMAIS LES BOUTONS D'ACTION : dès
+     qu'il recouvre le bouton du reçu ou le bouton WhatsApp (zone de
+     l'écran), il s'efface doucement et revient dès que la voie est
+     libre — le client voit TOUJOURS net le bouton qu'il cherche, le
+     toast reste un guide qui ne gêne jamais (pointer-events: none
+     en renfort : même sous le toast, les clics passent). */
+  const toastRef = useRef<HTMLDivElement>(null);
+  const [ecarte, setEcarte] = useState(false);
+  useEffect(() => {
+    if (phase !== "visible") return;
+    let raf = 0;
+    const verifier = () => {
+      raf = 0;
+      const toast = toastRef.current;
+      if (!toast) return;
+      const tr = toast.getBoundingClientRect();
+      const cibles = [
+        document.querySelector("[data-bouton-recu]"),
+        document.querySelector(
+          'a[href*="chat.whatsapp.com"], a[href*="wa.me"]',
+        ),
+      ];
+      const touche = cibles.some((c) => {
+        if (!c) return false;
+        const r = c.getBoundingClientRect();
+        /* Marge de 6 px : un recouvrement d'un ou deux pixels (bord
+           frôlé) ne fait pas s'écarter le toast — évite tout
+           clignotement quand la limite est pile entre les deux. */
+        const MARGE = 6;
+        return (
+          r.top < tr.bottom - MARGE &&
+          r.bottom > tr.top + MARGE &&
+          r.left < tr.right - MARGE &&
+          r.right > tr.left + MARGE
+        );
+      });
+      setEcarte((v) => (v === touche ? v : touche));
+    };
+    const planifier = () => {
+      if (!raf) raf = requestAnimationFrame(verifier);
+    };
+    verifier();
+    window.addEventListener("scroll", planifier, { passive: true });
+    window.addEventListener("resize", planifier);
+    /* Renfort périodique LÉGER (deux getBoundingClientRect toutes les
+       400 ms — négligeable) : les animations d'entrée du hero et du
+       toast, l'ouverture du clavier mobile ou tout reflow peuvent
+       déplacer les boutons SANS événement scroll — la vérification
+       converge toujours vers le bon état. */
+    const interval = window.setInterval(verifier, 400);
+    return () => {
+      window.removeEventListener("scroll", planifier);
+      window.removeEventListener("resize", planifier);
+      window.clearInterval(interval);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [phase]);
+  useEffect(() => {
+    if (recuTelecharge && whatsappClique) {
+      setPhase("partant");
+      const t = setTimeout(() => setPhase("fini"), 600);
+      return () => clearTimeout(t);
+    }
+    return;
+  }, [recuTelecharge, whatsappClique]);
+  if (phase === "fini") return null;
+  const etapeRecu = !recuTelecharge;
+  return (
+    <div
+      ref={toastRef}
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "toast-guidage",
+        phase === "partant" && "toast-guidage-partant",
+        ecarte && "toast-guidage-ecarte",
+      )}
+    >
+      <span className="toast-guidage-icone" aria-hidden="true">
+        {etapeRecu ? (
+          /* Icône Téléchargement — même dessin que le bouton du reçu. */
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 11 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+        ) : (
+          /* Icône WhatsApp — l'action restante. */
+          <WhatsAppGlyph />
+        )}
+      </span>
+      <span className="toast-guidage-texte">
+        {etapeRecu
+          ? "Télécharge ton reçu, puis rejoins le groupe WhatsApp plus bas."
+          : "Reçu téléchargé — rejoins le groupe WhatsApp plus bas."}
+      </span>
+    </div>
   );
 }
 
@@ -297,14 +501,24 @@ export function BienvenuePage() {
      paramètre d'URL ?offre=prelaunch (URL de retour Maketou du produit
      de pre-launch configurée par le propriétaire). */
   const [prelaunch, setPrelaunch] = useState(false);
-  /* Task 72 — les 03 champs OBLIGATOIRES du Pre-launch. */
-  /** Nom de famille saisi par le client prelaunch (reçu + email
-   *  coach — champ séparé du prénom). */
-  const [nomPrelaunch, setNomPrelaunch] = useState("");
-  /** Prénom saisi par le client prelaunch (champ séparé). */
-  const [prenomPrelaunch, setPrenomPrelaunch] = useState("");
+  /* TASK 117 — le clic sur le bouton du groupe WhatsApp (seconde
+     action attendue du toast de guidage). */
+  const [whatsappClique, setWhatsappClique] = useState(false);
+  /* Task 72 + TASK 117 — champs OBLIGATOIRES du formulaire du reçu,
+     PARTAGÉS par les deux tunnels (un seul variant s'affiche à la
+     fois) : nom, prénom, téléphone (+ email sur le programme
+     principal). Persistance locale propre à chaque tunnel
+     (PRELAUNCH_CLIENT_KEY / PROGRAMME_CLIENT_KEY). */
+  /** Nom de famille saisi par le client (reçu + email coach — champ
+   *  séparé du prénom). */
+  const [nomForm, setNomForm] = useState("");
+  /** Prénom saisi par le client (champ séparé). */
+  const [prenomForm, setPrenomForm] = useState("");
+  /** TASK 117 — adresse email du client (tunnel programme) : le reçu
+   *  et la copie email au coach l'utilisent ; format validé. */
+  const [emailForm, setEmailForm] = useState("");
   /** Téléphone : code ISO du pays (préfixe) + numéro local en
-   *  chiffres. Par défaut : Bénin (+229). */
+   *  chiffres. */
   const [telPays, setTelPays] = useState(TEL_PAYS_DEFAUT);
   const [telLocal, setTelLocal] = useState("");
   /** Champs touchés — les erreurs ne s'affichent qu'après blur
@@ -312,17 +526,64 @@ export function BienvenuePage() {
   const [touches, setTouches] = useState<{
     nom: boolean;
     prenom: boolean;
+    email: boolean;
     tel: boolean;
-  }>({ nom: false, prenom: false, tel: false });
-  /** Date du premier retour sur la page (prelaunch) — ancre le n° de
-   *  reçu, stable au re-téléchargement. */
+  }>({ nom: false, prenom: false, email: false, tel: false });
+  /** Date du premier retour sur la page — ancre le n° de reçu,
+   *  stable au re-téléchargement (un ref par tunnel). */
   const prelaunchDateRef = useRef("");
+  const programmeDateRef = useRef("");
 
   useEffect(() => {
     setInscription(readInscription());
-    if (
-      new URLSearchParams(window.location.search).get("offre") !== "prelaunch"
-    ) {
+    const estPrelaunch =
+      new URLSearchParams(window.location.search).get("offre") === "prelaunch";
+    if (!estPrelaunch) {
+      /* TASK 117 — tunnel PROGRAMME PRINCIPAL : chargement des
+         informations du formulaire du reçu (mse_programme_client).
+         Un client qui revient retrouve ses champs pré-remplis et
+         le MÊME n° de reçu (date ancrée au premier passage). */
+      setPrelaunch(false);
+      try {
+        const raw = window.localStorage.getItem(PROGRAMME_CLIENT_KEY);
+        const saved = raw
+          ? (JSON.parse(raw) as Partial<ProgrammeClient>)
+          : null;
+        const date = saved?.date || new Date().toISOString();
+        programmeDateRef.current = date;
+        const nom = typeof saved?.nom === "string" ? saved.nom.trim() : "";
+        const prenom =
+          typeof saved?.prenom === "string" ? saved.prenom.trim() : "";
+        const email =
+          typeof saved?.email === "string" ? saved.email.trim() : "";
+        let telPaysCharge = TEL_PAYS_DEFAUT;
+        if (
+          typeof saved?.telPays === "string" &&
+          PAYS_VILLES.some((p) => p.code === saved.telPays)
+        ) {
+          telPaysCharge = saved.telPays;
+        }
+        const tel =
+          typeof saved?.tel === "string" ? saved.tel.replace(/\D+/g, "") : "";
+        setNomForm(nom);
+        setPrenomForm(prenom);
+        setEmailForm(email);
+        setTelPays(telPaysCharge);
+        setTelLocal(tel);
+        window.localStorage.setItem(
+          PROGRAMME_CLIENT_KEY,
+          JSON.stringify({
+            nom,
+            prenom,
+            email,
+            telPays: telPaysCharge,
+            tel,
+            date,
+          } satisfies ProgrammeClient),
+        );
+      } catch {
+        programmeDateRef.current = new Date().toISOString();
+      }
       return;
     }
     setPrelaunch(true);
@@ -359,8 +620,8 @@ export function BienvenuePage() {
       }
       const tel =
         typeof saved?.tel === "string" ? saved.tel.replace(/\D+/g, "") : "";
-      setNomPrelaunch(nom);
-      setPrenomPrelaunch(prenom);
+      setNomForm(nom);
+      setPrenomForm(prenom);
       setTelPays(telPaysCharge);
       setTelLocal(tel);
       window.localStorage.setItem(
@@ -424,13 +685,14 @@ export function BienvenuePage() {
   }, []);
 
   /* ============================================================
-   * TASK 72 — FORMULAIRE OBLIGATOIRE DU PRE-LAUNCH.
-   * Les 03 champs (Nom, Prénom, Numéro de téléphone avec préfix
-   * pays) doivent être TOUS valides avant que le bouton
+   * TASK 72 + TASK 117 — FORMULAIRE OBLIGATOIRE DU REÇU (les DEUX
+   * tunnels). Les champs (Nom, Prénom, Numéro de téléphone avec
+   * préfix pays — et, sur le tunnel programme, l'ADRESSE EMAIL au
+   * format valide) doivent être TOUS valides avant que le bouton
    * « Télécharger mon Reçu (PDF) » ne soit CLIQUABLE (instruction
    * propriétaire : le bouton reste disabled tant que tout n'est pas
-   * renseigné). Le tunnel du programme principal n'a AUCUN champ —
-   * son bouton est immédiatement actif, strictement comme avant.
+   * renseigné — c'est en fonction de ces informations que le reçu
+   * est conçu).
    * ============================================================ */
   /** Nom du pays du téléphone (dropliste du préfixe). */
   const nomDuPaysTel = useMemo(
@@ -450,25 +712,46 @@ export function BienvenuePage() {
   const telErreur = telValide.ok
     ? ""
     : telValide.erreur.replace(/numéro WhatsApp/g, "numéro");
-  const nomOk = nomPrelaunch.trim().length >= 2;
-  const prenomOk = prenomPrelaunch.trim().length >= 2;
-  const formulaireValide = !prelaunch || (nomOk && prenomOk && telValide.ok);
+  const nomOk = nomForm.trim().length >= 2;
+  const prenomOk = prenomForm.trim().length >= 2;
+  /* TASK 117 — l'email n'est collecté que sur le tunnel programme ;
+     il doit suivre un VRAI format pour activer le bouton. */
+  const emailOk = prelaunch || emailValide(emailForm);
+  const formulaireValide =
+    nomOk && prenomOk && emailOk && telValide.ok;
 
-  /** Persiste les informations du client prelaunch — n° de reçu et
-   *  données stables au re-téléchargement (même mécanique que le
-   *  champ nom unique de la Task 69). */
-  function sauverPrelaunch(v: Partial<Omit<PrelaunchClient, "date">>) {
+  /** Persiste les informations du client du tunnel courant — n° de
+   *  reçu et données stables au re-téléchargement (même mécanique
+   *  que la Task 69/72 ; TASK 117 : étendue au programme principal,
+   *  avec l'email, sous sa propre clé mse_programme_client). */
+  function sauverClient(
+    v: Partial<Omit<PrelaunchClient, "date"> & { email?: string }>,
+  ) {
     try {
-      window.localStorage.setItem(
-        PRELAUNCH_CLIENT_KEY,
-        JSON.stringify({
-          nom: v.nom ?? nomPrelaunch,
-          prenom: v.prenom ?? prenomPrelaunch,
-          telPays: v.telPays ?? telPays,
-          tel: v.tel ?? telLocal,
-          date: prelaunchDateRef.current || new Date().toISOString(),
-        } satisfies PrelaunchClient),
-      );
+      if (prelaunch) {
+        window.localStorage.setItem(
+          PRELAUNCH_CLIENT_KEY,
+          JSON.stringify({
+            nom: v.nom ?? nomForm,
+            prenom: v.prenom ?? prenomForm,
+            telPays: v.telPays ?? telPays,
+            tel: v.tel ?? telLocal,
+            date: prelaunchDateRef.current || new Date().toISOString(),
+          } satisfies PrelaunchClient),
+        );
+      } else {
+        window.localStorage.setItem(
+          PROGRAMME_CLIENT_KEY,
+          JSON.stringify({
+            nom: v.nom ?? nomForm,
+            prenom: v.prenom ?? prenomForm,
+            email: v.email ?? emailForm,
+            telPays: v.telPays ?? telPays,
+            tel: v.tel ?? telLocal,
+            date: programmeDateRef.current || new Date().toISOString(),
+          } satisfies ProgrammeClient),
+        );
+      }
     } catch {
       /* ignoré */
     }
@@ -485,14 +768,14 @@ export function BienvenuePage() {
     if (receiptState === "preparing" || now - lastClickRef.current < 4000) {
       return;
     }
-    /* Task 72 : double garde — le bouton est déjà disabled tant que
-       les 03 champs ne sont pas tous valides. */
-    if (prelaunch && !formulaireValide) {
+    /* Task 72 + TASK 117 : double garde — le bouton est déjà
+       disabled tant que les champs obligatoires ne sont pas tous
+       valides (les DEUX tunnels, désormais). */
+    if (!formulaireValide) {
       return;
     }
     lastClickRef.current = now;
-    /* Task 69 : l'offre du reçu suit le tunnel réellement emprunté —
-       le reçu du programme principal reste IDENTIQUE à l'existant. */
+    /* Task 69 : l'offre du reçu suit le tunnel réellement emprunté. */
     const offre: OffreId = prelaunch ? "prelaunch" : "programme";
     let data = inscription ?? FALLBACK_INSCRIPTION;
     if (prelaunch) {
@@ -506,11 +789,35 @@ export function BienvenuePage() {
          E.164 sert de contact (ligne contact du reçu + email). */
       data = {
         ...FALLBACK_INSCRIPTION,
-        nom: nomPrelaunch.trim(),
-        prenom: prenomPrelaunch.trim(),
+        nom: nomForm.trim(),
+        prenom: prenomForm.trim(),
         pays: nomDuPaysTel,
         whatsapp: telValide.ok ? telValide.e164 : undefined,
         dateInscription: prelaunchDateRef.current,
+      };
+    } else {
+      /* TASK 117 — LE REÇU DU PROGRAMME PRINCIPAL EST CONSTRUIT À
+         PARTIR DU FORMULAIRE DE TÉLÉCHARGEMENT DU REÇU (« c'est en
+         fonction des informations remplies que le reçu sera conçu »)
+         : nom, prénom, email et numéro de téléphone saisis sur CETTE
+         page PRIMENT. L'âge, la profession et la ville — déjà
+         communiqués au formulaire d'inscription quelques minutes
+         plus tôt — ENRICHISSENT le reçu quand ils sont connus
+         (repli propre « Non renseigné » sinon) ; le pays du
+         téléphone complète la ligne « Ville, Pays ». */
+      const base = inscription ?? FALLBACK_INSCRIPTION;
+      data = {
+        ...FALLBACK_INSCRIPTION,
+        age: base.age,
+        profession: base.profession,
+        ville: base.ville,
+        nom: nomForm.trim(),
+        prenom: prenomForm.trim(),
+        email: emailForm.trim(),
+        pays: nomDuPaysTel || base.pays,
+        whatsapp: telValide.ok ? telValide.e164 : undefined,
+        dateInscription:
+          programmeDateRef.current || base.dateInscription,
       };
     }
     const receiptNo = receiptNumberFor(data, offre);
@@ -557,9 +864,16 @@ export function BienvenuePage() {
               conteneur (280px) sous ~360px de viewport → 10px de
               débordement. Taille légèrement réduite sur très petits
               écrans uniquement (au-dessus de 390px, le clamp t-h1
-              reprend et le mot tient). */}
+              reprend et le mot tient).
+              TASK 117 (instruction propriétaire) : « corrige le titre
+              de la page en “Merci pour ta confiance”, ou bien “merci
+              pour votre confiance” en fonction de ce qui est plus
+              approprié » — le site tutoie ses clients partout : c'est
+              « Merci pour ta confiance. » (le tutoiement, cohérent
+              avec « Ton nom », « Rejoins le groupe », « Tu viens de
+              faire le premier pas »). */}
           <h1 className="hero-line hero-d3 t-h1 mt-4 text-white max-[389px]:text-[1.9rem]">
-            Bienvenue dans ton accompagnement.
+            Merci pour ta confiance.
           </h1>
           <p className="hero-line hero-d4 t-body mx-auto mt-6 max-w-[38rem] text-white/75">
             {prelaunch ? (
@@ -576,142 +890,188 @@ export function BienvenuePage() {
             )}
           </p>
 
-          {/* TASK 72 (instruction propriétaire) : le tunnel pre-launch
-              n'a pas de formulaire avant paiement — le client DOIT
-              renseigner ici son NOM, son PRÉNOM et son NUMÉRO DE
+          {/* TASK 72 + TASK 117 (instruction propriétaire) : FORMULAIRE
+              OBLIGATOIRE AVANT LE REÇU — les DEUX tunnels. Le client
+              DOIT renseigner son NOM, son PRÉNOM et son NUMÉRO DE
               TÉLÉPHONE (avec préfix sélection de pays, comme dans le
-              formulaire du programme) avant que le bouton du reçu ne
-              soit cliquable. Style = formulaire d'inscription
-              (.form-label / .form-input / .form-error, astérisque
-              rouge). Persisté localement — jamais réutilisé à
-              d'autres fins. */}
-          {prelaunch ? (
-            <div className="mx-auto mt-8 max-w-[26rem] text-left">
-              {/* TASK 75 (instruction propriétaire) : texte
-                  d'introduction REMPLACÉ. */}
-              <p className="t-caption text-white/70">
-                Renseigne tes vraies informations pour télécharger ton reçu de
-                paiement
-              </p>
-              <div className="mt-4 space-y-4">
-                {/* TASK 75 (instruction propriétaire) : Nom et Prénom
-                    sur une MÊME LIGNE (2 colonnes) — le numéro de
-                    téléphone reste en dessous, pleine largeur. */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="prelaunch-nom" className="form-label">
-                      Ton nom{" "}
-                      <span
-                        aria-hidden="true"
-                        className="font-semibold text-red-button"
-                      >
-                        *
-                      </span>
-                    </label>
-                    <input
-                      id="prelaunch-nom"
-                      type="text"
-                      autoComplete="family-name"
-                      value={nomPrelaunch}
-                      onChange={(e) => {
-                        setNomPrelaunch(e.target.value);
-                        sauverPrelaunch({ nom: e.target.value });
-                      }}
-                      onBlur={() => setTouches((t) => ({ ...t, nom: true }))}
-                      aria-invalid={touches.nom && !nomOk}
-                      aria-describedby={
-                        touches.nom && !nomOk ? "err-prelaunch-nom" : undefined
-                      }
-                      placeholder="Ex. : Kponou"
-                      className={cn(
-                        "form-input mt-2",
-                        touches.nom && !nomOk && "border-red-button",
-                      )}
-                    />
-                    {touches.nom && !nomOk ? (
-                      <p
-                        id="err-prelaunch-nom"
-                        role="alert"
-                        className="form-error"
-                      >
-                        Indique ton nom (nom de famille).
-                      </p>
-                    ) : null}
-                  </div>
-                  <div>
-                    <label htmlFor="prelaunch-prenom" className="form-label">
-                      Ton prénom{" "}
-                      <span
-                        aria-hidden="true"
-                        className="font-semibold text-red-button"
-                      >
-                        *
-                      </span>
-                    </label>
-                    <input
-                      id="prelaunch-prenom"
-                      type="text"
-                      autoComplete="given-name"
-                      value={prenomPrelaunch}
-                      onChange={(e) => {
-                        setPrenomPrelaunch(e.target.value);
-                        sauverPrelaunch({ prenom: e.target.value });
-                      }}
-                      onBlur={() => setTouches((t) => ({ ...t, prenom: true }))}
-                      aria-invalid={touches.prenom && !prenomOk}
-                      aria-describedby={
-                        touches.prenom && !prenomOk
-                          ? "err-prelaunch-prenom"
-                          : undefined
-                      }
-                      placeholder="Ex. : Awa"
-                      className={cn(
-                        "form-input mt-2",
-                        touches.prenom && !prenomOk && "border-red-button",
-                      )}
-                    />
-                    {touches.prenom && !prenomOk ? (
-                      <p
-                        id="err-prelaunch-prenom"
-                        role="alert"
-                        className="form-error"
-                      >
-                        Indique ton prénom.
-                      </p>
-                    ) : null}
-                  </div>
+              formulaire du programme) — et, sur le tunnel programme,
+              son ADRESSE EMAIL au format valide — avant que le bouton
+              du reçu ne soit cliquable. « C'est en fonction des
+              informations remplies que le reçu sera conçu. » Style =
+              formulaire d'inscription (.form-label / .form-input /
+              .form-error, astérisque rouge). Persisté localement —
+              jamais réutilisé à d'autres fins. */}
+          <div className="mx-auto mt-8 max-w-[26rem] text-left">
+            {/* TASK 75 (instruction propriétaire) : texte
+                d'introduction. */}
+            <p className="t-caption text-white/70">
+              Renseigne tes vraies informations pour télécharger ton reçu de
+              paiement
+            </p>
+            <div className="mt-4 space-y-4">
+              {/* TASK 75 (instruction propriétaire) : Nom et Prénom
+                  sur une MÊME LIGNE (2 colonnes) — l'email (programme)
+                  et le numéro de téléphone restent en dessous,
+                  pleine largeur. */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="recu-nom" className="form-label">
+                    Ton nom{" "}
+                    <span
+                      aria-hidden="true"
+                      className="font-semibold text-red-button"
+                    >
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="recu-nom"
+                    type="text"
+                    autoComplete="family-name"
+                    value={nomForm}
+                    onChange={(e) => {
+                      setNomForm(e.target.value);
+                      sauverClient({ nom: e.target.value });
+                    }}
+                    onBlur={() => setTouches((t) => ({ ...t, nom: true }))}
+                    aria-invalid={touches.nom && !nomOk}
+                    aria-describedby={
+                      touches.nom && !nomOk ? "err-recu-nom" : undefined
+                    }
+                    placeholder="Ex. : Kponou"
+                    className={cn(
+                      "form-input mt-2",
+                      touches.nom && !nomOk && "border-red-button",
+                    )}
+                  />
+                  {touches.nom && !nomOk ? (
+                    <p
+                      id="err-recu-nom"
+                      role="alert"
+                      className="form-error"
+                    >
+                      Indique ton nom (nom de famille).
+                    </p>
+                  ) : null}
                 </div>
-                <TelField
-                  id="prelaunch-tel"
-                  pays={telPays}
-                  tel={telLocal}
-                  onPaysChange={(codePays) => {
-                    setTelPays(codePays);
-                    sauverPrelaunch({ telPays: codePays });
-                  }}
-                  onTelChange={(numero) => {
-                    setTelLocal(numero);
-                    sauverPrelaunch({ tel: numero });
-                  }}
-                  onBlur={() => setTouches((t) => ({ ...t, tel: true }))}
-                  error={touches.tel && !telValide.ok ? telErreur : undefined}
-                />
+                <div>
+                  <label htmlFor="recu-prenom" className="form-label">
+                    Ton prénom{" "}
+                    <span
+                      aria-hidden="true"
+                      className="font-semibold text-red-button"
+                    >
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="recu-prenom"
+                    type="text"
+                    autoComplete="given-name"
+                    value={prenomForm}
+                    onChange={(e) => {
+                      setPrenomForm(e.target.value);
+                      sauverClient({ prenom: e.target.value });
+                    }}
+                    onBlur={() => setTouches((t) => ({ ...t, prenom: true }))}
+                    aria-invalid={touches.prenom && !prenomOk}
+                    aria-describedby={
+                      touches.prenom && !prenomOk
+                        ? "err-recu-prenom"
+                        : undefined
+                    }
+                    placeholder="Ex. : Awa"
+                    className={cn(
+                      "form-input mt-2",
+                      touches.prenom && !prenomOk && "border-red-button",
+                    )}
+                  />
+                  {touches.prenom && !prenomOk ? (
+                    <p
+                      id="err-recu-prenom"
+                      role="alert"
+                      className="form-error"
+                    >
+                      Indique ton prénom.
+                    </p>
+                  ) : null}
+                </div>
               </div>
+              {/* TASK 117 — champ EMAIL (tunnel programme uniquement) :
+                  le format est validé EN DIRECT ; le reçu et la copie
+                  email au coach l'utilisent. */}
+              {!prelaunch ? (
+                <div>
+                  <label htmlFor="recu-email" className="form-label">
+                    Ton email{" "}
+                    <span
+                      aria-hidden="true"
+                      className="font-semibold text-red-button"
+                    >
+                      *
+                    </span>
+                  </label>
+                  <input
+                    id="recu-email"
+                    type="email"
+                    autoComplete="email"
+                    value={emailForm}
+                    onChange={(e) => {
+                      setEmailForm(e.target.value);
+                      sauverClient({ email: e.target.value });
+                    }}
+                    onBlur={() => setTouches((t) => ({ ...t, email: true }))}
+                    aria-invalid={touches.email && !emailOk}
+                    aria-describedby={
+                      touches.email && !emailOk ? "err-recu-email" : undefined
+                    }
+                    placeholder="Ex. : prenom.nom@email.com"
+                    className={cn(
+                      "form-input mt-2",
+                      touches.email && !emailOk && "border-red-button",
+                    )}
+                  />
+                  {touches.email && !emailOk ? (
+                    <p
+                      id="err-recu-email"
+                      role="alert"
+                      className="form-error"
+                    >
+                      Indique une adresse email valide (ex. :
+                      prenom.nom@email.com).
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              <TelField
+                id="recu-tel"
+                pays={telPays}
+                tel={telLocal}
+                onPaysChange={(codePays) => {
+                  setTelPays(codePays);
+                  sauverClient({ telPays: codePays });
+                }}
+                onTelChange={(numero) => {
+                  setTelLocal(numero);
+                  sauverClient({ tel: numero });
+                }}
+                onBlur={() => setTouches((t) => ({ ...t, tel: true }))}
+                error={touches.tel && !telValide.ok ? telErreur : undefined}
+              />
             </div>
-          ) : null}
+          </div>
 
           {/* Task 34 : reçu PDF officiel — cachet PAYÉ vert
               oblique, personnalisé, copie automatique au coach.
-              Task 72 (instruction propriétaire) : sur le tunnel
-              pre-launch, le bouton reste VERROUILLÉ (disabled) tant
-              que les 03 champs obligatoires ne sont pas tous valides. */}
+              Task 72 + TASK 117 (instruction propriétaire) : sur les
+              DEUX tunnels, le bouton reste VERROUILLÉ (disabled) tant
+              que les champs obligatoires ne sont pas tous valides. */}
           <div className="hero-line hero-d5 mt-10">
             <button
               type="button"
+              data-bouton-recu
               onClick={handleDownloadReceipt}
-              disabled={
-                receiptState === "preparing" || (prelaunch && !formulaireValide)
-              }
+              disabled={receiptState === "preparing" || !formulaireValide}
               className="btn btn-primary t-btn inline-flex items-center gap-3 text-[1.0625rem] disabled:cursor-not-allowed disabled:opacity-70"
             >
               <svg
@@ -734,11 +1094,11 @@ export function BienvenuePage() {
                   ? "Réessayer le téléchargement"
                   : "Télécharger mon Reçu (PDF)"}
             </button>
-            {/* Task 72 : pourquoi le bouton est verrouillé — mention
-                courte sous le bouton, tunnel pre-launch uniquement. */}
-            {prelaunch && !formulaireValide && receiptState === "idle" ? (
+            {/* Task 72 + TASK 117 : pourquoi le bouton est verrouillé —
+                mention courte sous le bouton (les deux tunnels). */}
+            {!formulaireValide && receiptState === "idle" ? (
               <p className="t-caption mt-3 text-white/55">
-                Complète d&apos;abord les 03 champs ci-dessus pour activer ton
+                Complète d&apos;abord le formulaire ci-dessus pour activer ton
                 reçu.
               </p>
             ) : null}
@@ -749,14 +1109,22 @@ export function BienvenuePage() {
         </Container>
       </section>
 
-      {/* — ET MAINTENANT ? — TASK 109 (instruction propriétaire) : le
-          bloc qui vivait sous le bouton de reçu (carte de confirmation
-          « Ton paiement a bien été effectué… Ton inscription… est
-          maintenant terminée. ») est SUPPRIMÉ — le titre « Voici ce
-          qui se passe maintenant. » et les TROIS cartes étapes
-          prennent directement sa place, sous le bouton de reçu.
-          Task 34 : cartes en VERRE sombre ; Task 36 : titres des
-          cartes blancs. — */}
+      {/* — ET MAINTENANT ? + PRÊT À COMMENCER — UNE SEULE SECTION —
+          TASK 117 (instruction propriétaire) : « le bloc “prêt à
+          commencer” doit être dans la même section que le bloc “voici
+          ce qui se passe maintenant”, parce que j'ai constaté que
+          l'espace qui est entre les cartes de la section “voici ce
+          qui se passe maintenant” et le bloc “prêt à commencer” est
+          trop [grand] et il semble y avoir une séparation. Donc ça,
+          tout doit être sur la même section. » — le titre « Voici ce
+          qui se passe maintenant. », les TROIS cartes étapes, puis le
+          bloc « Prêt à commencer » et son bouton vivent désormais
+          DANS LA MÊME SECTION, sur le même fond continu, sans la
+          coupure visuelle des deux sections d'avant.
+          TASK 109 : le bloc qui vivait sous le bouton de reçu (carte
+          de confirmation « Ton paiement a bien été effectué… ») reste
+          SUPPRIMÉ ; Task 34 : cartes en VERRE sombre ; Task 36 :
+          titres des cartes blancs. — */}
       <section className="relative overflow-hidden py-12 lg:py-16">
         <div
           aria-hidden="true"
@@ -790,26 +1158,16 @@ export function BienvenuePage() {
               </Reveal>
             ))}
           </div>
-        </Container>
-      </section>
 
-      {/* — PRÊT À COMMENCER — TASK 109 (instruction propriétaire) :
-          l'ancienne section claire (rappel du programme « Tu viens de
-          choisir de passer à l&apos;action. » + 4 cartes récapitulatives)
-          est SUPPRIMÉE — remplacée par le bloc « Prêt à commencer »,
-          son sous-titre et le bouton « Rejoindre le groupe WhatsApp ».
-          Plus AUCUNE section à fond blanc/gris sur la page. — */}
-      <section className="relative overflow-hidden py-12 lg:py-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[16%] top-[1rem] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(255,26,26,0.24)_0%,transparent_62%)] blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[16%] bottom-[1rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(96,110,190,0.24)_0%,transparent_62%)] blur-2xl"
-        />
-        <Container className="relative">
-          <Reveal className="mx-auto max-w-[36rem]">
+          {/* — PRÊT À COMMENCER — DANS LA MÊME SECTION (TASK 117) :
+              plus de bord de section ni de double espacement entre
+              les cartes étapes et ce bloc — une simple respiration
+              verticale (mt-14/mt-16), le même fond, aucune
+              séparation. TASK 109 : l'ancienne section claire (rappel
+              du programme + 4 cartes récapitulatives) reste SUPPRIMÉE
+              — remplacée par ce bloc, son sous-titre et le bouton
+              « Rejoindre le groupe WhatsApp ». — */}
+          <Reveal className="mx-auto mt-12 max-w-[36rem] lg:mt-14">
             <div className="text-center">
               <h2 className="t-h2 text-white">Prêt à commencer</h2>
               <p className="t-body mt-3 text-white/75">
@@ -830,7 +1188,10 @@ export function BienvenuePage() {
                     programme. Task 69 : variante prelaunch — groupe de
                     la COHORTE si le lien a été fourni
                     (PRELAUNCH_WHATSAPP_URL), sinon repli contact coach —
-                    jamais un lien inventé. */}
+                    jamais un lien inventé.
+                    TASK 117 : le clic est signalé au TOAST DE GUIDAGE
+                    (deuxième action attendue — le toast ne disparaît
+                    qu'après le reçu ET ce clic). */}
                 <WhatsAppCta
                   href={
                     prelaunch
@@ -844,6 +1205,7 @@ export function BienvenuePage() {
                         : "Contacter le coach sur WhatsApp"
                       : COMMUNAUTE_LABEL
                   }
+                  onClique={() => setWhatsappClique(true)}
                   className="w-full sm:w-auto"
                 />
               </div>
@@ -851,6 +1213,15 @@ export function BienvenuePage() {
           </Reveal>
         </Container>
       </section>
+
+      {/* TASK 117 — TOAST DE GUIDAGE : voir le composant ToastGuidage.
+          Visible dès l'arrivée sur la page, il guide le client
+          (télécharger le reçu → rejoindre le groupe WhatsApp) et ne
+          disparaît qu'une fois les DEUX actions faites. */}
+      <ToastGuidage
+        recuTelecharge={receiptState === "done"}
+        whatsappClique={whatsappClique}
+      />
 
       {/* Pied minimal (page focalisée — pas de footer global) : la barre
           reste collée en bas de viewport même si le contenu est court. */}

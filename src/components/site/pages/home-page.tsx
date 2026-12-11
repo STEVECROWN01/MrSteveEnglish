@@ -2490,14 +2490,19 @@ function CtaFinal() {
                   cohorte. » devient « Paiement sécurisé », suivie de la
                   rangée des LOGOS des moyens de paiement — comme sous
                   les boutons d’achat des pages de vente Maketou et
-                  Chariow. */}
-              <p className="t-caption mt-3 text-white/70">
+                  Chariow.
+                  TASK 117 (instruction propriétaire) : « le texte
+                  paiement sécurisé et les logos des moyens de paiement
+                  qui sont sous le bouton CTA doivent être centrés
+                  horizontalement et non alignés à gauche » — la mention
+                  ET les logos passent au CENTRE horizontal (l’alignement
+                  à gauche de la Task 109 est abandonné, même règle que
+                  la carte « Prix de lancement » et le formulaire
+                  d’inscription). */}
+              <p className="t-caption mt-3 text-center text-white/70">
                 Paiement sécurisé
               </p>
-              {/* TASK 109 (instruction propriétaire) : sur la carte
-                  « 10 places seulement », les logos sont ALIGNÉS À
-                  GAUCHE, comme le texte de la carte. */}
-              <PaymentLogos className="mt-3 justify-start" />
+              <PaymentLogos className="mt-3" />
             </div>
           </div>
         </Reveal>
