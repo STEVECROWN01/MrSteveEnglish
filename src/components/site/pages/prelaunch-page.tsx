@@ -17,6 +17,7 @@ import { ScrollTopButton } from "../scroll-top-button";
 import { ResponsiveImage } from "../responsive-image";
 import { FaqAccordion } from "../faq-accordion";
 import { IconCheck, WhatsAppGlyph } from "../icons";
+import { AnneeCourante } from "../annee-courante";
 
 /**
  * TASK 69 — LANDING « PRE-LAUNCH • DE COMPRENDRE À PARLER™ »
@@ -1591,7 +1592,9 @@ export function PrelaunchPage() {
                   bancaire.
                 </p>
                 <p className="t-caption mt-6 border-t border-white/10 pt-6 text-white/40">
-                  © {new Date().getFullYear()} Stevens AKPOVI —{" "}
+                  {/* TASK 118 : même copyright automatique que le footer
+                      global — « © Stevens Akpovi - <année> ». */}
+                  © Stevens Akpovi - <AnneeCourante /> —{" "}
                   <Link
                     href="/"
                     className="underline-offset-4 transition-colors hover:text-white hover:underline"

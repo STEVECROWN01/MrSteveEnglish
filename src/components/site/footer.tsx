@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CTA_LABELS } from "@/lib/site";
 import { CtaArrow } from "./buttons";
 import { Container } from "./layout-primitives";
+import { AnneeCourante } from "./annee-courante";
 import { CarteUrgenceEthique } from "./carte-inaction";
 
 /**
@@ -61,8 +62,12 @@ export function Footer({
             avant (copyright à gauche, CTA à droite). */}
         <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="t-caption text-left text-white/60">
-            © {new Date().getFullYear()} Stevens AKPOVI — Coach d&apos;anglais en
-            ligne.
+            {/* TASK 118 (instruction propriétaire) : « le texte de
+                copyright devrait être “© Stevens Akpovi - 2026”, et
+                l’année AUTOMATIQUE — 2027 en 2027, 2028 en 2028… » —
+                AnneeCourante ré-injecte l’année réelle du jour à
+                chaque visite (pas figée au build). */}
+            © Stevens Akpovi - <AnneeCourante />
           </p>
 
           {/* TASK 109 : le CTA remplace les 3 icônes sociales de

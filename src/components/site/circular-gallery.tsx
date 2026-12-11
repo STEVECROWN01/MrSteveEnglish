@@ -120,9 +120,16 @@ import { cn } from "@/lib/utils";
    (≈ 30 px de bande sur un écran de 320 px, 65 px sur un écran de
    390 px) ; la perspective est la même que sur grand écran (1600).
    Étoile 44 px, qui s'arrête à 50 px du haut de la carte (le titre ne
-   commence qu'à 64 px). */
-const DESK = { cardW: 205, cardH: 272, radius: 395, persp: 1600, star: 50 };
-const MOB = { cardW: 196, cardH: 276, radius: 313, persp: 1600, star: 44 };
+   commence qu'à 64 px).
+   TASK 118 (instruction propriétaire) : « sur la carte 9, le badge
+   étoile doit avoir la MÊME HAUTEUR que la numérotation de carte » —
+   l'étoile passe à 28 px sur desktop comme mobile (text-[1.75rem] +
+   leading-none du numéro = 28 px de hauteur de ligne) et vit sur la
+   MÊME LIGNE que le numéro (top 20 px = padding p-5, voir
+   .bonus-star dans globals.css) : la ligne de tête de la carte 09 se
+   lit « 09 … ★ » sur une rangée alignée. */
+const DESK = { cardW: 205, cardH: 272, radius: 395, persp: 1600, star: 28 };
+const MOB = { cardW: 196, cardH: 276, radius: 313, persp: 1600, star: 28 };
 
 /* TASK 116 — MODE LIBRE (balayage horizontal sur téléphone). */
 /* Degrés d'anneau par pixel de glissement : ≈ 129 px de geste pour

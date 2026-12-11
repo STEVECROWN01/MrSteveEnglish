@@ -1175,27 +1175,34 @@ body[data-listbox-open] .sticky-cta {
  * peut-être pour qu'on puisse vite voir qu'il y a un toast à
  * l'écran. Professionnel, pas un toast rempli de texte, juste
  * informatif avec une icône. »
- * Pastille fixe en BAS d'écran : verre sombre + liseré clair, une
- * ICÔNE ronde (téléchargement, puis WhatsApp) qui pulse doucement,
- * UNE phrase courte — et un BALAYAGE LUMINEUX périodique qui
- * traverse le toast (même mécanique que le reflet des boutons,
- * clé btn-shine-loop réutilisée, adoucie). pointer-events: none :
- * le toast ne bloque AUCUN clic — le bouton WhatsApp peut être
- * juste dessous. Il ne s'efface que lorsque les DEUX actions sont
- * faites (reçu téléchargé + bouton WhatsApp cliqué).
+ * TASK 118 (instruction propriétaire) : « le toast doit être dans
+ * l'ANGLE SUPÉRIEUR DROIT de l'écran, en forme RECTANGULAIRE mais
+ * avec des BORDS ARRONDIS que nous utilisons sur le site. Ça ne doit
+ * pas être comme une bande, non, non, non — ça doit être comme une
+ * TOAST NOTIFICATION. » — il quitte le bas-centre pilule pour
+ * l'angle supérieur droit, en RECTANGLE aux coins de 14 px (les mêmes
+ * que les cartes du site), compact (largeur au contenu, plafonnée —
+ * plus la bande étirée d'avant).
  * ============================================================ */
 .toast-guidage {
   position: fixed;
-  left: 50%;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 0);
+  /* TASK 118 : ANGLE SUPÉRIEUR DROIT — plus de bas-centre. */
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
   z-index: 90;
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  max-width: min(92vw, 30rem);
-  padding: 0.5625rem 1.125rem 0.5625rem 0.5625rem;
-  border-radius: 999px;
+  width: max-content;
+  /* TASK 118 : sur téléphone, la boîte reste VISIBLEMENT plus étroite
+     que l'écran (74 vw) — un vrai toast ancré au coin, jamais une
+     bande quasi pleine largeur ; au bureau le plafond de 20,5 rem
+     prend le dessus (desktop inchangé). */
+  max-width: min(74vw, 20.5rem);
+  padding: 0.625rem 1rem 0.625rem 0.625rem;
+  /* TASK 118 : rectangle arrondi aux coins du site (14 px, comme les
+     cartes « Ce qui est inclus ») — plus la pilule 999 px d'avant. */
+  border-radius: 14px;
   background: rgba(12, 12, 14, 0.88);
   -webkit-backdrop-filter: blur(10px) saturate(1.25);
   backdrop-filter: blur(10px) saturate(1.25);
@@ -1261,11 +1268,11 @@ body[data-listbox-open] .sticky-cta {
 @keyframes toast-guidage-apparait {
   from {
     opacity: 0;
-    transform: translate(-50%, 14px);
+    transform: translateX(1.75rem);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateX(0);
   }
 }
 @keyframes toast-guidage-pulse {
@@ -1298,23 +1305,39 @@ body[data-listbox-open] .sticky-cta {
 @keyframes toast-guidage-ecarte-anim {
   from {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, 150%);
+    transform: translateY(-150%);
   }
 }
 @keyframes toast-guidage-disparait {
   from {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, 12px);
+    transform: translateY(-0.75rem);
   }
 }
+/* TASK 118 (instruction propriétaire) : « le bouton d'adhésion au
+ * groupe WhatsApp s'active UNIQUEMENT après téléchargement du reçu »
+ * — un lien <a> n'a pas de « disabled » natif : le verrou passe par
+ * aria-disabled="true" + preventDefault (bienvenue-page.tsx), et ces
+ * règles neutralisent le remplissage de survol et le soulèvement
+ * pour qu'un lien inactif ne se comporte JAMAIS comme un CTA actif
+ * (ni balayage, ni élévation au survol). */
+a.cta-with-arrow[aria-disabled="true"]::before {
+  transform: translateY(101%);
+  transition: none;
+}
+a.cta-with-arrow[aria-disabled="true"]:hover,
+a.cta-with-arrow[aria-disabled="true"]:active {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast-guidage,
   .toast-guidage-partant {
@@ -2190,9 +2213,18 @@ body[data-listbox-open] .sticky-cta {
  * de l'étoile) mais le mot « BONUS » est resserré (textLength 44 au
  * lieu de 50) : il reste entièrement à l'intérieur de l'étoile.
  * ============================================================ */
+/* TASK 118 (instruction propriétaire) : « le badge étoile doit avoir
+ * la MÊME HAUTEUR que la numérotation de carte » — l'étoile prend
+ * EXACTEMENT la hauteur du numéro de carte (text-[1.75rem] → 28 px
+ * de hauteur de ligne « leading-none ») et vit sur la MÊME LIGNE que
+ * lui (top = 20 px, le padding p-5 de la carte où commence le
+ * numéro) : la ligne de tête de la carte 09 se lit « 09 … ★ » sur
+ * une seule rangée alignée. La position en haut à droite est
+ * conservée (6 px du bord droit — règle Task 115 anti-débordement).
+ * La taille 28 px est fixée dans circular-gallery.tsx (DESK/MOB). */
 .bonus-star {
   position: absolute;
-  top: 6px;
+  top: 20px;
   right: 6px;
   z-index: 2;
   display: block;

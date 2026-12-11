@@ -25,6 +25,7 @@ import { CtaArrow } from "../buttons";
 import { IconCheck, WhatsAppGlyph } from "../icons";
 import { TelField } from "../tel-field";
 import { FireworksSnow } from "../fireworks-snow";
+import { AnneeCourante } from "../annee-courante";
 
 /**
  * PAGE 8 — BIENVENUE (post-paiement) — instruction propriétaire Task 28.
@@ -338,19 +339,42 @@ function WhatsAppCta({
   label,
   className,
   onClique,
+  actif = true,
 }: {
   href: string;
   label: string;
   className?: string;
   onClique?: () => void;
+  /** TASK 118 (instruction propriétaire) : « le bouton d'adhésion au
+   *  groupe WhatsApp s'active UNIQUEMENT après téléchargement du reçu.
+   *  C'est après téléchargement du reçu que le bouton doit être
+   *  cliquable. » — false tant que le reçu n'est pas téléchargé :
+   *  le clic est ANNULÉ (preventDefault — aucune navigation, même au
+   *  clavier), le lien porte aria-disabled="true" (annonce
+   *  « indisponible » aux lecteurs d'écran) et les règles CSS
+   *  a.cta-with-arrow[aria-disabled="true"] lui retirent remplissage
+   *  de survol et soulèvement — visuellement et fonctionnelment
+   *  verrouillé. */
+  actif?: boolean;
 }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={onClique}
-      className={cn("btn btn-primary t-btn cta-with-arrow", className)}
+      aria-disabled={actif ? undefined : true}
+      onClick={(e) => {
+        if (!actif) {
+          e.preventDefault();
+          return;
+        }
+        onClique?.();
+      }}
+      className={cn(
+        "btn btn-primary t-btn cta-with-arrow",
+        !actif && "cursor-not-allowed opacity-60",
+        className,
+      )}
     >
       <WhatsAppGlyph />
       {label}
@@ -361,14 +385,16 @@ function WhatsAppCta({
 
 /* ============================================================
  * TASK 117 — TOAST DE GUIDAGE (voir le bloc de documentation en
- * tête de fichier, point 4). Petite pastille fixe en bas d'écran :
- * informative (une icône + UNE courte phrase — jamais un pavé de
- * texte), avec UN BALAYAGE LUMINEUX périodique pour qu'on voie
- * vite qu'il y a un toast à l'écran. pointer-events: none : elle
- * ne bloque AUCUN clic (le bouton WhatsApp peut être juste
- * dessous). Elle RESTE à l'écran jusqu'à ce que le client ait
- * téléchargé son reçu PUIS cliqué le bouton du groupe WhatsApp —
- * les deux actions faites, elle s'efface doucement.
+ * tête de fichier, point 4). Toast informatif (icône + UNE courte
+ * phrase — jamais un pavé de texte), avec UN BALAYAGE LUMINEUX
+ * périodique pour qu'on voie vite qu'il y a un toast à l'écran.
+ * TASK 118 (instruction propriétaire) : le toast vit désormais dans
+ * l'ANGLE SUPÉRIEUR DROIT de l'écran, en RECTANGLE aux BORDS
+ * ARRONDIS du site (14 px) — une vraie toast notification, PLUS une
+ * bande. pointer-events: none : il ne bloque AUCUN clic. Il RESTE à
+ * l'écran jusqu'à ce que le client ait téléchargé son reçu PUIS
+ * cliqué le bouton du groupe WhatsApp — les deux actions faites, il
+ * s'efface doucement.
  * ============================================================ */
 function ToastGuidage({
   recuTelecharge,
@@ -480,8 +506,8 @@ function ToastGuidage({
       </span>
       <span className="toast-guidage-texte">
         {etapeRecu
-          ? "Télécharge ton reçu, puis rejoins le groupe WhatsApp plus bas."
-          : "Reçu téléchargé — rejoins le groupe WhatsApp plus bas."}
+          ? "Télécharge ton reçu, puis scroll vers le bas pour rejoindre le groupe WhatsApp privé."
+          : "Reçu téléchargé — scroll vers le bas pour rejoindre le groupe WhatsApp privé."}
       </span>
     </div>
   );
@@ -1191,7 +1217,10 @@ export function BienvenuePage() {
                     jamais un lien inventé.
                     TASK 117 : le clic est signalé au TOAST DE GUIDAGE
                     (deuxième action attendue — le toast ne disparaît
-                    qu'après le reçu ET ce clic). */}
+                    qu'après le reçu ET ce clic).
+                    TASK 118 (instruction propriétaire) : le bouton
+                    n'est CLIQUABLE qu'une fois le reçu TÉLÉCHARGÉ
+                    (actif={receiptState === "done"}) — verrouillé avant. */}
                 <WhatsAppCta
                   href={
                     prelaunch
@@ -1206,9 +1235,19 @@ export function BienvenuePage() {
                       : COMMUNAUTE_LABEL
                   }
                   onClique={() => setWhatsappClique(true)}
+                  actif={receiptState === "done"}
                   className="w-full sm:w-auto"
                 />
               </div>
+              {/* TASK 118 : pourquoi le bouton est verrouillé — mention
+                  courte sous le bouton (même convention que le bouton du
+                  reçu), tant que le reçu n'a pas été téléchargé. */}
+              {receiptState !== "done" ? (
+                <p className="t-caption mt-3 text-white/55">
+                  Télécharge d&apos;abord ton reçu — ce bouton s&apos;activera
+                  ensuite.
+                </p>
+              ) : null}
             </div>
           </Reveal>
         </Container>
@@ -1224,12 +1263,15 @@ export function BienvenuePage() {
       />
 
       {/* Pied minimal (page focalisée — pas de footer global) : la barre
-          reste collée en bas de viewport même si le contenu est court. */}
+          reste collée en bas de viewport même si le contenu est court.
+          TASK 118 (instruction propriétaire) : le copyright devient
+          « © Stevens Akpovi - <année> » avec l'année AUTOMATIQUE
+          (AnneeCourante — se met à jour tout seul à chaque nouvelle
+          année, en temps réel, comme sur le web). */}
       <div className="mt-auto border-t border-white/10 py-8">
         <Container>
           <p className="t-caption text-center text-white/40">
-            © {new Date().getFullYear()} Stevens AKPOVI — Coach d&apos;anglais
-            en ligne.
+            © Stevens Akpovi - <AnneeCourante />
           </p>
         </Container>
       </div>
