@@ -47,6 +47,18 @@ import { PAYS_VILLES, flagUrl, normaliser } from "@/lib/pays-villes";
  * la dropliste des pays, et le choix d'un pays y ramène le focus
  * pour saisir directement le numéro.
  *
+ * TASK 121 (instruction propriétaire) : (a) le LABEL du champ passe
+ * de « Numéro de téléphone » à « Numéro WhatsApp » — c'est le numéro
+ * WhatsApp de la personne qui est voulu (même libellé que le champ
+ * WhatsApp du formulaire d'inscription) ; SEUL le formulaire change :
+ * sur le REÇU PDF, la ligne reste « Numéro de téléphone »
+ * (instruction explicite). (b) la roulette de la souris fait
+ * DÉFILER LA DROPLISTE quand le curseur est dessus — data-lenis-prevent
+ * posé sur la liste (Lenis, monté sur toutes les pages, interceptait
+ * la molette et faisait défiler la PAGE derrière ; l'attribut est la
+ * sortie officielle de Lenis pour les conteneurs défilables imbriqués)
+ * ; overscroll-contain garde le bornage aux extrémités de la liste.
+ *
  * Le style reproduit EXACTEMENT celui des champs du formulaire
  * (.form-label / .form-input / .form-error) et du panneau dropliste
  * de ListboxField (pays-ville-fields.tsx) — fermeture au clic
@@ -154,7 +166,14 @@ export function TelField({
   return (
     <div ref={rootRef} className="relative">
       <label htmlFor={id} className="form-label">
-        Numéro de téléphone{" "}
+        {/* TASK 121 (instruction propriétaire) : « ce n'est pas juste
+            simple numéro de téléphone, mais plutôt numéro WhatsApp…
+            c'est le numéro WhatsApp de la personne que nous voulons.
+            Et c'est ça qui sera sur le reçu. Sur le reçu on ne change
+            pas » — même libellé que le champ WhatsApp du formulaire
+            d'inscription (whatsapp-field.tsx) ; le reçu PDF garde lui
+            sa ligne « Numéro de téléphone » (receipt.ts inchangé). */}
+        Numéro WhatsApp{" "}
         <span aria-hidden="true" className="font-semibold text-red-button">
           *
         </span>
@@ -284,10 +303,18 @@ export function TelField({
               className="w-full rounded-[6px] border border-white/20 bg-white/[0.07] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white focus:outline-none"
             />
           </div>
+          {/* TASK 121 (instruction propriétaire) : « lorsqu'on positionne
+              le curseur dans le dropdown… on doit pouvoir être capable de
+              scroller avec la roulette de la souris » — data-lenis-prevent
+              posé sur la liste défilable : Lenis (SmoothScroll, Task 92)
+              ignore alors les événements wheel venus de l'intérieur et la
+              liste défile nativement (plus la page derrière) ;
+              overscroll-contain borne le défilement aux extrémités. */}
           <div
             id={`${id}-listbox`}
             role="listbox"
             aria-label="Pays de ton numéro"
+            data-lenis-prevent=""
             className="max-h-64 overflow-y-auto overscroll-contain py-1"
           >
             {filtered.length === 0 ? (

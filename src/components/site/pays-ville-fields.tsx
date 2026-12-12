@@ -256,10 +256,19 @@ export function ListboxField({
               />
             </div>
           ) : null}
+          {/* TASK 121 (instruction propriétaire, cohérence avec la
+              dropliste du téléphone de la page Bienvenue) : la roulette
+              de la souris doit faire DÉFILER LA LISTE quand le curseur
+              est dessus — data-lenis-prevent posé sur la liste
+              défilable : Lenis (SmoothScroll, Task 92) ignore alors
+              les événements wheel venus de l'intérieur et la liste
+              défile nativement (plus la page derrière) ;
+              overscroll-contain borne le défilement aux extrémités. */}
           <div
             id={`${id}-listbox`}
             role="listbox"
             aria-label={label}
+            data-lenis-prevent=""
             className="max-h-64 overflow-y-auto overscroll-contain py-1"
           >
             {filtered.length === 0 ? (

@@ -732,12 +732,15 @@ export function BienvenuePage() {
     () => validerWhatsApp(nomDuPaysTel, telLocal),
     [nomDuPaysTel, telLocal],
   );
-  /* Le message d'erreur de validerWhatsApp mentionne le champ
-     « Numéro WhatsApp » du formulaire — reformulé pour « Numéro de
-     téléphone » (même sens, aucun impact sur le formulaire). */
-  const telErreur = telValide.ok
-    ? ""
-    : telValide.erreur.replace(/numéro WhatsApp/g, "numéro");
+  /* TASK 121 (instruction propriétaire) : le label du champ est
+     devenu « Numéro WhatsApp » — les messages de validerWhatsApp
+     (« Indique ton numéro WhatsApp sans l'indicatif… », « Pour le
+     Bénin, un numéro WhatsApp compte en général… ») sont désormais
+     TRANSMIS TELS QUELS : leur vocabulaire « numéro WhatsApp »
+     colle maintenant au libellé du champ (l'ancien remplacement
+     « numéro WhatsApp » → « numéro » datait du label « Numéro de
+     téléphone », qu'il fallait réconcilier). */
+  const telErreur = telValide.ok ? "" : telValide.erreur;
   const nomOk = nomForm.trim().length >= 2;
   const prenomOk = prenomForm.trim().length >= 2;
   /* TASK 117 — l'email n'est collecté que sur le tunnel programme ;
@@ -870,8 +873,14 @@ export function BienvenuePage() {
       {/* — HERO : icône de confirmation + label « Inscription
           terminée » en VERT PUR #008000 (Task 38 — ex-rouge Task 34 ;
           Task 63 : ex-« Inscription confirmée »)
-          + titre + bouton de reçu PDF — */}
-      <section className="pb-8 pt-16 lg:pb-12 lg:pt-24">
+          + titre + bouton de reçu PDF —
+          TASK 121 (instruction propriétaire) : l'espace TOUT EN HAUT de
+          la page — au-dessus de l'icône de confirmation — est RÉDUIT
+          DE MOITIÉ (« réduis de moitié l'espace qui est totalement au
+          top de la page, c'est-à-dire l'espace qui est au-dessus de
+          l'icône ») : pt-16 → pt-8 (64 → 32 px) et lg:pt-24 → lg:pt-12
+          (96 → 48 px) — l'espace du BAS (pb) reste inchangé. — */}
+      <section className="pb-8 pt-8 lg:pb-12 lg:pt-12">
         <Container className="text-center">
           <div className="hero-line hero-d1 flex justify-center">
             {/* Task 38 : pastille + label en VERT PUR #008000
