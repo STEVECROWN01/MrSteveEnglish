@@ -939,10 +939,24 @@ export function BienvenuePage() {
               TASK 122 (instruction propriétaire) : « les champs du
               formulaire de reçu sont trop petits de largeur. Il faut
               les arranger un peu, un tout petit peu » — le conteneur
-              passe de 26 à 30 rem (416 → 480 px) : chaque colonne
-              gagne ~32 px, les champs respirent sans étirer le
-              formulaire. */}
-          <div className="mx-auto mt-8 max-w-[30rem] text-left">
+              passait de 26 à 30 rem (416 → 480 px).
+              TASK 123 (instruction propriétaire) : « le champ de
+              numéro WhatsApp est très, très petit en termes de
+              longueur… il faut augmenter la longueur des champs parce
+              que la portion de sélection de pays couvre presque
+              moitié du champ. Or nous voulons que la taille du champ
+              de saisie du numéro soit comme la longueur du champ du
+              numéro WhatsApp. Augmente encore la longueur des
+              champs » — le conteneur passe de 30 à 42 rem (480 →
+              672 px) : chaque colonne gagne ~96 px (232 → 328 px), la
+              zone de saisie du numéro passe de 136 à 232 px —
+              EXACTEMENT l'ancienne longueur totale du champ WhatsApp
+              (la part du segment pays retombe de 41 % à 29 %), et
+              l'email comme les champs de nom se rallongent d'autant
+              (« l'augmentation de la longueur des champs va aussi
+              permettre de rallonger… le champ d'email… et aussi des
+              champs de nom »). */}
+          <div className="mx-auto mt-8 max-w-[42rem] text-left">
             {/* TASK 75 (instruction propriétaire) : texte
                 d'introduction. */}
             <p className="t-caption text-white/70">
@@ -1133,14 +1147,26 @@ export function BienvenuePage() {
               oblique, personnalisé, copie automatique au coach.
               Task 72 + TASK 117 (instruction propriétaire) : sur les
               DEUX tunnels, le bouton reste VERROUILLÉ (disabled) tant
-              que les champs obligatoires ne sont pas tous valides. */}
-          <div className="hero-line hero-d5 mt-10">
+              que les champs obligatoires ne sont pas tous valides.
+              TASK 123 (instruction propriétaire) : « assure-toi que le
+              bouton de téléchargement des ressources est exactement la
+              même longueur que la longueur qu'occupent les champs. Au
+              niveau du bouton de reçu, on va commencer au même niveau
+              de gauche des champs et finir complètement au bord à
+              droite — donc complètement la largeur du champ et du
+              formulaire » — le bouton vit désormais dans LE MÊME
+              conteneur de 42 rem que le formulaire (mx-auto
+              max-w-[42rem]) et le remplit en pleine largeur (w-full) :
+              son bord gauche s'aligne EXACTEMENT sur le bord gauche
+              des champs, son bord droit sur leur bord droit, aux DEUX
+              tunnels et à TOUS les viewports. */}
+          <div className="hero-line hero-d5 mx-auto mt-10 max-w-[42rem]">
             <button
               type="button"
               data-bouton-recu
               onClick={handleDownloadReceipt}
               disabled={receiptState === "preparing" || !formulaireValide}
-              className="btn btn-primary t-btn inline-flex items-center gap-3 text-[1.0625rem] disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-primary t-btn inline-flex w-full items-center gap-3 text-[1.0625rem] disabled:cursor-not-allowed disabled:opacity-70"
             >
               <svg
                 aria-hidden="true"

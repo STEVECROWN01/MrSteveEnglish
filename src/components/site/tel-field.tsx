@@ -73,6 +73,13 @@ import { PAYS_VILLES, flagUrl, normaliser } from "@/lib/pays-villes";
  * numéro tant qu'aucun pays n'est sélectionné — et le placeholder
  * dictate « Sélectionne ton pays pour saisir ton numéro WhatsApp ».
  *
+ * TASK 123 (instruction propriétaire) : « le drapeau du pays doit
+ * être DERRIÈRE le code pays et NON devant » — dans le segment pays,
+ * l'indicatif vient en premier et le drapeau le SUIT (« +229 🇧🇯 »).
+ * (La longueur du champ est traitée côté bienvenue-page.tsx :
+ * formulaire porté à 42 rem, la zone de saisie du numéro s'allonge
+ * d'autant.)
+ *
  * Le style reproduit EXACTEMENT celui des champs du formulaire
  * (.form-label / .form-input / .form-error) et du panneau dropliste
  * de ListboxField (pays-ville-fields.tsx) — fermeture au clic
@@ -204,10 +211,15 @@ export function TelField({
           !open && error && "border-red-button",
         )}
       >
-        {/* — SEGMENT PAYS (à gauche) : drapeau + indicatif — TASK 122 :
+        {/* — SEGMENT PAYS (à gauche) : indicatif + drapeau — TASK 122 :
             PLUS D'ICÔNE FLÈCHE (« il n'y aura plus d'icône flèche ») —
             le drapeau est l'affordance (icône globe tant qu'aucun pays
-            n'est choisi) ; le clic ouvre la dropliste des pays. — */}
+            n'est choisi) ; le clic ouvre la dropliste des pays.
+            TASK 123 (instruction propriétaire) : « concernant la zone de
+            sélection du pays, le drapeau du pays doit être DERRIÈRE le
+            code pays et NON devant » — l'indicatif s'affiche D'ABORD
+            (« +229 »), le drapeau juste APRÈS lui (« +229 🇧🇯 », et non
+            « 🇧🇯 +229 ») ; la paire reste centrée dans le segment. — */}
         <button
           type="button"
           id={buttonId}
@@ -225,6 +237,11 @@ export function TelField({
           }}
           className="flex w-[5.5rem] shrink-0 cursor-pointer items-center justify-center gap-1.5 border-r border-white/25 bg-transparent pl-2 pr-2 focus:outline-none sm:w-[6rem]"
         >
+          {info ? (
+            <span className="min-w-0 shrink-0 truncate font-[550] tabular-nums tracking-wide text-white/85">
+              {info.affiche}
+            </span>
+          ) : null}
           {paysObj ? (
             <img
               src={flagUrl(paysObj.code)}
@@ -256,11 +273,6 @@ export function TelField({
               <path d="M12 3a15 15 0 0 1 4 9 15 15 0 0 1-4 9 15 15 0 0 1-4-9 15 15 0 0 1 4-9z" />
             </svg>
           )}
-          {info ? (
-            <span className="min-w-0 flex-1 truncate text-center font-[550] tabular-nums tracking-wide text-white/85">
-              {info.affiche}
-            </span>
-          ) : null}
         </button>
 
         {/* — SEGMENT NUMÉRO (à droite du trait vertical) —
