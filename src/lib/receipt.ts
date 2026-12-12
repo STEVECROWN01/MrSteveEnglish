@@ -40,13 +40,38 @@ import { formaterLocal, indicatifDuPays } from "./indicateurs-tel";
  * contrairement aux listes du site qui présentent le certificat en
  * ligne distincte) ; grille 3×4 PLEINE, aucune position verticale
  * ne bouge (la 4e rangée de la 3e colonne était libre).
+ * TASK 125 (instruction propriétaire) : LE REÇU N'AFFICHE QUE LES
+ * INFORMATIONS DU FORMULAIRE DE REÇU — plus aucune donnée empruntée
+ * au formulaire d'inscription (âge, profession, ville) :
+ * (1) sous le nom : le NUMÉRO DE TÉLÉPHONE (à la place de la ligne
+ *     « profession · âge ») ;
+ * (2) ligne suivante : le PAYS SEUL (à la place de « ville, pays ») ;
+ * (3) ligne contact : l'ADRESSE E-MAIL SEULE (le téléphone, désormais
+ *     sous le nom, n'y figure plus ; ligne omise sans e-mail) ;
+ * (4) en-tête : la mention « Émis le … » est SUPPRIMÉE — la DATE
+ *     D'ÉMISSION du reçu s'affiche dans la colonne de droite, sous le
+ *     libellé conservé « DATE D'INSCRIPTION » (à la place de la date
+ *     du formulaire) ;
+ * (5) bandeau gris : plus de colonne « MONTANT » — le bloc est
+ *     réservé à la seule DÉSIGNATION, et plus aucun montant ne
+ *     s'affiche sous le titre de la désignation ;
+ * (6) ligne « Aucun autre frais… » + badge « Paiement unique » + ses
+ *     deux filets : SUPPRIMÉS ; le bloc de gauche des totaux porte
+ *     le libellé vert « PAIEMENT UNIQUE » et la mention italique
+ *     « Pas de frais cachés. » (à la place du montant en lettres).
+ * Les montants restent affichés dans les totaux (sous-total, TVA,
+ * TOTAL PAYÉ). La carte « CE QUE CE REÇU CONFIRME » du programme
+ * passe à 3 lignes (garantie d'engagement supprimée ; inscription
+ * définitive, aucun remboursement). L'e-mail au coach continue de
+ * recevoir l'âge, la profession et la ville du formulaire
+ * d'inscription (seul le reçu change).
  *
  * Le client qui arrive sur #/bienvenue après son paiement peut
  * télécharger un reçu PDF TRÈS haute qualité : A4 vectoriel,
  * typographie soignée (Times + Helvetica), palette sobre (encre,
  * bandes noires), cachet « PAYÉ » OBLIQUE en VERT PUR (rgb(0,128,0)),
- * personnalisé avec ses données (nom, email, profession, ville, pays,
- * date d'inscription, n° de reçu déterministe).
+ * personnalisé avec ses données (nom, e-mail, téléphone, pays,
+ * n° de reçu déterministe).
  *
  * AU MÊME INSTANT que le téléchargement, la COPIE EXACTE du reçu
  * (pièce jointe PDF) est envoyée automatiquement à
@@ -182,16 +207,18 @@ export type OffreId = "programme" | "prelaunch";
 type ConfigOffre = {
   /** Ligne DÉSIGNATION du tableau. */
   titre: string;
-  /** Montant affiché (espaces insécables). */
+  /** Montant affiché dans les totaux (espaces insécables). */
   prix: string;
-  /** Montant en toutes lettres. */
-  montantLettres: string;
+  /** Libellé du bloc de gauche des totaux — en vert (Task 125). */
+  paiementLabel: string;
+  /** Mention italique sous ce libellé (Task 125). */
+  paiementMention: string;
   /** Durée affichée dans la colonne droite. */
   duree: string;
   /** Libellé de la ligne durée. */
   dureeLabel: string;
-  /** Deux lignes de description sous la désignation. */
-  lignes: [string, string];
+  /** Lignes de description sous la désignation. */
+  lignes: string[];
   /** Titre du bloc inclusions. */
   inclusTitre: string;
   /** Titres des inclusions — grille 3 colonnes, lecture par colonne
@@ -206,25 +233,27 @@ type ConfigOffre = {
 
 const OFFRES: Record<OffreId, ConfigOffre> = {
   programme: {
-    titre: "Programme « De Comprendre à Parler™ »",
+    /* TASK 125 (instruction propriétaire) : nom du programme écrit
+       « De COMPRENDRE à PARLER™ » (capitales, comme sur le site et
+       sur l'offre Pre-launch) ; une SEULE ligne de description ; trois
+       confirmations — la garantie d'engagement est supprimée, l'inscription
+       est définitive et sans remboursement. */
+    titre: "Programme « De COMPRENDRE à PARLER™ »",
     prix: `70${NBSP}000${NBSP}FCFA`,
-    montantLettres: "Soixante-dix mille (70 000) francs CFA",
+    paiementLabel: "PAIEMENT UNIQUE",
+    paiementMention: "Pas de frais cachés.",
     duree: "03 mois",
     dureeLabel: "DURÉE DU PROGRAMME",
     lignes: [
-      "03 mois de coaching d'anglais personnalisé — accompagnement en ligne",
-      "Trois séances de 1h30 par semaine  ·  Suivi personnalisé  ·  Exercices entre les séances",
+      "03 mois de coaching d'anglais en ligne — 03 séances de 1h30 par semaine",
     ],
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE",
     confirmations: [
-      /* Task 65 : « confirmée » → « terminée » — terminologie alignée
-         sur la page Bienvenue (Tasks 63-64). */
-      "Votre inscription au programme est terminée et votre place réservée pour 03 mois.",
+      "Vous êtes maintenant apprenant du programme « De COMPRENDRE à PARLER™ » 03 mois de Coaching d'anglais 100% en ligne.",
       "Le règlement intégral de 70 000 FCFA a bien été reçu — aucun autre montant ne vous est demandé.",
-      "Votre coaching démarre dans les 03 jours suivant votre prise de contact sur WhatsApp.",
-      "Garantie d'engagement : conditions respectées sans expression à 02 mois — remboursement intégral.",
+      "Votre inscription au programme « De COMPRENDRE à PARLER™ » est définitivement terminée et aucun remboursement ne sera accordé.",
     ],
   },
   prelaunch: {
@@ -239,7 +268,10 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
        en production). */
     titre: "Pre-launch • De COMPRENDRE à PARLER™",
     prix: `15${NBSP}000${NBSP}FCFA`,
-    montantLettres: "Quinze mille (15 000) francs CFA",
+    /* TASK 125 : même bloc de gauche que le programme (libellé vert +
+       mention italique) — le montant en lettres n'est plus affiché. */
+    paiementLabel: "PAIEMENT UNIQUE",
+    paiementMention: "Pas de frais cachés.",
     duree: "02 mois",
     dureeLabel: "DURÉE DE L'ACCOMPAGNEMENT",
     lignes: [
@@ -309,7 +341,9 @@ export async function buildReceiptPdf(
   const cfg = OFFRES[offre];
 
   const noRecu = receiptNumberFor(data, offre);
-  const emisLe = dateLong("");
+  /* TASK 125 : la DATE D'ÉMISSION du reçu (maintenant) s'affiche dans la
+     colonne de droite sous « DATE D'INSCRIPTION » et sur le cachet —
+     la mention « Émis le … » de l'en-tête est supprimée. */
   const emisLeCourt = dateShort("");
 
   /* — Bande noire haute (Task 37 : rouge → noir #000000) — */
@@ -339,10 +373,9 @@ export async function buildReceiptPdf(
   doc.setFontSize(10);
   doc.setTextColor(...INK);
   doc.text(`Reçu N° ${noRecu}`, X_END, 74, { align: "right" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(...GRAY);
-  doc.text(`Émis le ${emisLe}`, X_END, 90, { align: "right" });
+  /* TASK 125 (instruction propriétaire) : la ligne « Émis le … » de
+     l'en-tête est SUPPRIMÉE — la date d'émission est affichée une
+     seule fois, dans la colonne de droite (voir plus bas). */
 
   /* — Filet séparateur — */
   doc.setDrawColor(...INK);
@@ -382,29 +415,28 @@ export async function buildReceiptPdf(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  const identite = [data.profession.trim(), data.age ? `${data.age} ans` : ""]
-    .filter(Boolean)
-    .join("  ·  ");
-  doc.text(dash(identite), M, 197);
-  doc.text(dash([data.ville, data.pays].filter(Boolean).join(", ")), M, 212);
-  /* Task 72 : ligne contact — l'e-mail du formulaire (programme)
-     PRIME ; pour le pre-launch (pas d'e-mail collecté), c'est le
-     NUMÉRO DE TÉLÉPHONE saisi sur la page Bienvenue qui s'affiche —
-     bien plus utile qu'un « Non renseigné ».
-     TASK 117 : le formulaire du reçu du programme collecte DÉSORMAIS
-     l'email ET le téléphone — les DEUX s'affichent sur la ligne
-     contact (« email · +229 01 … ») ; s'il n'y en a qu'un, il
-     s'affiche seul (comportement inchangé). */
-  doc.text(
-    dash([data.email, telLisible(data)].filter(Boolean).join("  ·  ")),
-    M,
-    227,
-  );
+  /* TASK 125 (instruction propriétaire) : « c'est uniquement les
+     informations du formulaire de reçu qui doivent être affichées sur
+     le reçu » — ni l'âge ni la profession (données du formulaire
+     d'inscription) n'y figurent plus.
+     • sous le nom : le NUMÉRO DE TÉLÉPHONE du formulaire de reçu ; */
+  doc.text(dash(telLisible(data)), M, 197);
+  /* • ligne suivante : le PAYS SEUL (aucune ville n'est saisie dans le
+       formulaire de reçu). */
+  doc.text(dash(data.pays), M, 212);
+  /* • ligne contact : l'ADRESSE E-MAIL SEULE — le téléphone, désormais
+     sous le nom, n'est plus répété ici. Sans e-mail (tunnel
+     pre-launch), la ligne n'est pas dessinée. */
+  if (data.email.trim()) {
+    doc.text(data.email.trim(), M, 227);
+  }
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  doc.text(dateShort(data.dateInscription), X_END, 175, { align: "right" });
+  /* TASK 125 : sous le libellé « DATE D'INSCRIPTION » (conservé), la
+     valeur affichée est la DATE D'ÉMISSION du reçu. */
+  doc.text(emisLeCourt, X_END, 175, { align: "right" });
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
@@ -424,23 +456,29 @@ export async function buildReceiptPdf(
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
   doc.text("DÉSIGNATION", M + 10, 264, { charSpace: 1 });
-  doc.text("MONTANT", X_END - 10 - 6, 264, { align: "right", charSpace: 1 }); // -6 : compensation charSpace (alignement droit)
+  /* TASK 125 (instruction propriétaire) : la colonne « MONTANT » du
+     bandeau est SUPPRIMÉE — « ce bloc est réservé uniquement pour la
+     désignation ». */
 
   /* — Ligne principale — */
   doc.setFont("times", "bold");
   doc.setFontSize(12.5);
   doc.setTextColor(...INK);
   doc.text(cfg.titre, M + 10, 292);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text(cfg.prix, X_END - 10, 292, { align: "right" });
+  /* TASK 125 : plus aucun montant ne s'affiche sous le titre de la
+     désignation (il reste dans les totaux, plus bas). */
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...GRAY);
-  doc.text(cfg.lignes[0], M + 10, 307);
-  doc.text(cfg.lignes[1], M + 10, 320);
+  cfg.lignes.forEach((ligne, i) => {
+    doc.text(ligne, M + 10, 307 + i * 13);
+  });
+
+  /* TASK 125 : le titre des inclusions se place 24 pt sous la dernière
+     ligne de description (avec les deux lignes du Pre-launch, il reste
+     exactement à 344 pt, comme avant). */
+  const yInclusTitre = 307 + (cfg.lignes.length - 1) * 13 + 24;
 
   /* — Les inclusions du programme (Task 52 : source unique
      inclusions.ts ; Task 62 — INSTRUCTION PROPRIÉTAIRE : « Certificat
@@ -458,7 +496,7 @@ export async function buildReceiptPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
-  doc.text(cfg.inclusTitre, M + 10, 344, { charSpace: 1 });
+  doc.text(cfg.inclusTitre, M + 10, yInclusTitre, { charSpace: 1 });
 
   /* Task 62 : les 12 titres COMPLETS de la source unique —
      « Certificat de Fin » (carte 12, `certificat: true`) clôt le
@@ -477,85 +515,74 @@ export async function buildReceiptPdf(
     const col = Math.floor(i / rows);
     const row = i % rows;
     const x = M + 10 + col * 164;
-    const y = 362 + row * 15;
+    const y = yInclusTitre + 18 + row * 15;
     doc.text(`—  ${item}`, x, y);
   });
 
-  /* — Ligne « aucun autre frais » — */
-  doc.setDrawColor(...LIGHT);
-  doc.setLineWidth(0.8);
-  doc.line(M + 10, 428, X_END - 10, 428);
-  doc.setFont("helvetica", "italic");
-  doc.setFontSize(9);
-  doc.setTextColor(...GRAY);
-  doc.text(
-    "Aucun autre frais — pas d'abonnement, pas de paiement mensuel, pas de frais cachés.",
-    M + 10,
-    444,
-  );
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(...GREEN);
-  /* Task 38 : « Inclus » devient « Paiement unique » (toujours vert
-     pur) — rappelle le régime de paiement au même niveau que la
-     mention « aucun autre frais ». */
-  doc.text("Paiement unique", X_END - 10, 444, { align: "right" });
-  doc.setDrawColor(...LIGHT);
-  doc.line(M + 10, 456, X_END - 10, 456);
-
-  /* — Totaux (droite) + montant en lettres (gauche) — */
+  /* — Totaux (droite) + paiement unique (gauche) — */
+  /* TASK 125 (instruction propriétaire) : la ligne « Aucun autre frais —
+     pas d'abonnement… », le badge « Paiement unique » et les deux filets
+     qui les encadraient sont SUPPRIMÉS. À gauche des totaux, le libellé
+     « MONTANT EN LETTRES » devient « PAIEMENT UNIQUE » (en vert) et le
+     montant en lettres devient la mention italique « Pas de frais
+     cachés. ». Le bloc des totaux remonte sous la dernière inclusion
+     (41 pt sous elle — il était fixé à 476/492/502/520 pt). */
+  const yTotaux = yInclusTitre + 104;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  doc.setTextColor(...GRAY);
-  doc.text("MONTANT EN LETTRES", M, 476, { charSpace: 1 });
+  doc.setTextColor(...GREEN);
+  doc.text(cfg.paiementLabel, M, yTotaux, { charSpace: 1 });
 
   doc.setFont("helvetica", "italic");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  doc.text(cfg.montantLettres, M, 492);
+  doc.text(cfg.paiementMention, M, yTotaux + 16);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...GRAY);
-  doc.text("Sous-total", X_END - 120, 476, { align: "right" });
-  doc.text("TVA", X_END - 120, 492, { align: "right" });
+  doc.text("Sous-total", X_END - 120, yTotaux, { align: "right" });
+  doc.text("TVA", X_END - 120, yTotaux + 16, { align: "right" });
   doc.setTextColor(...INK);
-  doc.text(cfg.prix, X_END, 476, { align: "right" });
-  doc.text("Non applicable", X_END, 492, { align: "right" });
+  doc.text(cfg.prix, X_END, yTotaux, { align: "right" });
+  doc.text("Non applicable", X_END, yTotaux + 16, { align: "right" });
 
   doc.setDrawColor(...INK);
   doc.setLineWidth(1);
-  doc.line(X_END - 190, 502, X_END, 502);
+  doc.line(X_END - 190, yTotaux + 26, X_END, yTotaux + 26);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...INK);
-  doc.text("TOTAL PAYÉ", X_END - 120, 520, { align: "right" });
+  doc.text("TOTAL PAYÉ", X_END - 120, yTotaux + 44, { align: "right" });
   doc.setFont("times", "bold");
   doc.setFontSize(15);
-  doc.text(cfg.prix, X_END, 520, { align: "right" });
+  doc.text(cfg.prix, X_END, yTotaux + 44, { align: "right" });
+  const yTotalPaye = yTotaux + 44;
 
   /* — CACHET « PAYÉ » OBLIQUE EN VERT PUR — double cadre + date,
      légère transparence d'encre. Bande dédiée centrée sous les
      totaux : il ne masque AUCUNE ligne (leçon QA Task 34 : chevaucher
      les totaux « coupe » visuellement la phrase des frais). — */
-  /* Task 38 : cachet décalé de 570 → 580 pt — avec l'inclinaison
-     MONTANTE, le coin supérieur droit du cadre remonte désormais à
-     y≈530 pt ; à 570 il frôlait le texte « TOTAL PAYÉ » (≈8 pt) alors
-     qu'avant (Task 37, descendant) le coin haut était côté gauche,
-     dans une zone vide. À 580 : ≥10 pt sous « TOTAL PAYÉ », ≥16 pt
-     au-dessus du titre « CE QUE CE REÇU CONFIRME », et le cachet
-     reste centré dans sa bande dédiée sous les totaux. */
+  /* Task 38 : avec l'inclinaison MONTANTE, le coin supérieur droit du
+     cadre remonte vers « TOTAL PAYÉ » — le cachet vit donc dans une
+     bande dédiée, centrée entre « TOTAL PAYÉ » et le titre « CE QUE CE
+     REÇU CONFIRME », où il ne masque AUCUNE ligne.
+     TASK 125 : les totaux étant remontés, le centre du cachet est
+     recalculé pour rester le milieu exact de cette bande (il était à
+     582,75 pt quand « TOTAL PAYÉ » était à 520 pt) ; la géométrie
+     interne du cachet (cadre, PAYÉ, date) ne change pas. */
   const stampCx = PAGE_W / 2;
+  const yConfTitre = 646;
   /* Task 39 : DEUX centres distincts —
-     • stampCy (580) : l'AXE D'ANCRAGE DU TEXTE. La date y reste
-       EXACTEMENT au même point qu'avant (baseline v=+21,5) : « ne pas
-       toucher à la date » (instruction propriétaire) ;
-     • stampFrameCy (582,75 = 580+2,75) : le centre du CADRE, descendu
+     • stampCy : l'AXE D'ANCRAGE DU TEXTE. La date y reste sur sa
+       baseline d'origine (v=+21,5) : « ne pas toucher à la date »
+       (instruction propriétaire) ;
+     • stampFrameCy (= stampCy + 2,75) : le centre du CADRE, descendu
        de δ=Δ/2+0,25 (Δ=5) pour que le bloc d'encre PAYÉ+date reste
        centré dans le cadre après le rapprochement de PAYÉ. */
-  const stampCy = 580;
-  const stampFrameCy = 582.75;
+  const stampFrameCy = (yTotalPaye + yConfTitre) / 2;
+  const stampCy = stampFrameCy - 2.75;
   const stampW = 150;
   const stampH = 58;
   /* Task 38 : angle NÉGATIF — le cachet monte désormais de la gauche
@@ -632,23 +659,51 @@ export async function buildReceiptPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(...GRAY);
-  doc.text("CE QUE CE REÇU CONFIRME", M, 646, { charSpace: 1.2 });
+  doc.text("CE QUE CE REÇU CONFIRME", M, yConfTitre, { charSpace: 1.2 });
 
   /* Task 69 : confirmations paramétrées par offre (aucune politique
-     de remboursement inventée pour le pre-launch). */
+     de remboursement inventée pour le pre-launch).
+     TASK 125 : le programme en compte trois (garantie d'engagement
+     supprimée ; inscription définitive, sans remboursement). Une
+     confirmation plus longue que la largeur disponible est coupée aux
+     frontières de mots — jamais au-delà de la marge droite — et sa
+     suite se place sur la ligne suivante, au rythme de 17 pt du bloc
+     (une coche par confirmation, sur sa première ligne). */
   const confirmations = cfg.confirmations;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  confirmations.forEach((line, i) => {
-    const y = 664 + i * 17;
-    // coche verte (deux traits)
-    doc.setDrawColor(...GREEN);
-    doc.setLineWidth(1.3);
-    doc.line(M, y - 3, M + 3.2, y + 0.5);
-    doc.line(M + 3.2, y + 0.5, M + 8.5, y - 6.5);
-    doc.text(line, M + 16, y);
-  });
+  const xConfirmation = M + 16;
+  const largeurConfirmation = X_END - xConfirmation;
+  const couper = (texte: string): string[] => {
+    const lignes: string[] = [];
+    let ligne = "";
+    for (const mot of texte.split(" ")) {
+      const essai = ligne ? `${ligne} ${mot}` : mot;
+      if (ligne && doc.getTextWidth(essai) > largeurConfirmation) {
+        lignes.push(ligne);
+        ligne = mot;
+      } else {
+        ligne = essai;
+      }
+    }
+    lignes.push(ligne);
+    return lignes;
+  };
+  let yConfirmation = yConfTitre + 18;
+  for (const confirmation of confirmations) {
+    couper(confirmation).forEach((ligne, i) => {
+      if (i === 0) {
+        // coche verte (deux traits)
+        doc.setDrawColor(...GREEN);
+        doc.setLineWidth(1.3);
+        doc.line(M, yConfirmation - 3, M + 3.2, yConfirmation + 0.5);
+        doc.line(M + 3.2, yConfirmation + 0.5, M + 8.5, yConfirmation - 6.5);
+      }
+      doc.text(ligne, xConfirmation, yConfirmation);
+      yConfirmation += 17;
+    });
+  }
 
   /* — Task 37 : bloc signature SUPPRIMÉ à la demande du propriétaire
      (« Pour Mr Steve English », le trait, « Coach Stevens »,

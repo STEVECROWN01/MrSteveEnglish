@@ -50,6 +50,14 @@ export function waLink(message?: string): string {
 }
 
 /**
+ * TASK 125 (instruction propriétaire) : message d'aide pré-rédigé du
+ * bouton WhatsApp du pied de page — « je veux m'inscrire mais je ne
+ * sais pas comment faire ». Le visiteur n'a plus qu'à envoyer.
+ */
+export const MESSAGE_AIDE_WHATSAPP =
+  "Bonjour Coach Stevens, je veux m'inscrire au programme « De COMPRENDRE à PARLER™ » mais je ne sais pas comment faire. Pouvez-vous m'aider ?";
+
+/**
  * OFFRE UNIQUE (instruction propriétaire — la conversion tourne autour
  * d'UNE SEULE offre, plus aucun multi-format / multi-durée / multi-prix) :
  * Programme « De Comprendre à Parler™ » — 03 mois de coaching d'anglais

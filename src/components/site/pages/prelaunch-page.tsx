@@ -639,7 +639,11 @@ export function PrelaunchPage() {
                 TASK 73 : FORMAT VERTICAL 4:5 sur desktop (mobile 4:3
                 inchangé) — recadrage validé visuellement : 50 % en
                 horizontal garde le visage centré (65 % conservé sur
-                mobile où la coupe est plus large). */}
+                mobile où la coupe est plus large).
+                TASK 125 (instruction propriétaire) : « sizes » suit la
+                place réelle de la photo, comme le hero de l'accueil
+                (même image, même boîte) — 120 à 126 vw sur téléphone et
+                tablette, 100 vw de 1024 à 1279 px, 1150 px au-delà. */}
               <div className="hero-portrait-in lg:order-1">
                 <div className="group relative overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
                   <div className="aspect-[4/3] lg:aspect-[4/5]">
@@ -648,7 +652,7 @@ export function PrelaunchPage() {
                       alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
                       fill
                       priority
-                      sizes="100vw"
+                      sizes="(min-width: 1280px) 1150px, (min-width: 1024px) 100vw, (min-width: 640px) 126vw, 120vw"
                       className="img-zoom object-cover [object-position:65%_35%] lg:[object-position:50%_35%]"
                     />
                   </div>
@@ -955,7 +959,7 @@ export function PrelaunchPage() {
                         src="/assets/prelaunch/prelaunch-practice-exercises.png"
                         alt="Illustration d'un apprenant fictif qui pratique l'anglais devant son ordinateur"
                         fill
-                        sizes="(min-width: 1024px) 55vw, 100vw"
+                        sizes="(min-width: 1024px) 55vw, (min-width: 640px) 126vw, 120vw"
                         className="img-zoom object-cover"
                       />
                     </div>
@@ -1028,23 +1032,27 @@ export function PrelaunchPage() {
               <Reveal variant="left">
                 <div className="relative overflow-hidden rounded-[12px] shadow-[0_4px_20px_rgba(0,0,0,0.10)]">
                   <div aria-hidden="true" className="absolute inset-0">
-                    <picture>
-                      {/* Task 85 — fond PORTRAIT dédié mobile : la source paysage 1672×941
-                         était agrandie 2,3× dans la carte 350×722 (flou net). Portrait
-                         720×1440 = natif sur DPR 2, 1,5× sur DPR 3. */}
-                      <source
-                        media="(max-width: 1023.98px)"
-                        srcSet="/assets/prelaunch/prelaunch-offer-value-portrait-480.webp 480w, /assets/prelaunch/prelaunch-offer-value-portrait-720.webp 720w"
-                        sizes="100vw"
-                      />
-                      <ResponsiveImage
-                        src="/assets/prelaunch/prelaunch-offer-value.png"
-                        alt=""
-                        fill
-                        sizes="100vw"
-                        className="object-cover"
-                      />
-                    </picture>
+                    {/* Task 85 — fond PORTRAIT dédié mobile : la source paysage 1672×941
+                        était agrandie 2,3× dans la carte 350×722 (flou net). Portrait
+                        720×1440 = native sur DPR 2, 1,5× sur DPR 3.
+                        TASK 125 (instruction propriétaire) : ce cadrage passe par la
+                        prop « cadrages » de ResponsiveImage — une seule balise
+                        <picture>, qui propose d'abord la variante AVIF (plus légère,
+                        plus nette), puis le WebP, comme toutes les images du site. */}
+                    <ResponsiveImage
+                      src="/assets/prelaunch/prelaunch-offer-value.png"
+                      alt=""
+                      fill
+                      sizes="(min-width: 1200px) 100vw, (min-width: 1024px) 140vw, 100vw"
+                      className="object-cover"
+                      cadrages={[
+                        {
+                          media: "(max-width: 1023.98px)",
+                          src: "/assets/prelaunch/prelaunch-offer-value-portrait.png",
+                          sizes: "100vw",
+                        },
+                      ]}
+                    />
                     <div className="absolute inset-0 bg-black/75" />
                   </div>
                   <div className="prelaunch-mobile-left relative p-6 md:p-8 lg:p-10">

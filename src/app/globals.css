@@ -2049,9 +2049,61 @@ a.cta-with-arrow[aria-disabled="true"]:active {
 }
 @media (prefers-reduced-motion: reduce) {
   .btn-preuve::after,
-  .btn-sweep::after {
+  .btn-sweep::after,
+  .btn-wa::after {
     display: none;
   }
+}
+
+/* ============================================================
+ * TASK 125 — ICÔNE WHATSAPP DU PIED DE PAGE (instruction
+ * propriétaire) : « une icône logo WhatsApp avec la vraie couleur de
+ * WhatsApp et du logo WhatsApp », avec « un balayage lumineux aussi ».
+ * Rond au vert officiel de WhatsApp (#25D366), logo blanc, reflet
+ * blanc périodique (même mécanique que .btn-primary::after, clé
+ * btn-shine-loop réutilisée). Format rond de 48 px : cible tactile
+ * confortable, posée à droite sur la ligne du copyright.
+ * ============================================================ */
+.btn-wa {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.32);
+  transition:
+    transform 180ms var(--ease-std),
+    box-shadow 180ms var(--ease-std);
+}
+.btn-wa:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.42);
+}
+.btn-wa:active {
+  transform: translateY(0);
+}
+.btn-wa::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.22) 34%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 255, 255, 0.22) 66%,
+    transparent 85%
+  );
+  transform: translateX(-150%) skewX(-14deg);
+  pointer-events: none;
+  animation: btn-shine-loop 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 /* ============================================================

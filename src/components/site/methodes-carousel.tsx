@@ -206,13 +206,17 @@ function Sheet({ spread, side }: { spread: MethodeSpread; side: "l" | "r" }) {
           (480/768/1080/1728) + chargement DIFFÉRÉ — le téléphone ne
           télécharge plus les quatre originales 1448 px (~700 Ko au
           total) mais la largeur utile (~30-50 Ko l'unité), et rien ne
-          charge tant que le journal n'approche pas du viewport. */}
+          charge tant que le journal n'approche pas du viewport.
+          TASK 125 (instruction propriétaire) : « sizes » suit la place
+          réelle de la photo (pleine page, format 5:4 ou 4:3) — l'ancienne
+          valeur (94 vw sur téléphone) sous-estimait les doubles pages en
+          hauteur et faisait agrandir l'image. */}
       <ResponsiveImage
         className="jrn-bg"
         src={spread.image}
         alt=""
         fill
-        sizes="(min-width: 1280px) 920px, (min-width: 768px) 90vw, 94vw"
+        sizes="(min-width: 1280px) 920px, (min-width: 768px) 83vw, (min-width: 640px) 132vw, 126vw"
         draggable={false}
       />
       <div className="jrn-overlay" aria-hidden={side === "r" ? true : undefined}>

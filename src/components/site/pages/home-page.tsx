@@ -612,6 +612,15 @@ function Hero() {
                   ne bouge PAS quand la photo zoome — le bloc d'avis vit
                   désormais AU-DESSUS DU TITRE, dans la colonne de
                   texte, hors du zoom. */}
+              {/* TASK 125 (instruction propriétaire : « les images sont très
+                  très nettes ») : « sizes » suit la place RÉELLE de la
+                  photo, mesurée. Sa boîte est plus haute que le format 16:9
+                  du fichier : le recadrage exige 117 à 126 vw sur téléphone
+                  et tablette, où « 100vw » sous-estimait de 20 % et
+                  faisait parfois charger une variante plus étroite que la
+                  place à couvrir (image agrandie, donc floue). De 1024 à
+                  1279 px : 100 vw. Au-delà, la boîte est fixée à 1150 px :
+                  inutile de télécharger plus large. */}
               <div className="hero-anim-img">
                 <figure
                   className="group relative aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-[#e4e4e4]/15 bg-[#232323] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] lg:aspect-[4/5] lg:rounded-[1.75rem]"
@@ -621,7 +630,7 @@ function Hero() {
                     alt="Stevens AKPOVI, coach d'anglais et fondateur de Mr Steve English"
                     fill
                     priority
-                    sizes="100vw"
+                    sizes="(min-width: 1280px) 1150px, (min-width: 1024px) 100vw, (min-width: 640px) 126vw, 120vw"
                     className="img-zoom object-cover [object-position:65%_35%] lg:[object-position:50%_35%]"
                   />
                 </figure>
@@ -857,13 +866,23 @@ function ProblemeAgitation() {
             {/* Image — à gauche du texte (apprenante bloquée, feuille
                 froissée : l'agitation du problème) */}
             <div className="group relative mx-auto w-full max-w-[25rem] overflow-hidden rounded-[12px] lg:mx-0">
+              {/* TASK 125 (instruction propriétaire : « les images doivent
+                  s'afficher très rapidement ») : cette image ouvre la
+                  section juste sous le hero. Elle est demandée dès la
+                  lecture de la page (chargement direct, priorité basse :
+                  elle ne devance ni les styles ni les scripts) au lieu
+                  d'attendre que le défilement la révèle. « sizes » suit
+                  sa largeur réelle : 92 vw sur téléphone, 400 px à partir
+                  de 440 px. */}
               <ResponsiveImage
                 src="/assets/PROBLEME-01.webp"
                 alt="Apprenante démotivée : menton posé sur la main devant ses livres de grammaire anglaise, feuille froissée sur le bureau"
                 width={900}
                 height={1125}
-                sizes="(max-width: 1023px) 92vw, 400px"
+                sizes="(min-width: 440px) 400px, 92vw"
                 className="img-zoom h-auto w-full"
+                loading="eager"
+                fetchPriority="low"
               />
             </div>
           </Reveal>
@@ -1013,15 +1032,24 @@ function Solution() {
           </Reveal>
 
           {/* Image METHOD-01 — même hauteur que le bloc à sa gauche sur
-              desktop (lg:h-full + object-cover 60 %). Mobile : 2:3. */}
+              desktop (lg:h-full + object-cover 60 %). Mobile : 2:3.
+              TASK 125 (instruction propriétaire) : demandée dès la
+              lecture de la page, comme PROBLEME-01 (chargement direct,
+              priorité basse). « sizes » suit sa largeur réelle — 352 px
+              sur téléphone et tablette, 605 px de 1024 à 1279 px, 475 px
+              au-delà. L'ancienne valeur fixe (352 px) faisait charger la
+              variante 768 px pour un besoin allant jusqu'à 1206 px sur
+              un écran de densité 2 : l'image était agrandie, donc floue. */}
           <Reveal variant="right" delay={120}>
             <div className="group relative mx-auto aspect-[2/3] w-full max-w-[22rem] overflow-hidden rounded-[12px] lg:mx-0 lg:aspect-auto lg:h-full">
               <ResponsiveImage
                 src="/assets/METHOD-01.webp"
                 alt="Apprenante souriante en pleine séance de coaching d'anglais en ligne, concentrée sur son écran — tasse « Small Steps Big Progress » posée sur le bureau"
                 fill
-                sizes="352px"
+                sizes="(min-width: 1024px) and (max-width: 1279.98px) 605px, (min-width: 1280px) 475px, 352px"
                 className="img-zoom object-cover object-[60%_center]"
+                loading="eager"
+                fetchPriority="low"
               />
             </div>
           </Reveal>
@@ -1264,11 +1292,17 @@ function AvantApres() {
           {/* AVANT */}
           <Reveal variant="left">
             <figure className="group relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
+              {/* TASK 125 (instruction propriétaire) : « sizes » suit la
+                  place réelle de l'image dans sa figure (hauteur minimale
+                  de 26 rem sur téléphone, trois colonnes à partir de
+                  1024 px, largeur de colonne fixe au-delà de 1280 px).
+                  L'ancienne valeur (180 vw) faisait charger l'original
+                  900 px (86 Ko) pour 333 à 374 px affichés. */}
               <ResponsiveImage
                 src="/assets/PROBLEME-01.webp"
                 alt="Apprenante bloquée : menton posé sur la main devant ses livres, feuille froissée — l'anglais compris mais pas parlé"
                 fill
-                sizes="(max-width: 1023px) 180vw, 44vw"
+                sizes="(min-width: 1280px) 545px, (min-width: 1024px) 44vw, (min-width: 768px) 97vw, 105vw"
                 className="img-zoom object-cover [filter:grayscale(35%)]"
               />
               <div
@@ -1336,11 +1370,17 @@ function AvantApres() {
           {/* APRÈS */}
           <Reveal variant="right" delay={120}>
             <figure className="group relative h-full min-h-[26rem] overflow-hidden rounded-[12px]">
+              {/* TASK 125 (instruction propriétaire) : cette photo au
+                  format paysage remplit une figure plus haute qu'elle —
+                  sa place réelle est fixée par la hauteur (740 px, 952 px
+                  entre 768 et 1023 px), pas par la largeur de la colonne.
+                  L'ancienne valeur (44 vw au bureau) ne donnait que 563 px :
+                  le fichier était agrandi d'un tiers. */}
               <ResponsiveImage
                 src="/assets/prelaunch/prelaunch-final-cta.png"
                 alt="Apprenante enthousiaste devant son ordinateur — l'anglais qu'on ose parler"
                 fill
-                sizes="(max-width: 1023px) 180vw, 44vw"
+                sizes="(min-width: 768px) and (max-width: 1023.98px) 952px, 740px"
                 className="img-zoom object-cover"
               />
               <div
@@ -2269,7 +2309,7 @@ const FAQ_OBJECTIONS = [
   {
     question: "Comment fonctionne le paiement ?",
     answer:
-      "Un paiement unique de 70 000 FCFA au moment de l'inscription. Après le formulaire, tu es dirigé automatiquement vers le paiement sécurisé. Trois jours après confirmation, ton coaching démarre réellement.",
+      "Un paiement unique de 70 000 FCFA au moment de l'inscription. Après le formulaire, tu es dirigé automatiquement vers le paiement sécurisé. Une fois l'inscription terminée, aucun remboursement ne sera accordé. Toute inscription est définitive.",
   },
   {
     question: "Pourquoi le prix est-il de 70 000 FCFA ?",
@@ -2510,9 +2550,12 @@ function CtaFinal() {
         {/* TASK 112 (instruction propriétaire) : la carte « Le coût de
             l'inaction » CLÔT désormais la section — elle prend la place
             de la carte décision et devient le dernier élément de la
-            page, juste au-dessus du footer. */}
+            page, juste au-dessus du footer.
+            TASK 125 (instruction propriétaire) : le bouton « S'inscrire »
+            du footer vit désormais dans cette carte (fin de carte,
+            centré) — il mène à la page d'inscription. */}
         <Reveal variant="zoom" className="mt-10 lg:mt-14">
-          <CarteUrgenceEthique className="mx-auto max-w-[46rem]" />
+          <CarteUrgenceEthique className="mx-auto max-w-[46rem]" avecCta />
         </Reveal>
       </Container>
     </Section>
