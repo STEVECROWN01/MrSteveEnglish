@@ -391,11 +391,58 @@ function WhatsAppCta({
  * TASK 118 (instruction propriétaire) : le toast vit désormais dans
  * l'ANGLE SUPÉRIEUR DROIT de l'écran, en RECTANGLE aux BORDS
  * ARRONDIS du site (14 px) — une vraie toast notification, PLUS une
- * bande. pointer-events: none : il ne bloque AUCUN clic. Il RESTE à
- * l'écran jusqu'à ce que le client ait téléchargé son reçu PUIS
- * cliqué le bouton du groupe WhatsApp — les deux actions faites, il
- * s'efface doucement.
+ * bande. pointer-events: none : il ne bloque AUCUN clic.
+ * TASK 124 (instruction propriétaire) : « ce toast sera affiché
+ * uniquement quand l'utilisateur n'a pas encore téléchargé le reçu
+ * NI rejoint le groupe WhatsApp — il vient juste d'atterrir. Une
+ * fois que le téléchargement du reçu est effectué, automatiquement
+ * le toast PART et REVIENT automatiquement (avec sound) encore tout
+ * en devenant “Scroll maintenant vers le bas pour rejoindre le
+ * groupe WhatsApp.”, puis une fois cliqué sur le bouton d'adhésion
+ * au groupe WhatsApp, le toast part IMMÉDIATEMENT » :
+ * — reçu TÉLÉCHARGÉ (groupe pas encore rejoint) : le toast part
+ *   (0,55 s d'effacement) puis REVIENT tout seul avec le nouveau
+ *   texte ET un COURT CARILLON (deux notes montantes synthétisées
+ *   en Web Audio — aucun fichier à charger) ;
+ * — bouton WhatsApp CLIQUÉ : le toast part immédiatement (plus de
+ *   fondu d'attente) ;
+ * — le texte de l'étape 1 est « Télécharge ton reçu, puis scroll
+ *   vers le bas pour rejoindre le groupe WhatsApp. » (plus de
+ *   « privé » — instruction dictée).
  * ============================================================ */
+
+/* TASK 124 — CARILLON DU RETOUR du toast : « le toast part et
+   revient automatiquement (avec sound) ». Deux notes montantes
+   (E5 → A5, ~0,45 s) synthétisées en Web Audio, volume doux. Le
+   contexte audio est créé dans la foulée du CLIC de téléchargement
+   (geste utilisateur — les navigateurs autorisent l'audio) ; si le
+   navigateur garde le contexte bloqué, le toast revient quand même
+   — muet, JAMAIS d'erreur remontée. */
+function carillonRetourToast(ctx: AudioContext | null): void {
+  if (!ctx) return;
+  try {
+    void ctx.resume().catch(() => undefined);
+    const t0 = ctx.currentTime;
+    const volume = ctx.createGain();
+    volume.connect(ctx.destination);
+    volume.gain.setValueAtTime(0.0001, t0);
+    volume.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+    const note = (freq: number, debut: number, duree: number) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0 + debut);
+      osc.connect(volume);
+      osc.start(t0 + debut);
+      osc.stop(t0 + debut + duree);
+    };
+    note(659.25, 0, 0.16); /* E5 */
+    note(880, 0.13, 0.3); /* A5 */
+  } catch {
+    /* silencieux — le retour visuel du toast suffit */
+  }
+}
+
 function ToastGuidage({
   recuTelecharge,
   whatsappClique,
@@ -406,6 +453,10 @@ function ToastGuidage({
   const [phase, setPhase] = useState<"visible" | "partant" | "fini">(
     "visible",
   );
+  /* TASK 124 : contexte audio du carillon de retour — préparé dans
+     la foulée du clic de téléchargement (geste utilisateur), joué au
+     RETOUR du toast. */
+  const audioRef = useRef<AudioContext | null>(null);
   /* TASK 117 — LE TOAST NE COUVRE JAMAIS LES BOUTONS D'ACTION : dès
      qu'il recouvre le bouton du reçu ou le bouton WhatsApp (zone de
      l'écran), il s'efface doucement et revient dès que la voie est
@@ -464,13 +515,51 @@ function ToastGuidage({
     };
   }, [phase]);
   useEffect(() => {
-    if (recuTelecharge && whatsappClique) {
-      setPhase("partant");
-      const t = setTimeout(() => setPhase("fini"), 600);
-      return () => clearTimeout(t);
+    /* TASK 124 (instruction propriétaire) : « une fois cliqué sur le
+       bouton d'adhésion au groupe WhatsApp, le toast part
+       immédiatement » — plus de fondu d'attente : le toast est retiré
+       DE L'ÉCRAN sur-le-champ (phase « fini » → return null). */
+    if (whatsappClique) {
+      setPhase("fini");
+      return;
     }
-    return;
+    /* Rien encore téléchargé : le toast vient d'apparaître (texte
+       de l'étape 1) — rien à animer. */
+    if (!recuTelecharge) return;
+    /* Le reçu VIENT d'être téléchargé : le toast PART (0,55 s
+       d'effacement) puis REVIENT automatiquement (l'animation
+       d'entrée se rejoue — l'animation-name change) avec le
+       NOUVEAU texte et le CARILLON. Le contexte audio est préparé
+       ICI, dans la foulée du clic de téléchargement (geste
+       utilisateur encore frais — les navigateurs autorisent
+       l'audio). */
+    if (!audioRef.current) {
+      try {
+        const AC: typeof AudioContext | undefined =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (AC) audioRef.current = new AC();
+      } catch {
+        /* pas d'audio — le retour visuel suffit */
+      }
+    }
+    setPhase("partant");
+    const t = setTimeout(() => {
+      carillonRetourToast(audioRef.current);
+      setPhase("visible");
+    }, 620);
+    return () => clearTimeout(t);
   }, [recuTelecharge, whatsappClique]);
+  /* Libère le contexte audio au démontage (navigation, fin de
+     page) — jamais d'erreur remontée. */
+  useEffect(
+    () => () => {
+      const ctx = audioRef.current;
+      if (ctx) void ctx.close().catch(() => undefined);
+    },
+    [],
+  );
   if (phase === "fini") return null;
   const etapeRecu = !recuTelecharge;
   return (
@@ -505,9 +594,16 @@ function ToastGuidage({
         )}
       </span>
       <span className="toast-guidage-texte">
+        {/* TASK 124 (instruction propriétaire) : « le texte du toast
+            devrait être “Télécharge ton reçu, puis scroll vers le bas
+            pour rejoindre le groupe WhatsApp.” et non… WhatsApp
+            privé. » (plus de « privé ») ; une fois le reçu
+            téléchargé, le toast part et REVIENT automatiquement (avec
+            carillon) « tout en devenant “Scroll maintenant vers le
+            bas pour rejoindre le groupe WhatsApp.” ». */}
         {etapeRecu
-          ? "Télécharge ton reçu, puis scroll vers le bas pour rejoindre le groupe WhatsApp privé."
-          : "Reçu téléchargé — scroll vers le bas pour rejoindre le groupe WhatsApp privé."}
+          ? "Télécharge ton reçu, puis scroll vers le bas pour rejoindre le groupe WhatsApp."
+          : "Scroll maintenant vers le bas pour rejoindre le groupe WhatsApp."}
       </span>
     </div>
   );
