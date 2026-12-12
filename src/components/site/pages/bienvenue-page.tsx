@@ -935,8 +935,14 @@ export function BienvenuePage() {
               informations remplies que le reçu sera conçu. » Style =
               formulaire d'inscription (.form-label / .form-input /
               .form-error, astérisque rouge). Persisté localement —
-              jamais réutilisé à d'autres fins. */}
-          <div className="mx-auto mt-8 max-w-[26rem] text-left">
+              jamais réutilisé à d'autres fins.
+              TASK 122 (instruction propriétaire) : « les champs du
+              formulaire de reçu sont trop petits de largeur. Il faut
+              les arranger un peu, un tout petit peu » — le conteneur
+              passe de 26 à 30 rem (416 → 480 px) : chaque colonne
+              gagne ~32 px, les champs respirent sans étirer le
+              formulaire. */}
+          <div className="mx-auto mt-8 max-w-[30rem] text-left">
             {/* TASK 75 (instruction propriétaire) : texte
                 d'introduction. */}
             <p className="t-caption text-white/70">
@@ -1034,65 +1040,92 @@ export function BienvenuePage() {
               </div>
               {/* TASK 117 — champ EMAIL (tunnel programme uniquement) :
                   le format est validé EN DIRECT ; le reçu et la copie
-                  email au coach l'utilisent. */}
+                  email au coach l'utilisent.
+                  TASK 122 (instruction propriétaire) : « le champ de
+                  numéro de téléphone devrait être sur la MÊME LIGNE que
+                  le champ d'email, À DROITE du champ d'email » — email
+                  à gauche, numéro WhatsApp à droite (même recette que
+                  Nom/Prénom au-dessus, Task 75 : 2 colonnes à TOUS les
+                  viewports). Sur le tunnel prelaunch (pas d'email), le
+                  numéro garde sa pleine largeur. */}
               {!prelaunch ? (
-                <div>
-                  <label htmlFor="recu-email" className="form-label">
-                    Ton email{" "}
-                    <span
-                      aria-hidden="true"
-                      className="font-semibold text-red-button"
-                    >
-                      *
-                    </span>
-                  </label>
-                  <input
-                    id="recu-email"
-                    type="email"
-                    autoComplete="email"
-                    value={emailForm}
-                    onChange={(e) => {
-                      setEmailForm(e.target.value);
-                      sauverClient({ email: e.target.value });
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="recu-email" className="form-label">
+                      Ton email{" "}
+                      <span
+                        aria-hidden="true"
+                        className="font-semibold text-red-button"
+                      >
+                        *
+                      </span>
+                    </label>
+                    <input
+                      id="recu-email"
+                      type="email"
+                      autoComplete="email"
+                      value={emailForm}
+                      onChange={(e) => {
+                        setEmailForm(e.target.value);
+                        sauverClient({ email: e.target.value });
+                      }}
+                      onBlur={() =>
+                        setTouches((t) => ({ ...t, email: true }))
+                      }
+                      aria-invalid={touches.email && !emailOk}
+                      aria-describedby={
+                        touches.email && !emailOk ? "err-recu-email" : undefined
+                      }
+                      placeholder="Ex. : prenom.nom@email.com"
+                      className={cn(
+                        "form-input mt-2",
+                        touches.email && !emailOk && "border-red-button",
+                      )}
+                    />
+                    {touches.email && !emailOk ? (
+                      <p
+                        id="err-recu-email"
+                        role="alert"
+                        className="form-error"
+                      >
+                        Indique une adresse email valide (ex. :
+                        prenom.nom@email.com).
+                      </p>
+                    ) : null}
+                  </div>
+                  <TelField
+                    id="recu-tel"
+                    pays={telPays}
+                    tel={telLocal}
+                    onPaysChange={(codePays) => {
+                      setTelPays(codePays);
+                      sauverClient({ telPays: codePays });
                     }}
-                    onBlur={() => setTouches((t) => ({ ...t, email: true }))}
-                    aria-invalid={touches.email && !emailOk}
-                    aria-describedby={
-                      touches.email && !emailOk ? "err-recu-email" : undefined
-                    }
-                    placeholder="Ex. : prenom.nom@email.com"
-                    className={cn(
-                      "form-input mt-2",
-                      touches.email && !emailOk && "border-red-button",
-                    )}
+                    onTelChange={(numero) => {
+                      setTelLocal(numero);
+                      sauverClient({ tel: numero });
+                    }}
+                    onBlur={() => setTouches((t) => ({ ...t, tel: true }))}
+                    error={touches.tel && !telValide.ok ? telErreur : undefined}
                   />
-                  {touches.email && !emailOk ? (
-                    <p
-                      id="err-recu-email"
-                      role="alert"
-                      className="form-error"
-                    >
-                      Indique une adresse email valide (ex. :
-                      prenom.nom@email.com).
-                    </p>
-                  ) : null}
                 </div>
-              ) : null}
-              <TelField
-                id="recu-tel"
-                pays={telPays}
-                tel={telLocal}
-                onPaysChange={(codePays) => {
-                  setTelPays(codePays);
-                  sauverClient({ telPays: codePays });
-                }}
-                onTelChange={(numero) => {
-                  setTelLocal(numero);
-                  sauverClient({ tel: numero });
-                }}
-                onBlur={() => setTouches((t) => ({ ...t, tel: true }))}
-                error={touches.tel && !telValide.ok ? telErreur : undefined}
-              />
+              ) : (
+                <TelField
+                  id="recu-tel"
+                  pays={telPays}
+                  tel={telLocal}
+                  onPaysChange={(codePays) => {
+                    setTelPays(codePays);
+                    sauverClient({ telPays: codePays });
+                  }}
+                  onTelChange={(numero) => {
+                    setTelLocal(numero);
+                    sauverClient({ tel: numero });
+                  }}
+                  onBlur={() => setTouches((t) => ({ ...t, tel: true }))}
+                  error={touches.tel && !telValide.ok ? telErreur : undefined}
+                />
+              )}
             </div>
           </div>
 

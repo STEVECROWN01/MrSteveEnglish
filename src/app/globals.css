@@ -1203,9 +1203,13 @@ body[data-listbox-open] .sticky-cta {
   /* TASK 118 : rectangle arrondi aux coins du site (14 px, comme les
      cartes « Ce qui est inclus ») — plus la pilule 999 px d'avant. */
   border-radius: 14px;
-  background: rgba(12, 12, 14, 0.88);
-  -webkit-backdrop-filter: blur(10px) saturate(1.25);
-  backdrop-filter: blur(10px) saturate(1.25);
+  /* TASK 122 (instruction propriétaire) : « le toast notification
+     informatif… doit être en fond VERT. Ça doit avoir le fond vert,
+     LE VERT UTILISÉ SUR LA PAGE » — le vert pur #008000 de la page
+     Bienvenue (icône de confirmation + label « Inscription terminée »,
+     Task 38) remplace l'ancien fond noir translucide. Fond PLEIN, plus
+     translucide : le backdrop-filter devient sans objet et part avec. */
+  background: #008000;
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
     0 16px 44px rgba(0, 0, 0, 0.55),
@@ -1222,7 +1226,12 @@ body[data-listbox-open] .sticky-cta {
     both;
 }
 /* Icône ronde — téléchargement puis WhatsApp selon l'étape ; pulse
-   doucement pour attirer l'œil (lueur rouge qui respire). */
+   doucement pour attirer l'œil.
+   TASK 122 (instruction propriétaire) : « l'icône qui est dedans ne
+   sera plus rouge… le fond ROUGE de l'icône devient fond BLANC, et
+   l'icône deviendra NOIR » — pastille BLANCHE, glyphe NOIR (les deux
+   icônes du toast dessinent en currentColor) ; la respiration de la
+   lueur devient NEUTRE (blanc) — plus aucune trace de rouge. */
 .toast-guidage-icone {
   position: relative;
   z-index: 1;
@@ -1233,8 +1242,8 @@ body[data-listbox-open] .sticky-cta {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 999px;
-  background: var(--red-button);
-  color: #ffffff;
+  background: #ffffff;
+  color: #000000;
   animation: toast-guidage-pulse 2.2s ease-in-out infinite;
 }
 .toast-guidage-icone > svg {
@@ -1279,11 +1288,13 @@ body[data-listbox-open] .sticky-cta {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.45);
+    /* TASK 122 : halo NEUTRE blanc (l'ancien halo rouge est banni
+       avec le fond rouge de la pastille). */
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
   }
   50% {
     transform: scale(1.07);
-    box-shadow: 0 0 0 7px rgba(255, 0, 0, 0);
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, 0);
   }
 }
 /* Effacement — les deux actions attendues sont faites. */

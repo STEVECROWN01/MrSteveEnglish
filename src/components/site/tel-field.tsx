@@ -59,6 +59,20 @@ import { PAYS_VILLES, flagUrl, normaliser } from "@/lib/pays-villes";
  * sortie officielle de Lenis pour les conteneurs défilables imbriqués)
  * ; overscroll-contain garde le bornage aux extrémités de la liste.
  *
+ * TASK 122 (instruction propriétaire) : « ça ne doit pas être deux
+ * champs séparés… ça doit être un champ UNIQUE, séparé simplement par
+ * un trait vertical, pas par un espace, comme sur les plateformes
+ * professionnelles » — le sélecteur de pays et le numéro vivent
+ * désormais dans UNE SEULE BOÎTE .form-input (un seul cadre, un seul
+ * fond) : à gauche le segment PAYS (drapeau + indicatif), un TRAIT
+ * VERTICAL le sépare du segment NUMÉRO à droite — plus aucun espace
+ * entre les deux. L'ICÔNE FLÈCHE du sélecteur est SUPPRIMée (« dans
+ * ce cas il n'y aura plus d'icône flèche ») ; l'affordance du segment
+ * pays est le DRAPEAU (icône globe discrète tant qu'aucun pays n'est
+ * choisi). Le VERROU Task 76 est conservé : impossible de saisir le
+ * numéro tant qu'aucun pays n'est sélectionné — et le placeholder
+ * dictate « Sélectionne ton pays pour saisir ton numéro WhatsApp ».
+ *
  * Le style reproduit EXACTEMENT celui des champs du formulaire
  * (.form-label / .form-input / .form-error) et du panneau dropliste
  * de ListboxField (pays-ville-fields.tsx) — fermeture au clic
@@ -178,8 +192,22 @@ export function TelField({
           *
         </span>
       </label>
-      <div className="mt-2 flex items-stretch gap-2">
-        {/* — Sélecteur du pays (préfixe) : drapeau + indicatif — */}
+      <div
+        className={cn(
+          /* TASK 122 : champ UNIQUE — un seul cadre .form-input porte
+             le segment pays + le segment numéro, séparés par le trait
+             vertical (border-r) du segment pays ; plus AUCUN espace
+             (gap-0) entre les deux. */
+          "form-input mt-2 flex items-stretch gap-0 overflow-hidden p-0",
+          "focus-within:border-white focus-within:bg-white/10",
+          open && "border-white bg-white/10",
+          !open && error && "border-red-button",
+        )}
+      >
+        {/* — SEGMENT PAYS (à gauche) : drapeau + indicatif — TASK 122 :
+            PLUS D'ICÔNE FLÈCHE (« il n'y aura plus d'icône flèche ») —
+            le drapeau est l'affordance (icône globe tant qu'aucun pays
+            n'est choisi) ; le clic ouvre la dropliste des pays. — */}
         <button
           type="button"
           id={buttonId}
@@ -195,10 +223,7 @@ export function TelField({
               setOpen(true);
             }
           }}
-          className={cn(
-            "form-input flex w-[8.75rem] shrink-0 items-center justify-between gap-1.5 px-3",
-            open && "border-white bg-white/10",
-          )}
+          className="flex w-[5.5rem] shrink-0 cursor-pointer items-center justify-center gap-1.5 border-r border-white/25 bg-transparent pl-2 pr-2 focus:outline-none sm:w-[6rem]"
         >
           {paysObj ? (
             <img
@@ -211,37 +236,49 @@ export function TelField({
               height={16}
               className="h-4 w-6 shrink-0 rounded-[2px] object-cover ring-1 ring-white/25"
             />
+          ) : (
+            /* TASK 122 : globe discret — le repère visuel du segment
+               pays tant qu'aucun pays n'est sélectionné (pas une
+               flèche : le propriétaire vient justement de les
+               bannir). */
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-[1.15rem] w-[1.15rem] shrink-0 text-white/50"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18" />
+              <path d="M12 3a15 15 0 0 1 4 9 15 15 0 0 1-4 9 15 15 0 0 1-4-9 15 15 0 0 1 4-9z" />
+            </svg>
+          )}
+          {info ? (
+            <span className="min-w-0 flex-1 truncate text-center font-[550] tabular-nums tracking-wide text-white/85">
+              {info.affiche}
+            </span>
           ) : null}
-          <span className="min-w-0 flex-1 truncate text-left font-[550] tabular-nums tracking-wide text-white/85">
-            {/* TASK 76 : invitation claire tant qu'aucun pays n'est
-                choisi — l'indicatif s'affiche dès la sélection. */}
-            {info ? info.affiche : "Ton pays"}
-          </span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className={cn(
-              "h-4 w-4 shrink-0 text-white/60 transition-transform duration-200",
-              open && "rotate-180",
-            )}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3.5 6l4.5 4.5L12.5 6" />
-          </svg>
         </button>
 
-        {/* — Numéro local (chiffres, formaté pour le pays) —
+        {/* — SEGMENT NUMÉRO (à droite du trait vertical) —
             TASK 76 (instruction propriétaire) : le pays doit être
             sélectionné AVANT la saisie — le champ est VERROUILLÉ tant
             qu'aucun pays n'est choisi (disabled + pointer-events-none :
             le clic remonte au conteneur et ouvre la dropliste des
-            pays, au lieu d'être absorbé par le champ inactif). — */}
+            pays, au lieu d'être absorbé par le champ inactif).
+            TASK 122 (instruction propriétaire) : le placeholder dictate
+            « Sélectionne ton pays pour saisir ton numéro WhatsApp ». — */}
         <div
-          className="relative min-w-0 flex-1"
+          className={cn(
+            "relative min-w-0 flex-1",
+            /* Segment verrouillé : le clic ouvre la dropliste des
+               pays — curseur main pour le signaler (le champ lui-même
+               est en pointer-events: none). */
+            !info && "cursor-pointer",
+          )}
           onClick={
             info
               ? undefined
@@ -268,12 +305,16 @@ export function TelField({
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errId : undefined}
             disabled={!info}
-            placeholder={info ? `Ex. : ${info.exemple}` : "Sélectionne ton pays"}
+            placeholder={
+              info
+                ? `Ex. : ${info.exemple}`
+                : "Sélectionne ton pays pour saisir ton numéro WhatsApp"
+            }
             style={info ? undefined : { pointerEvents: "none" }}
             className={cn(
-              "form-input min-w-0",
-              !info && "cursor-not-allowed opacity-60",
-              error && "border-red-button",
+              "h-full w-full min-w-0 cursor-text border-0 bg-transparent px-3 text-white caret-white outline-none placeholder:text-white/40",
+              !info && "cursor-not-allowed",
+              error && "text-white",
             )}
           />
         </div>
