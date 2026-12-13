@@ -9,8 +9,18 @@
  * Numéro WhatsApp officiel, fourni par le propriétaire.
  * Format wa.me : indicatif pays (Bénin, 229) + numéro, sans « + » ni espaces.
  * USAGE INTERNE UNIQUEMENT (formulaire) — jamais rendu visible à l'écran.
+ *
+ * TASK 128 (instruction propriétaire, 2026-12-13) : CORRECTION DU
+ * NUMÉRO — « le bouton WhatsApp qui est dans le footer, tu as
+ * configuré le mauvais numéro WhatsApp. Ce n'est pas ce numéro
+ * WhatsApp-là. C'est plutôt ceci : +229 01 99 90 92 58 ». Le bouton
+ * WhatsApp du footer (icône .btn-wa, TASK 125) ouvre wa.me/<numéro> :
+ * l'ancien 229 01 59 17 30 98 était ERRONÉ. Le numéro réel du coach
+ * est +229 01 99 90 92 58 ci-dessous — un SEUL point de configuration,
+ * utilisé par TOUS les liens wa.me du site (bouton du footer sur
+ * chaque page, replis d'aide inscription/bienvenue/pre-launch).
  */
-export const WHATSAPP_NUMBER = "2290159173098";
+export const WHATSAPP_NUMBER = "2290199909258";
 
 /**
  * URL de CHECKOUT Maketou vers laquelle le prospect est dirigé

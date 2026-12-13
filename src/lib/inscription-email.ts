@@ -76,7 +76,7 @@ export type InscriptionFormData = {
   email: string;
   pays: string;
   ville: string;
-  /** numéro WhatsApp du prospect (format lisible, ex. "+229 01 59 17 30 98" — Task 49) */
+  /** numéro WhatsApp du prospect (format lisible, ex. "+229 01 96 12 34 56" — Task 49) */
   whatsapp: string;
   /** valeur technique de la situation (ex. "beginner_absolute" — Task 57) */
   situation: string;

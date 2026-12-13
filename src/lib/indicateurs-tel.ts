@@ -244,9 +244,9 @@ export type WhatsAppValidation =
       ok: true;
       /** numéro local normalisé (chiffres uniquement) */
       local: string;
-      /** format machine — ex. "+2290159173098" (localStorage) */
+      /** format machine — ex. "+2290196123456" (localStorage) */
       e164: string;
-      /** format lisible — ex. "+229 01 59 17 30 98" (email au coach) */
+      /** format lisible — ex. "+229 01 96 12 34 56" (email au coach) */
       pretty: string;
       indicatif: string;
     }
@@ -286,7 +286,7 @@ export function formaterLocal(
  *   la frappe (l'indicatif « +229 » est déjà affiché à gauche du
  *   champ : le retaper ne sert à rien) ;
  * • un « 00 » international initial est retiré (« 00229… ») ;
- * • un indicatif retapé par erreur (ex. « 2290159173098 ») est
+ * • un indicatif retapé par erreur (ex. « 2290196123456 ») est
  *   retiré DÈS QUE la saisie ne peut plus être un numéro local
  *   valide : soit le reste (sans l'indicatif) a une longueur valide
  *   pour le pays, soit la saisie dépasse la longueur maximale.

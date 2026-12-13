@@ -275,7 +275,7 @@ export async function trackPixel(
 export type PixelPii = {
   /** email du prospect (brut — haché côté serveur). */
   email?: string;
-  /** numéro WhatsApp au format E.164, ex. "+2290159173098" (brut —
+  /** numéro WhatsApp au format E.164, ex. "+2290196123456" (brut —
    *  haché côté serveur). */
   phoneE164?: string;
 };
