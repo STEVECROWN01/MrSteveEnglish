@@ -32,6 +32,24 @@
  * pre-launch optimisent sans être polluées par les événements du
  * programme principal, et réciproquement.
  *
+ * TASK 126 — CLÉ user_data TOUJOURS PRÉSENTE (external_id) : Meta
+ * Events Manager signalait « Send missing user data parameters for
+ * one or more of your events » (diagnostics Conversions API) — les
+ * copies serveur ViewContent (envoyées à l'arrivée sur la page,
+ * AVANT toute saisie : pas d'email/téléphone à transmettre) et
+ * Purchase (retour paiement sans données stockées — ex. tunnel
+ * pre-launch dont le CTA mène DIRECTEMENT au paiement sans
+ * formulaire) ne portaient AUCUNE clé user_data exploitable
+ * (seulement IP + user-agent) → Meta ne pouvait ni attribuer ni
+ * optimiser ces événements. Solution conforme à la doc
+ * Conversions API (Customer Information Parameters) : « external_id
+ * — a unique ID from the advertiser » : chaque visiteur reçoit un
+ * UUID anonyme (mse_vid, localStorage), envoyé avec CHAQUE copie
+ * serveur → tout événement porte TOUJOURS au moins une clé
+ * user_data, hachée SHA-256 côté serveur. Les PII réelles (em/ph)
+ * continuent d'être envoyées quand elles existent (Lead,
+ * InitiateCheckout, Purchase avec données stockées).
+ *
  * VARIABLES D'ENVIRONNEMENT (voir .env.example) :
  *   • NEXT_PUBLIC_META_PIXEL_ID  — identifiant du pixel, PUBLIC par
  *     nature (présent dans le HTML de chaque page), lisible côté
@@ -219,6 +237,53 @@ function readCookie(name: string): string | undefined {
   return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : undefined;
 }
 
+/* ============================================================
+ * TASK 126 — IDENTIFIANT VISITEUR ANONYME (external_id).
+ * ============================================================ */
+/** Clé localStorage de l'identifiant visiteur (« Mr Steve English
+ *  visitor ID ») : UUID créé au premier événement du visiteur,
+ * conservé pour tout le site — STABLE d'une page à l'autre et d'une
+ * session à l'autre. */
+const VISITEUR_KEY = "mse_vid";
+
+/** Cache en mémoire de l'identifiant visiteur (évite de relire le
+ *  localStorage à chaque événement de la session). */
+let visiteurEnMemoire: string | undefined;
+
+/** Retourne l'identifiant visiteur (le CRÉE au premier appel) :
+ *  UUID stable par navigateur ; si le stockage local est indisponible
+ *  (navigation privée stricte), UUID éphémère par chargement —
+ *  l'événement porte quand même une clé user_data valide. Anonyme :
+ *  aucune donnée personnelle, aucun identifiant tiers — juste un
+ *  identifiant propre au site, exactement ce que la doc Meta
+ *  recommande pour les événements sans PII connue. */
+function pixelVisitorId(): string {
+  if (typeof window === "undefined") return "";
+  if (visiteurEnMemoire) return visiteurEnMemoire;
+  try {
+    const existant = window.localStorage.getItem(VISITEUR_KEY);
+    if (existant && existant.length >= 8) {
+      visiteurEnMemoire = existant;
+      return existant;
+    }
+  } catch {
+    /* stockage indisponible — UUID éphémère ci-dessous */
+  }
+  let id = "";
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    id = crypto.randomUUID();
+  } else {
+    id = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+  try {
+    window.localStorage.setItem(VISITEUR_KEY, id);
+  } catch {
+    /* navigation privée — pas persistable, id éphémère */
+  }
+  visiteurEnMemoire = id;
+  return id;
+}
+
 /**
  * Envoie un événement en DOUBLE — pixel navigateur (fbq) + copie
  * serveur (Conversions API via /api/meta-conversions) — avec le même
@@ -257,6 +322,11 @@ export function trackPixelWithCAPI(
         userData: {
           email: options.pii?.email,
           phoneE164: options.pii?.phoneE164,
+          /* TASK 126 — identifiant visiteur : la clé user_data est
+             TOUJOURS présente (external_id, haché côté serveur) →
+             plus AUCUN événement serveur sans paramètre user_data
+             (diagnostic Events Manager résolu). */
+          externalId: pixelVisitorId(),
           fbp: readCookie("_fbp"),
           fbc: readCookie("_fbc"),
         },

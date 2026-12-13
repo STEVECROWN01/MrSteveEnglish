@@ -22,6 +22,12 @@
  *    E.164), plus fbp/fbc (cookies first-party du pixel),
  *    IP et user-agent réels captés côté serveur — Meilleur match
  *    possible des conversions ;
+ *  • TASK 126 — external_id (identifiant visiteur anonyme du site,
+ *    UUID mse_vid, haché SHA-256 — « hashing recommended » doc Meta) :
+ *    chaque événement serveur porte TOUJOURS au moins une clé
+ *    user_data, même sans PII connue (ViewContent à l'arrivée,
+ *    Purchase sans données stockées) — corrige le diagnostic
+ *    Events Manager « Send missing user data parameters » ;
  *  • fire-and-forget côté client : si l'envoi échoue, le pixel
  *    navigateur reste la source principale.
  */
@@ -101,14 +107,22 @@ export function isAllowedEvent(eventName: string): boolean {
 export type ServerUserData = {
   email?: string;
   phoneE164?: string;
+  /** TASK 126 — identifiant visiteur anonyme du site (UUID mse_vid,
+   *  généré côté navigateur) : brut ici, haché SHA-256 dans
+   *  buildUserData (doc Meta : external_id, « hashing recommended ») —
+   *  garantit au moins une clé user_data sur CHAQUE événement
+   *  serveur (diagnostic Events Manager résolu). */
+  externalId?: string;
   fbp?: string;
   fbc?: string;
   clientIpAddress?: string;
   clientUserAgent?: string;
 };
 
-/** Construit l'objet user_data haché pour le Graph API. */
-async function buildUserData(
+/** Construit l'objet user_data haché pour le Graph API. Exportée
+ *  pour le test unitaire (t126) : vérification des hachages SHA-256
+ *  contre des vecteurs connus. */
+export async function buildUserData(
   userData: ServerUserData,
 ): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
@@ -117,6 +131,12 @@ async function buildUserData(
   }
   if (userData.phoneE164) {
     out.ph = [await sha256Hex(normalizePhone(userData.phoneE164))];
+  }
+  if (userData.externalId) {
+    /* TASK 126 — external_id : identifiant visiteur anonyme du site
+       (UUID mse_vid), haché SHA-256 comme em/ph. Clé TOUJOURS
+       présente → plus aucun événement serveur sans user_data. */
+    out.external_id = [await sha256Hex(userData.externalId.trim())];
   }
   if (userData.fbp) out.fbp = userData.fbp;
   if (userData.fbc) out.fbc = userData.fbc;
@@ -156,6 +176,9 @@ export type ServerEventInput = {
   userData?: {
     email?: string;
     phoneE164?: string;
+    /** TASK 126 — identifiant visiteur (mse_vid) : brut ici,
+     *  haché en external_id dans buildUserData. */
+    externalId?: string;
     fbp?: string;
     fbc?: string;
   };

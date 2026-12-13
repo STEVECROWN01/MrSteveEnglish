@@ -17,6 +17,14 @@ import { META_PIXEL_ID, META_PIXEL_ID_PRELAUNCH } from "@/lib/meta-pixel";
  * pixel fbq correspondant → Meta déduplique automatiquement les deux
  * copies (event_name + event_id).
  *
+ * TASK 126 — userData.externalId : l'identifiant visiteur anonyme
+ * (UUID mse_vid du navigateur) est relayé et haché en external_id
+ * (SHA-256, serveur) → CHAQUE événement serveur porte au moins une
+ * clé user_data, même sans PII connue — corrige le diagnostic
+ * Events Manager « Send missing user data parameters for one or
+ * more of your events » (ViewContent sans saisie, Purchase sans
+ * données stockées).
+ *
  * TASK 90 — pixelId (optionnel) : pixel DU TUNNEL de la page d'où
  * part l'événement (pixel principal OU pixel pre-launch) ; validé
  * contre une LISTE BLANCHE stricte des deux pixels du site — la
@@ -54,14 +62,34 @@ export async function POST(request: Request) {
   const eventName = typeof body.eventName === "string" ? body.eventName : "";
   const eventId = typeof body.eventId === "string" ? body.eventId : "";
 
-  // Validation stricte : nom d'événement connu + event_id obligatoire
-  // (c'est lui qui porte la déduplication Pixel ↔ CAPI).
+  /* Validation stricte : nom d'événement connu + event_id obligatoire
+     (c'est lui qui porte la déduplication Pixel ↔ CAPI). */
   if (!isAllowedEvent(eventName)) {
     return NextResponse.json({ ok: false, error: "Événement non autorisé" });
   }
   if (!eventId || eventId.length > 128) {
     return NextResponse.json({ ok: false, error: "event_id invalide" });
   }
+
+  /* TASK 126 — relais de l'identifiant visiteur (externalId) : on
+     ne transmet à buildUserData qu'une CHAÎNE courte (UUID de 36
+     caractères, bornée à 128 — toute valeur non chaîne ou trop
+     longue est rejetée silencieusement) ; le hachage SHA-256 en
+     external_id a lieu côté serveur, comme pour em/ph. */
+  const udBrut =
+    body.userData && typeof body.userData === "object"
+      ? (body.userData as {
+          email?: string;
+          phoneE164?: string;
+          externalId?: string;
+          fbp?: string;
+          fbc?: string;
+        })
+      : undefined;
+  const externalIdValide =
+    udBrut && typeof udBrut.externalId === "string" && udBrut.externalId.length <= 128
+      ? udBrut.externalId.trim()
+      : undefined;
 
   // TASK 90 — pixel du tunnel : liste blanche stricte des DEUX
   // pixels du site (absent → pixel principal, rétro-compatible) —
@@ -94,13 +122,8 @@ export async function POST(request: Request) {
         ? (body.customData as Record<string, unknown>)
         : undefined,
     userData:
-      body.userData && typeof body.userData === "object"
-        ? (body.userData as {
-            email?: string;
-            phoneE164?: string;
-            fbp?: string;
-            fbc?: string;
-          })
+      udBrut || externalIdValide
+        ? { ...udBrut, externalId: externalIdValide }
         : undefined,
     requestHeaders: request.headers,
   });
