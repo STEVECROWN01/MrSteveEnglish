@@ -3,6 +3,7 @@ import {
   capiConfigured,
   isAllowedEvent,
   sendServerEvent,
+  trackingAllowedForHeaders,
 } from "@/lib/meta-capi";
 import { META_PIXEL_ID, META_PIXEL_ID_PRELAUNCH } from "@/lib/meta-pixel";
 
@@ -25,6 +26,11 @@ import { META_PIXEL_ID, META_PIXEL_ID_PRELAUNCH } from "@/lib/meta-pixel";
  * more of your events » (ViewContent sans saisie, Purchase sans
  * données stockées).
  *
+ * TASK 127 — EXCLUSION PAR ADRESSE IP : si l'IP du visiteur figure
+ * dans TRACKING_EXCLUDED_IP_1 / TRACKING_EXCLUDED_IP_2 (Vercel),
+ * la route répond { ok: false, excluded: true } SANS appeler Meta —
+ * le tracking ne part ni du navigateur (pixel non chargé) ni d'ici.
+ *
  * TASK 90 — pixelId (optionnel) : pixel DU TUNNEL de la page d'où
  * part l'événement (pixel principal OU pixel pre-launch) ; validé
  * contre une LISTE BLANCHE stricte des deux pixels du site — la
@@ -44,6 +50,17 @@ import { META_PIXEL_ID, META_PIXEL_ID_PRELAUNCH } from "@/lib/meta-pixel";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  /* TASK 127 — IP EXCLUE (variables Vercel TRACKING_EXCLUDED_IP_1 /
+     _2, appareils du propriétaire) : AUCUNE copie serveur ne part
+     vers le Graph API, quelle que soit la page ou l'action — visites,
+     formulaire, achat (Purchase de /bienvenue inclus). Barrière
+     AVANT tout traitement (même le JSON n'est pas lu) et AVANT tout
+     appel réseau : défense en profondeur par rapport au verrou côté
+     navigateur. Toujours 200 pour ne jamais polluer la console. */
+  if (!trackingAllowedForHeaders(request.headers)) {
+    return NextResponse.json({ ok: false, excluded: true });
+  }
+
   let body: {
     eventName?: unknown;
     eventId?: unknown;

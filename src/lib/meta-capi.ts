@@ -155,6 +155,50 @@ function clientIpFromHeaders(headers: Headers): string | undefined {
   return headers.get("x-real-ip") ?? undefined;
 }
 
+/* ============================================================
+ * TASK 127 — EXCLUSION DU TRACKING PAR ADRESSE IP (variables
+ * d'environnement Vercel TRACKING_EXCLUDED_IP_1 et
+ * TRACKING_EXCLUDED_IP_2, instruction propriétaire : depuis ses
+ * propres appareils — ordinateur et/ou téléphone — AUCUN
+ * événement de tracking ne doit partir vers Meta).
+ * ============================================================ */
+/** Liste des adresses IP EXCLUES du tracking. Chaque variable peut
+ *  contenir une adresse (ex. IP de l'ordinateur / du téléphone) ou
+ *  plusieurs séparées par des virgules ; une variable vide, absente
+ *  ou non-renseignée est simplement ignorée — configurer une seule
+ *  des deux ou les deux fonctionne indifféremment. Lecture à CHAQUE
+ *  appel : un changement de variable côté Vercel (puis redeploy)
+ *  s'applique aux nouvelles requêtes. */
+export function excludedIpList(): string[] {
+  const out: string[] = [];
+  for (const key of ["TRACKING_EXCLUDED_IP_1", "TRACKING_EXCLUDED_IP_2"]) {
+    const raw = process.env[key];
+    if (typeof raw !== "string") continue;
+    for (const part of raw.split(",")) {
+      const ip = part.trim().toLowerCase();
+      if (ip) out.push(ip);
+    }
+  }
+  return out;
+}
+
+/** TASK 127 — Le visiteur à l'origine de cette requête peut-il être
+ *  tracé ? false si son IP (première valeur de x-forwarded-for côté
+ *  Vercel) figure dans la liste d'exclusion. Deux points d'appel :
+ *  la route /api/meta-conversions (aucune copie serveur d'une IP
+ *  exclue n'atteint le Graph API — y compris le Purchase de
+ *  /bienvenue) et la route /api/tracking-status (le navigateur d'une
+ *  IP exclue ne charge JAMAIS le pixel). Sécurité du défaut : sans
+ *  IP identifiable (hors Vercel, en-tête absent), on ne bloque
+ *  JAMAIS — les visiteurs normaux ne peuvent pas être pénalisés. */
+export function trackingAllowedForHeaders(headers: Headers): boolean {
+  const excluded = excludedIpList();
+  if (excluded.length === 0) return true;
+  const ip = clientIpFromHeaders(headers);
+  if (!ip) return true;
+  return !excluded.includes(ip.trim().toLowerCase());
+}
+
 /** Lit un cookie first-party depuis l'en-tête Cookie de la requête. */
 function cookieFromHeaders(headers: Headers, name: string): string | undefined {
   const cookie = headers.get("cookie");

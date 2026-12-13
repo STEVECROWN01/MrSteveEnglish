@@ -50,6 +50,19 @@
  * continuent d'être envoyées quand elles existent (Lead,
  * InitiateCheckout, Purchase avec données stockées).
  *
+ * TASK 127 — EXCLUSION DU TRACKING PAR ADRESSE IP (instruction
+ * propriétaire) : les adresses IP des appareils du propriétaire
+ * (ordinateur, téléphone) sont configurables dans les variables
+ * d'environnement Vercel TRACKING_EXCLUDED_IP_1 et
+ * TRACKING_EXCLUDED_IP_2. Depuis ces adresses, AUCUN événement ne
+ * part vers Meta — ni le pixel navigateur, ni la copie serveur
+ * (y compris le Purchase de /bienvenue). Décision demandée à
+ * /api/tracking-status par le code de base du layout (script
+ * inline, AVANT l'hydratation) qui pose window._mseTrackingReady —
+ * toutes les fonctions ci-dessous l'attendent avant d'envoyer ;
+ * la route /api/meta-conversions revérifie l'IP côté serveur
+ * (défense en profondeur).
+ *
  * VARIABLES D'ENVIRONNEMENT (voir .env.example) :
  *   • NEXT_PUBLIC_META_PIXEL_ID  — identifiant du pixel, PUBLIC par
  *     nature (présent dans le HTML de chaque page), lisible côté
@@ -143,6 +156,12 @@ declare global {
      *  /pre-launch vers l'accueil) — le pixel du tunnel d'arrivée est
      *  initialisé à la demande juste avant l'envoi. */
     _msePx?: Record<string, boolean>;
+    /** TASK 127 — promesse de décision du tracking posée par le code
+     *  de base du layout (script inline) AVANT l'hydratation :
+     *  true = événements envoyés normalement, false = adresse IP
+     *  EXCLUE (variables Vercel) → AUCUN envoi. Les fonctions de
+     *  cette bibliothèque l'attendent avant de partir. */
+    _mseTrackingReady?: Promise<boolean>;
   }
 }
 
@@ -158,6 +177,35 @@ export function pixelEventId(prefix: string): string {
     id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
   return `${prefix}.${id}`;
+}
+
+/* ============================================================
+ * TASK 127 — VERROU D'EXCLUSION PAR ADRESSE IP (côté navigateur).
+ * ============================================================ */
+/** Décision de tracking pour CE visiteur : true = envoi normal des
+ *  événements vers Meta, false = adresse IP EXCLUE (variables Vercel
+ *  TRACKING_EXCLUDED_IP_1 / TRACKING_EXCLUDED_IP_2) → AUCUN envoi.
+ *
+ * La décision est prise par le code de base du pixel (script inline
+ * du layout, exécuté AVANT l'hydratation) via la route
+ * /api/tracking-status, puis posée dans window._mseTrackingReady et
+ * mise en cache pour la session (sessionStorage, côté script
+ * inline) — une seule requête par session.
+ *
+ * Défaillance OUVERTE par sécurité : si la promesse est absente
+ * (HTML très ancien servi depuis un cache navigateur) ou rompue, on
+ * trace comme avant — les visiteurs normaux ne peuvent jamais être
+ * privés de tracking par une erreur ; l'IP reste de toute façon
+ * contrôlée côté serveur par la route /api/meta-conversions. */
+async function trackingAutorise(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const ready = window._mseTrackingReady;
+  if (!ready) return true;
+  try {
+    return await ready;
+  } catch {
+    return true;
+  }
 }
 
 /** Paramètres optionnels de suivi d'un événement pixel. */
@@ -197,11 +245,15 @@ function assurerPixel(id: string): void {
  * polluent JAMAIS mutuellement, même après une navigation interne
  * entre les deux.
  */
-export function trackPixel(
+export async function trackPixel(
   event: string,
   params?: Record<string, unknown>,
   options?: TrackOptions,
-): void {
+): Promise<void> {
+  /* TASK 127 — IP exclue (appareil du propriétaire) : AUCUN
+     événement navigateur ne part vers Meta, aucune exception. */
+  if (!(await trackingAutorise())) return;
+
   if (typeof window === "undefined" || typeof window.fbq !== "function") {
     return;
   }
@@ -294,11 +346,19 @@ function pixelVisitorId(): string {
  * route répond ok:false silencieusement — le pixel navigateur, lui,
  * fonctionne dans tous les cas.
  */
-export function trackPixelWithCAPI(
+export async function trackPixelWithCAPI(
   event: string,
   params?: Record<string, unknown>,
   options?: TrackOptions & { pii?: PixelPii },
-): void {
+): Promise<void> {
+  /* TASK 127 — IP EXCLUE (appareils du propriétaire) : NI la copie
+     navigateur NI la copie serveur ne partent — aucun appel fbq,
+     aucun fetch vers /api/meta-conversions. La route revérifie
+     l'IP de son côté (défense en profondeur) : même un navigateur
+     qui exécuterait une ancienne version du code ne peut pas faire
+     partir d'événement serveur depuis une IP exclue. */
+  if (!(await trackingAutorise())) return;
+
   trackPixel(event, params, { eventId: options?.eventId });
 
   if (!options?.eventId) return; // sans event_id : pas de copie serveur

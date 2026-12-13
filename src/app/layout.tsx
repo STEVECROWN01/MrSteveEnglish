@@ -262,6 +262,19 @@ export default function RootLayout({
             encore chargé), puis fbevents.js se charge en asynchrone.
             Les navigations internes <Link> (sans rechargement) sont
             couvertes par <MetaPixelPageView />.
+
+            TASK 127 — VERROU PAR ADRESSE IP (instruction
+            propriétaire) : fbevents.js n'est chargé, le pixel
+            initialisé et le PageView émis qu'APRÈS l'accord de la
+            route /api/tracking-status (IP de l'appareil comparée aux
+            variables Vercel TRACKING_EXCLUDED_IP_1 / _2). IP exclue
+            → le pixel Meta n'est JAMAIS chargé et AUCUN événement ne
+            part du navigateur — PageView, ViewContent, Lead,
+            InitiateCheckout, Purchase y compris (verrou identique
+            côté serveur dans /api/meta-conversions). Décision en
+            cache pour la session (sessionStorage) : une requête par
+            session ; erreur réseau → tracking ON pour ne jamais
+            pénaliser les visiteurs normaux.
             Événements de conversion : « ViewContent » (programme-page),
             « Lead » + « InitiateCheckout » (inscription-page, déclenchés
             uniquement quand la redirection vers Maketou est confirmée)
@@ -300,21 +313,31 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');" +
-              /* TASK 90 — pixel ROUTE-AWARE : le tunnel pre-launch
-                 (/pre-launch, ou /bienvenue?offre=prelaunch) s'initie
-                 sur le pixel PRE-LAUNCH ; toutes les autres pages sur
-                 le pixel principal. Le saut du PageView sur /bienvenue
-                 (Task 60) et le verrou autoConfigMatching s'appliquent
-                 au pixel retenu. window._msePx retient les pixels
-                 initialisés — miroir de lib/meta-pixel.ts, dont
-                 assurerPixel y ajoute l'autre tunnel à la demande si un
-                 visiteur navigue en <Link> de l'un vers l'autre. */
+              /* TASK 127 — VERROU PAR ADRESSE IP : la file d'attente
+                 fbq est créée immédiatement (code officiel) mais
+                 fbevents.js / init / PageView n'ont lieu qu'après la
+                 décision de /api/tracking-status. IP exclue → le
+                 script Meta n'est pas chargé du tout. window.
+                 _mseTrackingReady porte la décision : les fonctions de
+                 lib/meta-pixel.ts l'attendent avant TOUT envoi. */
+              "!function(f,b,e){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window,document,'script');" +
+              /* TASK 90 — pixel ROUTE-AWARE (inchangé) : le tunnel
+                 pre-launch (/pre-launch, ou /bienvenue?offre=prelaunch)
+                 s'initie sur le pixel PRE-LAUNCH ; toutes les autres
+                 pages sur le pixel principal. Le saut du PageView sur
+                 /bienvenue (Task 60) et le verrou autoConfigMatching
+                 s'appliquent au pixel retenu. window._msePx retient
+                 les pixels initialisés — miroir de lib/meta-pixel.ts,
+                 dont assurerPixel y ajoute l'autre tunnel à la
+                 demande. La mise en cache de la décision est
+                 SESSION-scopée (sessionStorage mse_track_ok) : une
+                 seule requête /api/tracking-status par session, jamais
+                 de boucle de rechargement. */
               "(function(){var M='" +
               META_PIXEL_ID +
               "',P='" +
               META_PIXEL_ID_PRELAUNCH +
-              "',p=location.pathname,pre=p.indexOf('/pre-launch')===0||(p.indexOf('/bienvenue')===0&&new URLSearchParams(location.search).get('offre')==='prelaunch'),id=pre?P:M;fbq('init',id);fbq('set','autoConfigMatching','false',id);(window._msePx=window._msePx||{})[id]=1;if(p.indexOf('/bienvenue')!==0){fbq('trackSingle',id,'PageView');}})();",
+              "';function demarrer(){if(window._mseFb)return;window._mseFb=1;var t=document.createElement('script');t.async=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';var s=document.getElementsByTagName('script')[0];if(s&&s.parentNode){s.parentNode.insertBefore(t,s);}else{document.head.appendChild(t);}var p=location.pathname;var pre=p.indexOf('/pre-launch')===0||(p.indexOf('/bienvenue')===0&&new URLSearchParams(location.search).get('offre')==='prelaunch');var id=pre?P:M;fbq('init',id);fbq('set','autoConfigMatching','false',id);(window._msePx=window._msePx||{})[id]=1;if(p.indexOf('/bienvenue')!==0){fbq('trackSingle',id,'PageView');}}var cache=null;try{cache=sessionStorage.getItem('mse_track_ok');}catch(e){}window._mseTrackingReady=new Promise(function(res){if(cache==='1'){res(true);return;}if(cache==='0'){res(false);return;}fetch('/api/tracking-status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){var ok=!(j&&j.allowed===false);try{sessionStorage.setItem('mse_track_ok',ok?'1':'0');}catch(e){}res(ok);if(ok)demarrer();}).catch(function(){res(true);demarrer();});});if(cache==='1'){demarrer();}})();",
           }}
         />
         {/* Repli <noscript> officiel du pixel (visiteurs sans
