@@ -758,12 +758,17 @@ function Hero() {
                 exacte demandée — « En 03 mois chrono, je transforme
                 ton anglais débutant en anglais que tu oses vraiment
                 parler avec confiance. » (voix « je » du coach, cible
-                « anglais débutant », promesse « chrono »). */}
+                « anglais débutant », promesse « chrono »).
+                TASK 126 (instruction propriétaire) : nouvelle
+                formulation dictée — « En 90 Jours Chrono, je
+                transforme ton anglais actuel en anglais que tu oses
+                vraiment parler avec confiance. » (horizon « 90
+                Jours Chrono », cible « anglais actuel »). */}
             <p
               className="hero-line hero-desc t-body max-w-xl text-white/85"
               style={{ animationDelay: "700ms" }}
             >
-              En 03 mois chrono, je transforme ton anglais débutant en
+              En 90 Jours Chrono, je transforme ton anglais actuel en
               anglais que tu oses vraiment parler avec confiance.
             </p>
             {/* TASK 106 (instruction propriétaire : « il faut
@@ -1174,7 +1179,11 @@ function Accompagnement() {
     <Section className="on-dark relative overflow-hidden bg-[radial-gradient(120%_85%_at_50%_78%,#1b1b1f_0%,#0c0c0e_52%,#050506_100%)] text-white lg:bg-[radial-gradient(120%_85%_at_70%_20%,#1b1b1f_0%,#0c0c0e_52%,#050506_100%)]">
       <Container>
         <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
-          <div>
+          {/* TASK 126-1 : colonne texte de référence — le 3D mesure
+              la hauteur de CETTE colonne (eyebrow + titre +
+              description + bouton) et la reproduit exactement.
+              data-mic-text-col marque la cible du mesurage. */}
+          <div className="mic-text-col">
             {/* TASK 89 : variantes directionnelles comme le pre-launch —
               colonne texte à gauche → "left". */}
           <Reveal variant="left">
@@ -1182,16 +1191,15 @@ function Accompagnement() {
                 <h2 className="t-h2 text-white">
                   Trois mois. Trois séances par semaine. Une transformation.
                 </h2>
-                <p className="t-body text-white/85">
-                  {/* TASK 107 (instruction propriétaire) : « Le
-                      programme dure 03 mois, à raison de 03 séances de
-                      1h30 par semaine. » */}
-                  Le programme dure 03 mois, à raison de 03 séances de
-                  1h30 par semaine. C&apos;est le rythme qui a mené un
-                  apprenant jusqu&apos;à l&apos;expatriation professionnelle
-                  — un rythme qui installe l&apos;anglais dans ton quotidien,
-                  sans le laisser retomber entre deux séances.
-                </p>
+                {/* TASK 126 (instruction propriétaire) : le premier
+                    paragraphe (« Le programme dure 03 mois, à raison de
+                    03 séances de 1h30 par semaine. C&apos;est le rythme
+                    qui a mené un apprenant jusqu&apos;à l&apos;expatriation
+                    professionnelle — un rythme qui installe l&apos;anglais
+                    dans ton quotidien, sans le laisser retomber entre
+                    deux séances. ») est SUPPRIMÉ. La description de la
+                    section commence désormais directement au paragraphe
+                    « Chaque séance est une vraie prise de parole… ». */}
                 <p className="t-body text-white/85">
                   Chaque séance est une vraie prise de parole : des
                   conversations inspirées de situations réelles, des
@@ -1240,9 +1248,17 @@ function Accompagnement() {
             </Reveal>
           </div>
 
-          {/* Scène 3D — chargée à l'approche du viewport uniquement */}
+          {/* Scène 3D — chargée à l'approche du viewport uniquement.
+              TASK 126 (instruction propriétaire) : le 3D doit avoir
+              EXACTEMENT la hauteur de l'ensemble du contenu texte de
+              gauche (eyebrow de section, titre, description, bouton —
+              tout). Le ratio 4/5 figé est remplacé par un mesurage
+              JS : au montage, puis à chaque redimensionnement, la
+              hauteur de la colonne texte est lue et posée comme
+              hauteur du conteneur 3D. Voir Task126SceneHeight et
+              globals.css (.mic-scene-match). */}
           <Reveal variant="right" delay={120}>
-            <MicrophoneScene className="mx-auto max-w-[30rem] lg:max-w-none" />
+            <MicrophoneScene className="mic-scene-match mx-auto max-w-[30rem] lg:max-w-none" />
           </Reveal>
         </div>
       </Container>
@@ -1278,8 +1294,11 @@ function AvantApres() {
         <Reveal>
           <Prose className="mx-auto max-w-[42rem] text-center">
             <Eyebrow>La transformation</Eyebrow>
+            {/* TASK 126 (instruction propriétaire) : le titre de la
+                section passe de « Avant le programme. Après le
+                programme. » à « Avant/Après le programme. » */}
             <h2 className="t-h2 mt-4 text-black">
-              Avant le programme. Après le programme.
+              Avant/Après le programme.
             </h2>
             <p className="t-body">
               Le même apprenant, trois mois d&apos;écart — la différence

@@ -5,6 +5,7 @@ import { Container } from "./layout-primitives";
 import { AnneeCourante } from "./annee-courante";
 import { CarteUrgenceEthique } from "./carte-inaction";
 import { WhatsAppGlyph } from "./icons";
+import { pixelEventId, trackPixelWithCAPI } from "@/lib/meta-pixel";
 
 /**
  * FOOTER (TASK 109 — instruction propriétaire) : les TROIS ICÔNES DE
@@ -78,7 +79,15 @@ export function Footer({
           {/* TASK 125 : icône WhatsApp (couleur et logo officiels,
               balayage lumineux — classe .btn-wa de globals.css). Le
               lien ouvre WhatsApp dans un nouvel onglet, message d'aide
-              déjà rédigé ; le numéro lui-même n'est jamais affiché. */}
+              déjà rédigé ; le numéro lui-même n'est jamais affiché.
+              TASK 127 (instruction propriétaire) : le clic est
+              PISTÉ — un événement « Lead » part automatiquement vers
+              Meta (pixel navigateur + copie serveur, déduplication
+              event_id — même tunnel que le formulaire) au moment
+              même du clic, AVANT la redirection vers WhatsApp. La
+              copie serveur part en keepalive : elle survit à
+              l'ouverture de l'onglet WhatsApp, la copie navigateur
+              part immédiatement au clic. */}
           <a
             href={waLink(MESSAGE_AIDE_WHATSAPP)}
             target="_blank"
@@ -86,6 +95,18 @@ export function Footer({
             aria-label="Contacter Coach Stevens sur WhatsApp — aide pour l’inscription"
             title="Besoin d’aide pour t’inscrire ? Écris à Coach Stevens sur WhatsApp"
             className="btn-wa"
+            onClick={() => {
+              /* Un Lead par clic : event_id unique, fire-and-forget —
+                 la navigation vers WhatsApp n'est jamais retardée. */
+              trackPixelWithCAPI(
+                "Lead",
+                {
+                  content_name: "Bouton WhatsApp footer — aide à l’inscription",
+                  content_category: "Coaching anglais",
+                },
+                { eventId: pixelEventId("wa-footer") },
+              );
+            }}
           >
             <WhatsAppGlyph className="h-7 w-7" />
           </a>

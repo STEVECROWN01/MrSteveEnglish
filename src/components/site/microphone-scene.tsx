@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useInView, useInViewOnce, usePrefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -105,9 +105,72 @@ export function MicrophoneScene({ className }: { className?: string }) {
     [mountRef, activeRef],
   );
 
+  /* TASK 126 (instruction propriétaire) : « le 3D animé qui est à
+     droite doit être exactement de la même hauteur que l'ensemble du
+     contenu texte de la section qui est à gauche (nom de section,
+     titre, description, bouton — tout) ». Le conteneur porte alors
+     la classe .mic-scene-match : la hauteur n'est PLUS le ratio 4/5
+     figé, mais la hauteur mesurée de la colonne texte (marquée
+     .mic-text-col) — lue au montage puis à chaque redimensionnement
+     (et le recalage des polices qui recale le texte).
+     NB : .mic-text-col n'est PAS un ancêtre du 3D — dans la grille
+     de la section, colonne texte et colonne 3D sont SŒURS. La cible
+     est donc cherchée parmi les sœurs du conteneur 3D (première
+     div sœur portant .mic-text-col), repli : n'importe quel
+     .mic-text-col du DOM (usage unique sur la page).
+     La caméra 3D s'adapte toute seule au canvas — le micro garde
+     juste son cadre, cadré sur la hauteur disponible. */
+  const [matchRef, setMatchRef] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!matchRef || !matchRef.classList.contains("mic-scene-match")) return;
+    const apply = () => {
+      // Cible de mesure : la colonne texte de la section — hauteur
+      // réelle rendue. Le 3D prend EXACTEMENT cette hauteur.
+      const siblings = matchRef.parentElement?.children;
+      let target: HTMLElement | null = null;
+      if (siblings) {
+        for (const sib of Array.from(siblings)) {
+          if (sib !== matchRef && sib.classList?.contains("mic-text-col")) {
+            target = sib as HTMLElement;
+            break;
+          }
+        }
+      }
+      if (!target) target = document.querySelector(".mic-text-col");
+      if (!target) return;
+      const h = target.offsetHeight;
+      if (h > 0) matchRef.style.height = `${h}px`;
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    if (matchRef.parentElement) ro.observe(matchRef.parentElement);
+    // Le recalage des polices (reflow) modifie la hauteur du texte —
+    // on re-mesure quand document.fonts est prêt.
+    if (typeof document !== "undefined" && "fonts" in document) {
+      void document.fonts.ready.then(apply);
+    }
+    window.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", apply);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", apply);
+      window.removeEventListener("orientationchange", apply);
+    };
+  }, [matchRef]);
+
+  // Un seul node observé par les deux hooks (montage différé + pause) —
+  // le même node sert aussi de cible du mesurage de hauteur (TASK 126).
+  const setBothRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      setRef(node);
+      setMatchRef(node);
+    },
+    [setRef, setMatchRef],
+  );
+
   return (
     <div
-      ref={setRef}
+      ref={setBothRefs}
       role="img"
       aria-label="Microphone studio 3D stylisé tech, accents néon rouges et arcs orbitaux animés — l'outil des séances de coaching en ligne"
       className={cn(

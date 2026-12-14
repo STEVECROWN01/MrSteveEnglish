@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title:
       "Inscription — Programme « De Comprendre à Parler™ » | Stevens AKPOVI",
     description:
-      "Un formulaire. Et ton programme de 03 mois peut démarrer cette semaine.",
+      "Remplie ce formulaire ci-dessous pour t'enregistrer afin de passer au paiement.",
     type: "website",
     locale: "fr_FR",
     siteName: "Stevens AKPOVI",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title:
       "Inscription — Programme « De Comprendre à Parler™ » | Stevens AKPOVI",
     description:
-      "Un formulaire. Et ton programme de 03 mois peut démarrer cette semaine.",
+      "Remplie ce formulaire ci-dessous pour t'enregistrer afin de passer au paiement.",
   },
 };
 

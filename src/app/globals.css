@@ -1117,6 +1117,19 @@ body[data-listbox-open] .sticky-cta {
   }
 }
 
+/* — TASK 126 (instruction propriétaire) : le 3D de la section
+   « Trois mois. Trois séances par semaine. Une transformation. »
+   doit avoir EXACTEMENT la hauteur de l'ensemble du contenu texte
+   de gauche (eyebrow, titre, description, bouton — tout).
+   .mic-scene-match neutralise le ratio 4/5 figé : la hauteur est
+   posée en inline style par MicrophoneScene à partir de la mesure
+   réelle de la colonne texte (.mic-text-col). Avant la première
+   mesure (SSR, premier paint), un repli d'aspect 4/5 évite un
+   saut de hauteur ; la mesure prend le relais aussitôt après. — */
+.mic-scene-match {
+  aspect-ratio: auto;
+}
+
 /* — Task 48 : l'anti-flash deep-link (Task 36) est OBSOLÈTE et a été
    retiré — chaque page est désormais pré-rendue à sa propre adresse
    (/programme, /a-propos…) : le HTML reçu du serveur EST déjà la bonne

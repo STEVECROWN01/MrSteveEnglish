@@ -408,10 +408,14 @@ export function InscriptionPage() {
           Avec la bande rouge h-8 (32 px) / md:h-10 (40 px), l'espace
           VISUEL au-dessus du titre tombe à ~32 px mobile / ~56 px
           desktop — moitié des anciens ~64/112 px. */}
+      {/* TASK 127 (instruction propriétaire) : le sous-titre passe de
+          « Un formulaire. Et ton programme de 03 mois peut démarrer
+          cette semaine. » à « Remplie ce formulaire ci-dessous pour
+          t'enregistrer afin de passer au paiement. » */}
       <PageHero
         dark
         title="Prêt à parler anglais avec confiance ?"
-        subtitle="Un formulaire. Et ton programme de 03 mois peut démarrer cette semaine."
+        subtitle="Remplie ce formulaire ci-dessous pour t'enregistrer afin de passer au paiement."
         className="pt-[64px] lg:pt-[96px]"
       />
 
