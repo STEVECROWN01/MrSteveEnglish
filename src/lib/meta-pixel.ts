@@ -1,3 +1,8 @@
+/* TASK 129 — import du référentiel pays : code ISO alpha-2 depuis
+   le nom français du pays (paramètre co de Meta, alimenté par la
+   fiche d'inscription du formulaire). */
+import { PAYS_VILLES } from "./pays-villes";
+
 /**
  * TASK 59 — META PIXEL (instruction propriétaire, Events Manager) :
  * mesure d'audience et de conversion pour les campagnes Meta
@@ -271,13 +276,31 @@ export async function trackPixel(
 /** Données d'identification envoyées à la copie SERVEUR de
  *  l'événement (Conversions API) — Meta les hache en SHA-256 côté
  *  serveur de notre route API (jamais en clair dans le code client
- *  au-delà de ce qui est déjà saisi par le prospect). */
+ *  au-delà de ce qui est déjà saisi par le prospect).
+ *
+ * TASK 129 — EVENT MATCH QUALITY : Meta signale (alertes « Update
+ *  Recommended » sur PageView/ViewContent/Purchase) que les
+ *  paramètres first name / last name / phone / email ne sont envoyés
+ *  que sur une petite fraction des événements. Le formulaire du site
+ *  collecte TOUTES ces données (nom, email, pays, ville, WhatsApp) :
+ *  elles sont désormais relayées sur CHAQUE copie serveur — prénom,
+ *  nom, ville et code pays en plus d'email et téléphone. */
 export type PixelPii = {
   /** email du prospect (brut — haché côté serveur). */
   email?: string;
   /** numéro WhatsApp au format E.164, ex. "+2290196123456" (brut —
    *  haché côté serveur). */
   phoneE164?: string;
+  /** prénom du prospect (fn — haché côté serveur, normalisation
+   *  Meta : minuscules sans diacritiques, lettres uniquement). */
+  firstName?: string;
+  /** nom / noms de famille (ln — haché côté serveur). */
+  lastName?: string;
+  /** ville (ct — hachée côté serveur). */
+  city?: string;
+  /** code pays ISO 3166-1 alpha-2 MINUSCULE (co), ex. « bj » —
+   *  haché côté serveur ; toute valeur non conforme est ignorée. */
+  country?: string;
 };
 
 /** Lit un cookie first-party par nom (ex. _fbp / _fbc). */
@@ -336,6 +359,67 @@ function pixelVisitorId(): string {
   return id;
 }
 
+/* ============================================================
+ * TASK 129 — PII DU FORMULAIRE D'INSCRIPTION (attachement
+ * automatique). Le formulaire /inscription enregistre la fiche du
+ * prospect dans localStorage (clé mse_inscription = INSCRIPTION_KEY
+ * de lib/receipt.ts — répliquée ici en constante pour ne pas tirer
+ * receipt.ts — qui dépend de jspdf — dans le bundle serveur de
+ * meta-capi). TOUT événement copie serveur d'un visiteur DÉJÀ
+ * INSCRIT porte désormais ces paramètres : le match Meta devient
+ * maximal sur ViewContent/PageView (retours), Lead,
+ * InitiateCheckout et Purchase — c'est exactement la correction
+ * demandée par l'alerte « Share Parameters — Customer
+ * Information » de l'Event Match Quality.
+ * ============================================================ */
+const INSCRIPTION_STORAGE_KEY = "mse_inscription";
+
+/** Extrait les PII de la fiche d'inscription du localStorage (si le
+ *  visiteur s'est déjà inscrit — sinon undefined : un visiteur
+ *  nouveau n'a encore rien saisi, on n'invente RIEN).
+ *  Convention de découpe du nom (celle de receipt.ts, Task 72,
+ *  francophone) : premier mot = prénom (fn), le reste = nom (ln). */
+function piiDepuisInscription(): PixelPii | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = window.localStorage.getItem(INSCRIPTION_STORAGE_KEY);
+    if (!raw) return undefined;
+    const v = JSON.parse(raw) as Partial<{
+      nom: string;
+      email: string;
+      pays: string;
+      ville: string;
+      whatsapp: string;
+    }>;
+    const out: PixelPii = {};
+    if (typeof v.email === "string" && v.email.trim()) {
+      out.email = v.email.trim();
+    }
+    if (typeof v.whatsapp === "string" && v.whatsapp.trim()) {
+      out.phoneE164 = v.whatsapp.trim();
+    }
+    if (typeof v.nom === "string" && v.nom.trim()) {
+      const mots = v.nom.trim().split(/\s+/);
+      out.firstName = mots[0];
+      if (mots.length > 1) out.lastName = mots.slice(1).join(" ");
+    }
+    if (typeof v.ville === "string" && v.ville.trim()) {
+      out.city = v.ville.trim();
+    }
+    if (typeof v.pays === "string" && v.pays.trim()) {
+      /* nom français du pays → code ISO alpha-2 minuscule (le format
+         EXACT du paramètre co de Meta — la liste est celle qui
+         construit déjà le dropliste du formulaire). */
+      const code = PAYS_VILLES.find((p) => p.nom === v.pays?.trim())?.code;
+      if (code) out.country = code;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  } catch {
+    /* fiche illisible — aucun attachement */
+    return undefined;
+  }
+}
+
 /**
  * Envoie un événement en DOUBLE — pixel navigateur (fbq) + copie
  * serveur (Conversions API via /api/meta-conversions) — avec le même
@@ -345,7 +429,14 @@ function pixelVisitorId(): string {
  * navigation vers Maketou. Si le token CAPI n'est pas configuré, la
  * route répond ok:false silencieusement — le pixel navigateur, lui,
  * fonctionne dans tous les cas.
- */
+ *
+ * TASK 129 — PII AUTOMATIQUES : les données de la fiche
+ * d'inscription (email, téléphone, prénom, nom, ville, pays) sont
+ * attachées à CHAQUE copie serveur d'un visiteur déjà inscrit ;
+ * l'appelant qui fournit ses propres PII (Lead, InitiateCheckout,
+ * Purchase) garde la PRIORITÉ — ses champs explicites écrasent les
+ * champs déduits du même nom. Un visiteur NOUVEAU ne porte que
+ * external_id (+ fbp/fbc) : aucune donnée inventée. */
 export async function trackPixelWithCAPI(
   event: string,
   params?: Record<string, unknown>,
@@ -362,6 +453,14 @@ export async function trackPixelWithCAPI(
   trackPixel(event, params, { eventId: options?.eventId });
 
   if (!options?.eventId) return; // sans event_id : pas de copie serveur
+
+  /* PII finales : fiche d'inscription en BASE, champs explicites de
+     l'appelant PAR-DESSUS (l'email du Lead soumis à l'instant
+     écrase celui de la fiche, etc.). */
+  const pii: PixelPii = {
+    ...(piiDepuisInscription() ?? {}),
+    ...(options.pii ?? {}),
+  };
 
   try {
     void fetch("/api/meta-conversions", {
@@ -380,8 +479,15 @@ export async function trackPixelWithCAPI(
           typeof window !== "undefined" ? window.location.href : undefined,
         customData: params,
         userData: {
-          email: options.pii?.email,
-          phoneE164: options.pii?.phoneE164,
+          email: pii.email,
+          phoneE164: pii.phoneE164,
+          /* TASK 129 — paramètres Customer Information de Meta : le
+             serveur les hache en fn/ln/ct/co (SHA-256) exactement
+             comme em/ph. */
+          firstName: pii.firstName,
+          lastName: pii.lastName,
+          city: pii.city,
+          country: pii.country,
           /* TASK 126 — identifiant visiteur : la clé user_data est
              TOUJOURS présente (external_id, haché côté serveur) →
              plus AUCUN événement serveur sans paramètre user_data

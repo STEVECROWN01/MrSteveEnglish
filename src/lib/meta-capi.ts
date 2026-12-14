@@ -88,6 +88,28 @@ function normalizePhone(e164: string): string {
   return e164.replace(/[^\d]/g, "");
 }
 
+/* ============================================================
+ * TASK 129 — EVENT MATCH QUALITY (instruction propriétaire : alertes
+ * « Update Recommended » Events Manager sur PageView/ViewContent/
+ * Purchase ; paramètres fn/ln/ct/co quasi absents). Doc Meta
+ * (Customer Information Parameters) : les prénoms/noms/villes se
+ * normalisent en MINUSCULES, SANS diacritiques (é → e), LETTRES
+ * UNIQUEMENT (a-z) avant hachage — « Étienne Dupont » →
+ * « etienne » / « dupont », « Porto-Novo » → « portonovo ».
+ * ============================================================ */
+/** Normalisation Meta d’un texte de nom/ville : trim → minuscules →
+ *  suppression des diacritiques (décomposition NFD, marques
+ *  combinantes retirées) → lettres a-z uniquement (espaces, tirets,
+ *  apostrophes, ponctuation retirés). Vide si rien ne survit. */
+function normalizeNameText(valeur: string): string {
+  return valeur
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "");
+}
+
 /** Événements autorisés via cette route (liste blanche) — évite tout
  *  abus de l'endpoint avec des noms arbitraires. */
 const ALLOWED_EVENTS = new Set([
@@ -107,6 +129,18 @@ export function isAllowedEvent(eventName: string): boolean {
 export type ServerUserData = {
   email?: string;
   phoneE164?: string;
+  /** TASK 129 — prénom (fn) / nom (ln) du prospect : la liste
+   *  Customer Information de Meta (email, first name, last name,
+   *  phone…) alimente l’Event Match Quality ; hachés SHA-256 côté
+   *  serveur avec la normalisation Meta (minuscules, sans
+   *  diacritiques, lettres uniquement). */
+  firstName?: string;
+  lastName?: string;
+  /** TASK 129 — ville (ct) du prospect. */
+  city?: string;
+  /** TASK 129 — code pays ISO 3166-1 alpha-2 minuscule (co),
+   *  ex. « bj » — seule valeur acceptée. */
+  country?: string;
   /** TASK 126 — identifiant visiteur anonyme du site (UUID mse_vid,
    *  généré côté navigateur) : brut ici, haché SHA-256 dans
    *  buildUserData (doc Meta : external_id, « hashing recommended ») —
@@ -131,6 +165,29 @@ export async function buildUserData(
   }
   if (userData.phoneE164) {
     out.ph = [await sha256Hex(normalizePhone(userData.phoneE164))];
+  }
+  /* TASK 129 — fn/ln/ct/co : normalisation Meta PUIS hachage SHA-256
+     (identique à em/ph). Un nom d’un seul mot ne remplit que fn ;
+     une valeur qui ne survit pas à la normalisation (chiffres,
+     ponctuation seuls) est omise — jamais de clé vide envoyée. */
+  if (userData.firstName) {
+    const fn = normalizeNameText(userData.firstName);
+    if (fn) out.fn = [await sha256Hex(fn)];
+  }
+  if (userData.lastName) {
+    const ln = normalizeNameText(userData.lastName);
+    if (ln) out.ln = [await sha256Hex(ln)];
+  }
+  if (userData.city) {
+    const ct = normalizeNameText(userData.city);
+    if (ct) out.ct = [await sha256Hex(ct)];
+  }
+  if (userData.country) {
+    /* co : code ISO 3166-1 alpha-2 MINUSCULE uniquement — toute
+       autre valeur (nom complet, code majuscule, 3 lettres…) est
+       omise : un mauvais format ne matche jamais. */
+    const co = userData.country.trim().toLowerCase();
+    if (/^[a-z]{2}$/.test(co)) out.co = [await sha256Hex(co)];
   }
   if (userData.externalId) {
     /* TASK 126 — external_id : identifiant visiteur anonyme du site
@@ -220,6 +277,13 @@ export type ServerEventInput = {
   userData?: {
     email?: string;
     phoneE164?: string;
+    /** TASK 129 — prénom/nom/ville/code pays du prospect : relayés
+     *  depuis le navigateur, hachés en fn/ln/ct/co dans
+     *  buildUserData. */
+    firstName?: string;
+    lastName?: string;
+    city?: string;
+    country?: string;
     /** TASK 126 — identifiant visiteur (mse_vid) : brut ici,
      *  haché en external_id dans buildUserData. */
     externalId?: string;

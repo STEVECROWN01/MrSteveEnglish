@@ -321,23 +321,31 @@ export default function RootLayout({
                  _mseTrackingReady porte la décision : les fonctions de
                  lib/meta-pixel.ts l'attendent avant TOUT envoi. */
               "!function(f,b,e){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window,document,'script');" +
-              /* TASK 90 — pixel ROUTE-AWARE (inchangé) : le tunnel
-                 pre-launch (/pre-launch, ou /bienvenue?offre=prelaunch)
-                 s'initie sur le pixel PRE-LAUNCH ; toutes les autres
-                 pages sur le pixel principal. Le saut du PageView sur
-                 /bienvenue (Task 60) et le verrou autoConfigMatching
-                 s'appliquent au pixel retenu. window._msePx retient
-                 les pixels initialisés — miroir de lib/meta-pixel.ts,
-                 dont assurerPixel y ajoute l'autre tunnel à la
-                 demande. La mise en cache de la décision est
-                 SESSION-scopée (sessionStorage mse_track_ok) : une
-                 seule requête /api/tracking-status par session, jamais
-                 de boucle de rechargement. */
+              /* TASK 129 — EVENT MATCH QUALITY (instruction
+                 propriétaire : alertes « Update Recommended » sur
+                 PageView/ViewContent/Purchase, paramètres Customer
+                 Information trop rares). DEUX ajouts au démarrage :
+                 (a) MATCHING AVANCÉ MANUEL du pixel — les PII que le
+                 visiteur a DÉJÀ soumises dans le formulaire
+                 (mse_inscription) sont passées à fbq init
+                 (em/ph/fn/ln) : chaque événement NAVIGATEUR d'un
+                 visiteur inscrit porte ces identifiants (fbevents.js
+                 les hache lui-même ; Automatic Advanced Matching reste
+                 COUPÉ — Task 60 — aucune extraction automatique, nous
+                 ne partageons QUE ce que le visiteur nous a donné) ;
+                 (b) COPIE SERVEUR du PageView d'ARRIVÉE — le PageView
+                 porte désormais un event_id partagé navigateur/
+                 serveur et part AUSSI en CAPI (même déduplication que
+                 Lead/InitiateCheckout/Purchase) avec les PII de la
+                 fiche + external_id → l'EMQ du PageView se mesure sur
+                 une copie serveur riche au lieu d'un événement
+                 navigateur presque vide. IP exclue (Task 127) : ni
+                 init, ni PageView, ni copie serveur. */
               "(function(){var M='" +
               META_PIXEL_ID +
               "',P='" +
               META_PIXEL_ID_PRELAUNCH +
-              "';function demarrer(){if(window._mseFb)return;window._mseFb=1;var t=document.createElement('script');t.async=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';var s=document.getElementsByTagName('script')[0];if(s&&s.parentNode){s.parentNode.insertBefore(t,s);}else{document.head.appendChild(t);}var p=location.pathname;var pre=p.indexOf('/pre-launch')===0||(p.indexOf('/bienvenue')===0&&new URLSearchParams(location.search).get('offre')==='prelaunch');var id=pre?P:M;fbq('init',id);fbq('set','autoConfigMatching','false',id);(window._msePx=window._msePx||{})[id]=1;if(p.indexOf('/bienvenue')!==0){fbq('trackSingle',id,'PageView');}}var cache=null;try{cache=sessionStorage.getItem('mse_track_ok');}catch(e){}window._mseTrackingReady=new Promise(function(res){if(cache==='1'){res(true);return;}if(cache==='0'){res(false);return;}fetch('/api/tracking-status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){var ok=!(j&&j.allowed===false);try{sessionStorage.setItem('mse_track_ok',ok?'1':'0');}catch(e){}res(ok);if(ok)demarrer();}).catch(function(){res(true);demarrer();});});if(cache==='1'){demarrer();}})();",
+              "';function demarrer(){if(window._mseFb)return;window._mseFb=1;var t=document.createElement('script');t.async=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';var s=document.getElementsByTagName('script')[0];if(s&&s.parentNode){s.parentNode.insertBefore(t,s);}else{document.head.appendChild(t);}var p=location.pathname;var pre=p.indexOf('/pre-launch')===0||(p.indexOf('/bienvenue')===0&&new URLSearchParams(location.search).get('offre')==='prelaunch');var id=pre?P:M;var ud={};try{var d=JSON.parse(localStorage.getItem('mse_inscription')||'{}');if(typeof d.email==='string'&&d.email.trim())ud.em=d.email.trim().toLowerCase();if(typeof d.whatsapp==='string'&&d.whatsapp.trim())ud.ph=String(d.whatsapp).replace(/[^0-9]/g,'');if(typeof d.nom==='string'&&d.nom.trim()){var w=d.nom.trim().split(/\\s+/);ud.fn=w[0].toLowerCase();if(w.length>1)ud.ln=w.slice(1).join(' ').toLowerCase();}}catch(e){}if(Object.keys(ud).length>0){fbq('init',id,ud);}else{fbq('init',id);}fbq('set','autoConfigMatching','false',id);(window._msePx=window._msePx||{})[id]=1;if(p.indexOf('/bienvenue')!==0){var vid=null;try{vid=localStorage.getItem('mse_vid');if(!vid||vid.length<8){vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,12));localStorage.setItem('mse_vid',vid);}}catch(e){}var eid='pv.'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10)));fbq('trackSingle',id,'PageView',{},{eventID:eid});try{fetch('/api/meta-conversions',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({eventName:'PageView',eventId:eid,pixelId:id,eventSourceUrl:location.href,userData:{email:ud.em,phoneE164:ud.ph,firstName:ud.fn,lastName:ud.ln,externalId:vid}})}).catch(function(){});}catch(e){}}}var cache=null;try{cache=sessionStorage.getItem('mse_track_ok');}catch(e){}window._mseTrackingReady=new Promise(function(res){if(cache==='1'){res(true);return;}if(cache==='0'){res(false);return;}fetch('/api/tracking-status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){var ok=!(j&&j.allowed===false);try{sessionStorage.setItem('mse_track_ok',ok?'1':'0');}catch(e){}res(ok);if(ok)demarrer();}).catch(function(){res(true);demarrer();});});if(cache==='1'){demarrer();}})();",
           }}
         />
         {/* Repli <noscript> officiel du pixel (visiteurs sans

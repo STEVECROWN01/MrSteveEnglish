@@ -92,21 +92,34 @@ export async function POST(request: Request) {
      ne transmet à buildUserData qu'une CHAÎNE courte (UUID de 36
      caractères, bornée à 128 — toute valeur non chaîne ou trop
      longue est rejetée silencieusement) ; le hachage SHA-256 en
-     external_id a lieu côté serveur, comme pour em/ph. */
+     external_id a lieu côté serveur, comme pour em/ph.
+     TASK 129 — même discipline pour les nouveaux paramètres Customer
+     Information (prénom, nom, ville, code pays) : chaînes courtes
+     (≤ 128) validées AVANT relais — elles sont hachées côté serveur
+     (fn/ln/ct/co) et n'apparaissent JAMAIS en clair côté Graph API. */
   const udBrut =
     body.userData && typeof body.userData === "object"
       ? (body.userData as {
           email?: string;
           phoneE164?: string;
+          firstName?: string;
+          lastName?: string;
+          city?: string;
+          country?: string;
           externalId?: string;
           fbp?: string;
           fbc?: string;
         })
       : undefined;
-  const externalIdValide =
-    udBrut && typeof udBrut.externalId === "string" && udBrut.externalId.length <= 128
-      ? udBrut.externalId.trim()
+  const champCourt = (v: unknown): string | undefined =>
+    typeof v === "string" && v.trim().length > 0 && v.length <= 128
+      ? v.trim()
       : undefined;
+  const externalIdValide = champCourt(udBrut?.externalId);
+  const firstNameValide = champCourt(udBrut?.firstName);
+  const lastNameValide = champCourt(udBrut?.lastName);
+  const cityValide = champCourt(udBrut?.city);
+  const countryValide = champCourt(udBrut?.country);
 
   // TASK 90 — pixel du tunnel : liste blanche stricte des DEUX
   // pixels du site (absent → pixel principal, rétro-compatible) —
@@ -140,7 +153,17 @@ export async function POST(request: Request) {
         : undefined,
     userData:
       udBrut || externalIdValide
-        ? { ...udBrut, externalId: externalIdValide }
+        ? {
+            ...udBrut,
+            /* TASK 129 — paramètres validés (court + non vide) ; une
+               valeur trop longue ou non chaîne est remplacée par
+               undefined : jamais de clé parasite vers Meta. */
+            firstName: firstNameValide,
+            lastName: lastNameValide,
+            city: cityValide,
+            country: countryValide,
+            externalId: externalIdValide,
+          }
         : undefined,
     requestHeaders: request.headers,
   });

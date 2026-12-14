@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { trackPixel } from "@/lib/meta-pixel";
+import { pixelEventId, trackPixelWithCAPI } from "@/lib/meta-pixel";
 
 /**
  * TASK 59 — META PIXEL : PageView sur NAVIGATION INTERNE.
@@ -17,8 +17,8 @@ import { trackPixel } from "@/lib/meta-pixel";
  * Ce composant (rendu dans le layout racine, aucune sortie visuelle)
  * déclenche un PageView à chaque changement de chemin. Le PREMIER
  * rendu est ignoré : le PageView de l'arrivée sur le site est déjà
- * couvert par le fbq('track','PageView') du code de base (sinon il
- * serait compté deux fois).
+ * couvert par le code de base du layout (sinon il serait compté deux
+ * fois).
  *
  * TASK 60 (instruction propriétaire) : la page /bienvenue (retour du
  * paiement réussi) n'émet AUCUN PageView — ni au chargement (le code
@@ -30,7 +30,17 @@ import { trackPixel } from "@/lib/meta-pixel";
  * initialise ce pixel à la demande si besoin — une navigation interne
  * entre les deux tunnels ne peut JAMAIS envoyer un PageView sur le
  * mauvais pixel.
- */
+ *
+ * TASK 129 — EVENT MATCH QUALITY : le PageView de NAVIGATION part
+ * désormais AUSSI en COPIE SERVEUR (trackPixelWithCAPI) avec le MÊME
+ * event_id que la copie navigateur → déduplication automatique,
+ * comme Lead/InitiateCheckout/Purchase. La bibliothèque attache
+ * d'elle-même les PII de la fiche d'inscription (email, téléphone,
+ * prénom, nom, ville, pays) quand le visiteur s'est déjà inscrit, et
+ * l'external_id TOUJOURS → la copie serveur du PageView est riche,
+ * l'Event Match Quality de l'événement « Page View » cesse d'être
+ * un événement quasi vide côté serveur (alerte « Update
+ * Recommended » Events Manager visée par cette correction). */
 export function MetaPixelPageView() {
   const pathname = usePathname();
   const firstRender = useRef(true);
@@ -41,7 +51,9 @@ export function MetaPixelPageView() {
       return;
     }
     if (pathname?.startsWith("/bienvenue")) return; // Task 60
-    trackPixel("PageView");
+    void trackPixelWithCAPI("PageView", undefined, {
+      eventId: pixelEventId("pv"),
+    });
   }, [pathname]);
 
   return null;
