@@ -158,6 +158,5 @@ export function usePageEffects() {
     }
     pageMountCount += 1;
     // Exécuté par montage de page (navigation douce incluse).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 }

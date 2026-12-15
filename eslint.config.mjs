@@ -19,6 +19,20 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     // React rules
     "react-hooks/exhaustive-deps": "off",
     "react-hooks/purity": "off",
+    /* TASK 132 (outils flottants — eslint-config-next@16/eslint 10
+       juge des motifs INTENTIONNELS du projet) :
+       - set-state-in-effect : les observateurs IntersectionObserver
+         PERSISTANTS (lib/motion.ts, Task 77 — révélation rejouable)
+         et les mesures au montage (hauteur 3D Task 126, champs
+         pays/ville, bandeaux de focale) posent l'état dans l'effet
+         puis ne vivent qu'en callbacks asynchrones — réécrire ce
+         socle d'animation pour un avis de style = risque majeur de
+         régression sans gain runtime ;
+       - immutability : les scènes three.js/R3F écrivent DANS les
+         objets du moteur (scene.environment, refs de montage R3F) —
+         c'est l'API même du moteur 3D, pas une mutation d'état React. */
+    "react-hooks/set-state-in-effect": "off",
+    "react-hooks/immutability": "off",
     "react/no-unescaped-entities": "off",
     "react/display-name": "off",
     "react/prop-types": "off",

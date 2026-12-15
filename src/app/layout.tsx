@@ -222,6 +222,36 @@ export default function RootLayout({
               "(function(){try{var sp=new URLSearchParams(location.search);var o={};['source','medium','campaign','content','term'].forEach(function(k){var v=sp.get('utm_'+k);if(v)o[k]=v.slice(0,150);});if(Object.keys(o).length){localStorage.setItem('mse_utm',JSON.stringify(o));}}catch(e){}})();",
           }}
         />
+        {/* TASK 132 — PROTECTION DES IMAGES (instruction propriétaire :
+            « on fait un clic droit sur l'image, on est capable de
+            télécharger l'image ou de le copier… sur mobile, un appui
+            long… Je veux que tu prennes cette disposition pour notre
+            site, que ce ne soit pas possible… toutes les images du
+            site, de toutes les pages »). Script GLOBAL en PHASE DE
+            CAPTURE, exécuté avant le premier rendu sur CHAQUE page :
+            TOUT menu contextuel (clic droit desktop, appui long
+            Android/Chrome → événement contextmenu) visant une <img>,
+            une <picture> ou un <canvas> (scènes 3D) est ANNULÉ
+            (preventDefault) — les options « Enregistrer l'image
+            sous… / Copier l'image / Ouvrir l'image dans un onglet »
+            n'apparaissent jamais. Le glisser-déposer d'une image
+            (dragstart — vers le bureau, un dossier, la barre
+            d'adresse) est annulé de même. SEULES les images sont
+            verrouillées : clic droit libre sur le texte et le fond,
+            clics gauches et interactions (carrousels, 3D, pile
+            d'avatars cliquables du hero) 100 % intacts. Complément
+            CSS dans globals.css (-webkit-touch-callout: none — coupe
+            la fiche d'appui long iOS Safari). NB honnête : un
+            visiteur expert (outils de développement, cache réseau)
+            peut toujours extraire un fichier public — aucune
+            technologie web ne peut l'empêcher ; les vecteurs NORMAUX
+            demandés (clic droit, appui long, glisser) sont fermés. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){function p(t){return !!t&&(t.tagName==='IMG'||t.tagName==='CANVAS'||(t.tagName==='PICTURE'&&!!t.querySelector('img')));}document.addEventListener('contextmenu',function(e){if(p(e.target))e.preventDefault();},true);document.addEventListener('dragstart',function(e){if(p(e.target))e.preventDefault();},true);})();",
+          }}
+        />
         {/* TASK 88 — META CLICK ID (fbc) — recommandation Events Manager
             (instruction propriétaire 2026-10-22) : « Add fbc to
             ViewContent events » pour améliorer la qualité de

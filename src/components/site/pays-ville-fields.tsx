@@ -59,7 +59,6 @@ function Flag({ code, alt }: { code: string; alt: string }) {
   return (
     /* Drapeaux distaux (flagcdn, ~100-800 o) : <img> simple, pas de
        next/image — aucune optimisation nécessaire, chargement paresseux. */
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={flagUrl(code)}
       srcSet={`${flagUrl(code, 80)} 2x`}

@@ -36,7 +36,12 @@ import variants from "@/lib/image-variants.json";
  */
 
 type Entry = { natural: [number, number]; variants: number[]; avif?: number[] };
-const MANIFEST = variants as Record<string, Entry>;
+/* TASK 132 (nettoyage typage) : le manifeste JSON infère « natural:
+   number[] » — la conversion directe vers le tuple [number, number]
+   est rejetée par TS (TS2352, erreur baseline). Le double cast
+   documenté est SÛR : le fichier est généré par scripts/
+   gen_responsive.js, toujours « [largeur, hauteur] ». */
+const MANIFEST = variants as unknown as Record<string, Entry>;
 
 /* Variante pré-générée « nom-<largeur>.<format> » : le nom de variante
    remplace l'extension d'origine. */

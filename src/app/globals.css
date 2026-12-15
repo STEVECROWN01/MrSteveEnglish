@@ -121,6 +121,29 @@
     background: var(--blue-deep);
     color: #ffffff;
   }
+  /* TASK 132 — PROTECTION DES IMAGES (instruction propriétaire : «
+     je veux que tu parcours toutes les images du site, de toutes les
+     pages et t'assurer qu'aucune image ne soit copiable ou
+     téléchargeable par un appui long ou par un clic droit »).
+     Volet CSS du verrou (le volet JS vit dans layout.tsx) :
+     - -webkit-touch-callout: none — coupe la fiche « Enregistrer
+       l'image / Copier » que l'appui long déclenche sur iOS
+       (iPhone/iPad, navigateurs WebKit) ;
+     - -webkit-user-drag: none — coupe le glisser-déposer natif
+       d'une image vers le bureau / un dossier (Safari/Chrome) ;
+     - user-select: none — une image ne peut pas rejoindre une
+       sélection copiée.
+     Sélecteur volontairement large (toutes les <img> et tous les
+     <canvas> des scènes 3D, toutes les pages d'un coup) — les
+     clics et les interactions restent libres (c'est du COMPORTEMENT
+     natif du navigateur qui est coupé, pas des événements). */
+  img,
+  canvas {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
 }
 
 @layer components {
@@ -153,13 +176,6 @@
     .t-body {
       line-height: 1.55;
     }
-  }
-  .t-quote {
-    font-family: var(--font-fraunces), Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem); /* 19 → 24px */
-    line-height: 1.35;
   }
   .t-stat {
     font-family: var(--font-public-sans), system-ui, sans-serif;
@@ -279,25 +295,6 @@
   .btn-secondary:active {
     transform: translateY(0);
   }
-  /* Inversion au survol (instruction propriétaire) : le bouton devient
-     un bloc noir plein #000000 — texte blanc pour la lisibilité.
-     Classe opt-in : n'affecte que les instances décorées (accueil,
-     section objection). Les autres boutons secondaires du site
-     conservent le survol discret rgba(0,0,0,0.05). */
-  .btn-invert-hover {
-    transition:
-      transform 180ms var(--ease-std),
-      background-color 180ms var(--ease-std),
-      border-color 180ms var(--ease-std),
-      color 180ms var(--ease-std),
-      box-shadow 180ms var(--ease-std);
-  }
-  .btn-invert-hover:hover {
-    background: #000000;
-    border-color: #000000;
-    color: #ffffff;
-  }
-
   /* Variante sombre du lien secondaire (fonds noirs — CTA final) :
      bordure et texte blancs, survol renforcé. Évite de lutter contre
      les couleurs de .btn-secondary avec des utilitaires. */
@@ -314,13 +311,6 @@
     border-color: #ffffff;
     color: #000000;
     transform: translateY(-2px);
-  }
-
-  /* — Cartes (DA §7) : radius 12, ombre bleutée, bordure uniquement témoignages — */
-  .card-base {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   }
 
   /* — Carte verre transparent (Task 27 : section Pour qui ?) —
@@ -373,9 +363,6 @@
      .glass-card, texte blanc par défaut. */
   .glass-dark {
     color: #ffffff;
-  }
-  .card-bordered {
-    border: 1px solid var(--grey-border);
   }
   @media (hover: hover) and (min-width: 1024px) {
     .card-hover {
@@ -707,14 +694,6 @@
     opacity: 0;
   }
 
-  /* — Toggle Avant → Après (350ms) — */
-  .ba-text {
-    transition:
-      opacity 350ms var(--ease-std),
-      transform 350ms var(--ease-std),
-      visibility 350ms var(--ease-std);
-  }
-
   /* — Barre CTA sticky mobile — */
   .sticky-cta {
     transform: translateY(110%);
@@ -840,12 +819,6 @@
     line-height: 1.4;
     color: #ffb3b3;
   }
-  /* Choix radio (test de niveau) — état sélectionné */
-  .form-choice:has(input:checked) {
-    border-color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
-  }
-
   /* — Séparateur « lumière circulante » (instruction propriétaire
      Task 28) : sépare le formulaire de contact du footer — une
      lumière blanche bien visible traverse la ligne horizontalement,
@@ -1055,9 +1028,6 @@ body[data-listbox-open] .sticky-cta {
     color: var(--red-button);
   }
   .dark-fade {
-    transition: none;
-  }
-  .ba-text {
     transition: none;
   }
   .sticky-cta {

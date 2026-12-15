@@ -144,6 +144,14 @@ function LogoBadge({
           width={w}
           height={BADGE_HEIGHT}
           aria-hidden="true"
+          /* TASK 132 (légereté) : badges en bas de page (carte tarif +
+             pied) — chargement DIFFÉRÉ à l'approche du scroll au lieu
+             de la priorité eager par défaut des <img> sans attribut :
+             ~80 Ko de logos par jeu ne concurrencent plus le rendu
+             initial (hero, styles, scripts). Fichiers locaux minuscules
+             → apparition instantanée à l'arrivée. */
+          loading="lazy"
+          decoding="async"
           className="block h-full w-full max-w-none object-cover"
         />
       </span>
@@ -157,7 +165,16 @@ function LogoBadge({
       className="inline-flex shrink-0 items-center justify-center rounded-[4px] bg-white px-[3px] py-[2px]"
       style={{ border: "1px solid rgba(0, 0, 0, 0.12)" }}
     >
-      <img src={src} alt="" width={w} height={LOGO_HEIGHT} aria-hidden="true" />
+      <img
+        src={src}
+        alt=""
+        width={w}
+        height={LOGO_HEIGHT}
+        aria-hidden="true"
+        /* TASK 132 (légereté) — cf. mode fill ci-dessus. */
+        loading="lazy"
+        decoding="async"
+      />
     </span>
   );
 }

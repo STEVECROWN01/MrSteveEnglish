@@ -1,6 +1,11 @@
 "use client";
 
-import { type CSSProperties, type ElementType, type ReactNode } from "react";
+import {
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useInView } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -67,8 +72,18 @@ export function Reveal({
       ? { transitionDelay: `${delay}ms` }
       : undefined;
 
-  /* Élément polymorphe :ElementType accepte un RefObject<HTMLElement>. */
-  const Component = Tag as ElementType;
+  /* Élément polymorphe (TASK 132 — nettoyage typage) : le typage
+     générique « ElementType » du JSX faisait tomber les props en
+     « never » (erreurs TS2745/TS2322 baseline). On type désormais le
+     CONTRAT RÉEL partagé par toutes les balises acceptées via « as »
+     (ref/className/style/children existent sur chacune) — le runtime
+     reste la balise demandée (section, p, h2, li…). */
+  const Component = Tag as unknown as (props: {
+    ref?: Ref<HTMLElement>;
+    className?: string;
+    style?: CSSProperties;
+    children?: ReactNode;
+  }) => ReactElement;
 
   return (
     <Component
