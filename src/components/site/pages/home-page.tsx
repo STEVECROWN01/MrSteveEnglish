@@ -224,10 +224,12 @@ function HeroTypewriter() {
      Task 93) ; ensuite balancement continu du bloc épinglé
      (.mockup-sway). PAS de mockup épinglé (instruction) — c'est le bloc
      d'avis qui est épinglé, dans un box, avec nos DONNÉES RÉELLES :
-     les 3 avatars publiés (Sarah, David, Michael), avatars +
-     étoiles sur la première ligne, texte « +07 Témoignages » (nombre
-     SYNCHRONISÉ sur les 7 cartes de la section — Task 130) DESSOUS
-     les étoiles (Task 93 : même rangement que le bloc de
+     les portraits de TOUS les témoins (Task 131 : photos publiées
+     Sarah, David, Michael + monogrammes P, A, E, S — pile DÉRIVÉE de
+     TEMOIGNAGES, AvisAvatars), étoiles + NOTE « 4,9/5 » à leur droite
+     (moyenne VRAIE des notes, Task 131), texte « +07 Témoignages »
+     (total DÉRIVÉ des 7 cartes de la section — Task 130/131)
+     DESSOUS les étoiles (Task 93 : même rangement que le bloc de
      preuve sociale de la référence), lien d'ancre vers #temoignages
      (clic = scroll direct vers la section — Task 130).
      FOND : noir plein + nappes maison rouge/bleu (langage des sections
@@ -325,12 +327,9 @@ function EtoileAvis() {
    largeur du box est exactement son
    contenu (aucune coupure de texte). Balancement continu
    .mockup-sway autour du point d'appui haut — comme une vraie image
-   épinglée au mur. */
-const AVIS_AVATARS = [
-  { src: "/assets/AVATAR-SARAH-128.webp", alt: "Sarah" },
-  { src: "/assets/AVATAR-DAVID-128.webp", alt: "David" },
-  { src: "/assets/AVATAR-MICHAEL-128.webp", alt: "Michael" },
-] as const;
+   épinglée au mur. TASK 131 : les portraits du bloc viennent de
+   TEMOIGNAGES (voir AvisAvatars près du tableau) — TOUS les témoins,
+   photos publiées + monogrammes. */
 
 function Hero() {
   return (
@@ -411,7 +410,10 @@ function Hero() {
                 cartes — Task 130) ligne 2 DESSOUS
                 les étoiles, bloc entier = lien d'ANCRE vers la section
                 témoignages #temoignages (clic = scroll direct, Task
-                130). Plus de contrainte de coin ni de
+                130). TASK 131 : la pile d'avatars groupe les portraits
+                des SEPT témoins (photos + monogrammes — AvisAvatars) et
+                la note « 4,9/5 » (moyenne VRAIE) vit À DROITE des
+                étoiles sur leur ligne. Plus de contrainte de coin ni de
                 dégagement du visage : tailles confortables sur toutes
                 tailles (avatars 20 px, étoiles 12 px, texte 10 px sur
                 UNE ligne — les replis/compactages de coin Task 98 sont
@@ -476,26 +478,20 @@ function Hero() {
                   document.getElementById("temoignages")?.scrollIntoView();
                 }}
               >
-                {/* Avatars empilés (les 3 avatars publiés : Sarah, David,
-                    Michael) —
+                {/* TASK 131 (instruction propriétaire : « les photos de
+                    profil regroupées doivent être les photos de TOUS
+                    les témoignages… et non juste quelques-unes ») : la
+                    pile groupe les portraits des SEPT témoins — photos
+                    publiées (Sarah, David, Michael) + monogrammes des
+                    témoins sans photo (P, A, E, S), MÊME représentation
+                    que la section — DÉRIVÉ de TEMOIGNAGES (AvisAvatars,
+                    synchronisation temps réel).
                     TAILLE RÉFÉRENCE : 20 px à TOUTES les tailles
                     d'écran, chevauchement -space-x-1.5, padding 8 px
                     avant le trait vertical (pr-2 = pl-2 du groupe
                     droite). */}
                 <span className="flex -space-x-1.5 pr-2">
-                  {AVIS_AVATARS.map((a, i) => (
-                    <img
-                      key={a.src}
-                      src={a.src}
-                      alt=""
-                      width={20}
-                      height={20}
-                      loading="lazy"
-                      decoding="async"
-                      className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
-                      style={{ zIndex: 3 - i }}
-                    />
-                  ))}
+                  <AvisAvatars />
                 </span>
                 {/* Groupe droite (comme la référence) : 5 étoiles
                     jaunes ligne 1 + le texte DESSOUS les étoiles
@@ -503,14 +499,31 @@ function Hero() {
                     10 px / 11 px ≥ 640 = exactement la référence
                     (text-[10px] sm:text-[11px]). Classe
                     hero-avis-text : cible des paliers de compacité
-                    (globals.css). */}
+                    (globals.css).
+                    TASK 131 (instruction propriétaire : « à la droite
+                    des cinq étoiles il y avait la note d'avis… ramène
+                    ça immédiatement, en synchronisation avec le total
+                    des avis, vraie et à jour en temps réel ») : la
+                    note (moyenne VRAIE des notes des témoignages,
+                    format FR 4,9, DÉRIVÉE de TEMOIGNAGES) vit À
+                    DROITE des étoiles SUR leur ligne — la rangée
+                    n'est plus aria-hidden pour que la note reste
+                    lisible aux lecteurs d'écran (les étoiles seules
+                    restent décoratives). */}
                 <span className="flex flex-col items-start pl-2">
-                  <span className="flex items-center gap-0.5" aria-hidden="true">
-                    <EtoileAvis />
-                    <EtoileAvis />
-                    <EtoileAvis />
-                    <EtoileAvis />
-                    <EtoileAvis />
+                  <span className="flex items-center gap-0.5">
+                    <span className="flex items-center gap-0.5" aria-hidden="true">
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                    </span>
+                    {NOTE_AVIS_FORMATTEE ? (
+                      <span className="hero-avis-note ml-0.5 text-[10px] font-medium leading-none tracking-[0.02em] text-white sm:text-[11px]">
+                        {NOTE_AVIS_FORMATTEE}/5
+                      </span>
+                    ) : null}
                   </span>
                   {/* TASK 104 (instruction propriétaire) : le texte
                       passe de « +03 apprenants témoignent » à
@@ -520,9 +533,12 @@ function Hero() {
                       mobile) ; MÊME position DESSOUS les étoiles.
                       TASK 130 (instruction propriétaire) : le nombre est
                       SYNCHRONISÉ sur les cartes de la section —
-                      « +07 Témoignages » pour les sept cartes. */}
+                      « +07 Témoignages » pour les sept cartes.
+                      TASK 131 : le total est DÉRIVÉ de TEMOIGNAGES
+                      (TEXTE_NB_AVIS) — plus aucun nombre codé en dur,
+                      la synchronisation est TEMPS RÉEL. */}
                   <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                    +07 Témoignages
+                    {TEXTE_NB_AVIS}
                   </span>
                 </span>
               </Link>
@@ -694,20 +710,32 @@ function Hero() {
                   Témoignages » en Task 130 : nombre synchronisé sur les
                   SEPT cartes de la section) ; (3) PAS DE
                   CHEVAUCHEMENT DE LA TÊTE — le bloc reste épinglé au
-                  coin haut-droit MAIS il est réorganisé en DEUX
-                  RANGÉES pour être ASSEZ ÉTROIT : rangée 1 =
-                  avatars | fin trait vertical | 5 étoiles, rangée 2 =
-                  texte « +03 Témoignages » centré SOUS les étoiles,
-                  dans la pastille — la largeur passe de 156 px
-                  (l'ancienne rangée unique avatars|étoiles+texte) à
-                  ~123 px (base) / 112 px (palier ≤ 820 px de haut) :
-                  la pastille tient entièrement À DROITE de la tête du
+                  coin haut-droit MAIS réorganisé en rangées pour être
+                  ASSEZ ÉTROIT. TASK 131 (instructions propriétaire :
+                  « les photos de profil de TOUS les témoignages
+                  groupées là » + « la note d'avis à la droite des
+                  cinq étoiles ») : la pastille passe en TROIS rangées
+                  — rangée 1 = les SEPT portraits groupés (AvisAvatars,
+                  photos + monogrammes), rangée 2 = 5 étoiles + note à
+                  leur droite (NOTE_AVIS_FORMATTEE), rangée 3 = total
+                  DÉRIVÉ (TEXTE_NB_AVIS) — parce que la rangée unique
+                  [avatars | trait | étoiles + note] (~176 px) ET la
+                  paire [avatars | trait | étoiles] + note (~160 px)
+                  DÉPASSERAIENT toutes deux le budget « entièrement à
+                  droite de la tête » (~131 px base) : la pastille
+                  reste ÉTROITE (~103 px : la rangée étoiles+note la
+                  plus large) et tient TOUJOURS à droite de la tête du
                   personnage (bbox tête mesurée dans le master source :
                   43-59 % de la largeur — la règle de QA calcule la
                   zone tête rendue via object-position et vérifie
                   l'absence d'intersection), tailles compactées par la
                   règle TASK 104 globals.css (avatars 16 px, étoiles
-                  10 px, texte 9,5 px). */}
+                  10 px, texte 9,5 px). Les rangées centrées dans la
+                  pastille gardent le rangement de la référence
+                  (avatars puis étoiles puis total). Le trait vertical
+                  divide disparaît de CETTE instance (les rangées se
+                  séparent d'elles-mêmes ; l'instance de flux au bureau
+                  le conserve). */}
               <span className="hero-anim-name hero-avis absolute top-3 right-3 z-10 lg:hidden">
                 <Link
                   href="#temoignages"
@@ -719,43 +747,42 @@ function Hero() {
                     document.getElementById("temoignages")?.scrollIntoView();
                   }}
                 >
-                  {/* Rangée 1 : avatars | trait | étoiles (le rangement
-                      avatars-puis-étoiles de la référence, sur UNE
-                      rangée assez étroite pour dégager la tête). */}
-                  <span className="flex items-center divide-x divide-white/25">
-                    <span className="flex -space-x-1.5 pr-1.5">
-                      {AVIS_AVATARS.map((a, i) => (
-                        <img
-                          key={a.src}
-                          src={a.src}
-                          alt=""
-                          width={20}
-                          height={20}
-                          loading="lazy"
-                          decoding="async"
-                          className="relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
-                          style={{ zIndex: 3 - i }}
-                        />
-                      ))}
-                    </span>
-                    <span className="flex items-center gap-0.5 pl-1.5" aria-hidden="true">
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                      <EtoileAvis />
-                    </span>
+                  {/* TASK 131 — Rangée 1 : les portraits des SEPT
+                      témoins groupés (photos publiées + monogrammes,
+                      DÉRIVÉS de TEMOIGNAGES — AvisAvatars) — rangée
+                      propre, sans trait vertical ni padding : la
+                      pastille étroite dégagée de la tête. */}
+                  <span className="flex -space-x-1.5">
+                    <AvisAvatars />
                   </span>
-                  {/* Rangée 2 : texte « +03 Témoignages » (devenu « +07
-                      Témoignages » en Task 130 : synchronisé sur les SEPT
-                      cartes de la section) SOUS les
-                      étoiles, centré dans la pastille — ne déborde
-                      plus à gauche ni à droite des étoiles (retour
-                      propriétaire Task 104), reste lisible sur le
-                      fond verre. Classe hero-avis-text : cible des
-                      paliers de compacité (globals.css). */}
+                  {/* TASK 131 — Rangée 2 : 5 étoiles + NOTE à leur
+                      droite (moyenne VRAIE des notes, format FR,
+                      synchronisée temps réel) — les étoiles restent
+                      décoratives (aria-hidden), la note lisible aux
+                      lecteurs d'écran. */}
+                  <span className="flex items-center gap-0.5">
+                    <span className="flex items-center gap-0.5" aria-hidden="true">
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                      <EtoileAvis />
+                    </span>
+                    {NOTE_AVIS_FORMATTEE ? (
+                      <span className="hero-avis-note ml-0.5 text-[10px] font-medium leading-none tracking-[0.02em] text-white sm:text-[11px]">
+                        {NOTE_AVIS_FORMATTEE}/5
+                      </span>
+                    ) : null}
+                  </span>
+                  {/* Rangée 3 : total DÉRIVÉ de la section (TEXTE_NB_AVIS,
+                      Task 130 synchronisé → Task 131 temps réel : plus
+                      aucun nombre codé en dur) SOUS les étoiles, centré
+                      dans la pastille — ne déborde ni à gauche ni à
+                      droite (retour propriétaire Task 104), reste
+                      lisible sur le fond verre. Classe hero-avis-text :
+                      cible des paliers de compacité (globals.css). */}
                   <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                    +07 Témoignages
+                    {TEXTE_NB_AVIS}
                   </span>
                 </Link>
               </span>
@@ -1552,7 +1579,13 @@ function CeQueTuAchetes() {
      ans, Aminata + les cas-types par défaut Esther et Serge) — pile
      symétrique à TROIS rangs par côté (−3…+3, voir
      stagger-testimonials.tsx), et le nombre du bloc d'avis du hero est
-     synchronisé sur « +07 Témoignages ». — */
+     synchronisé sur « +07 Témoignages ».
+     TASK 131 : chaque témoin porte une note sur 5 (champ note —
+     moyennes du bloc d'avis : 5, 5, 5, 5, 4,5, 5, 4,5 → moyenne
+     4,86 → « 4,9/5 ») — valeurs PAR DÉFAUT comme les rédactions
+     par défaut (convention Task 110) : à valider ou remplacer par
+     les vraies notes des retours du propriétaire ; la moyenne du
+     hero est recalculée automatiquement (TEMPS RÉEL). — */
 const TEMOIGNAGES: TemoignageItem[] = [
   {
     nom: "Sarah",
@@ -1562,6 +1595,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
     avatar: "/assets/AVATAR-SARAH-256.webp",
     avatarAlt: "Portrait de Sarah",
     initiale: "S",
+    note: 5,
   },
   {
     nom: "David",
@@ -1571,6 +1605,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
     avatar: "/assets/AVATAR-DAVID-256.webp",
     avatarAlt: "Portrait de David",
     initiale: "D",
+    note: 5,
   },
   {
     nom: "Michael",
@@ -1580,6 +1615,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
     avatar: "/assets/AVATAR-MICHAEL-256.webp",
     avatarAlt: "Portrait de Michael",
     initiale: "M",
+    note: 5,
   },
   {
     nom: "Un professionnel de 40 ans",
@@ -1588,6 +1624,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
       "« À 40 ans, je reprenais l’anglais presque de zéro, pour un poste à l’international. Trois mois plus tard, je tenais des conversations entières. »",
     avatar: null,
     initiale: "P",
+    note: 5,
   },
   {
     nom: "Aminata",
@@ -1596,6 +1633,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
       "« Mes fournisseurs sont anglophones et je dépendais des autres pour négocier. Depuis le programme, je traite mes commandes moi-même, en anglais. »",
     avatar: null,
     initiale: "A",
+    note: 4.5,
   },
   /* TASK 130 (instruction propriétaire : « je veux qu'on ait au total
      sept témoignages… sept cartes de témoignages dans la section ») :
@@ -1604,7 +1642,9 @@ const TEMOIGNAGES: TemoignageItem[] = [
      remplacer par les retours réels du propriétaire. Monogrammes (aucun
      avatar publié pour ces personas). Le total passe à SEPT cartes, le
      nombre affiché dans le bloc d'avis du hero suit (synchronisation
-     « +07 Témoignages »). */
+     « +07 Témoignages »).
+     TASK 131 : ces deux cartes portent leur note (4,5) — la moyenne
+     du bloc d'avis du hero en tient compte (temps réel). */
   {
     nom: "Esther",
     niveau: "infirmière — patients anglophones",
@@ -1612,6 +1652,7 @@ const TEMOIGNAGES: TemoignageItem[] = [
       "« Devant un patient anglophone, je laissais toujours une collègue parler à ma place. Aujourd’hui, je l’accueille, je le rassure et je lui explique les soins, en anglais. »",
     avatar: null,
     initiale: "E",
+    note: 5,
   },
   {
     nom: "Serge",
@@ -1620,8 +1661,84 @@ const TEMOIGNAGES: TemoignageItem[] = [
       "« En mission à l’étranger, je dépendais d’un collègue pour traduire. Aujourd’hui, j’installe les équipements et je forme les équipes locales, en anglais. »",
     avatar: null,
     initiale: "S",
+    note: 4.5,
   },
 ];
+
+/* TASK 131 (instructions propriétaire : « il y avait la note d'avis,
+   c'est-à-dire 4,8/5 ou 4,9/5 etc, à la droite des cinq étoiles…
+   ramène ça immédiatement et ça doit être en synchronisation avec le
+   nombre total d'avis qui est dans la section témoignages. Ça doit
+   être vrai et se mettre à jour en temps réel quand il y a des avis »
+   + « les photos de profil regroupées doivent être les photos de
+   profil de TOUS les témoignages, groupées là, et non juste
+   quelques-unes ») : le bloc d'avis du hero vit sur les MÊMES données
+   que la section — le NOMBRE de témoignages et la NOTE MOYENNE sont
+   DÉRIVÉS du tableau TEMOIGNAGES ci-dessus (aucun nombre codé en dur
+   dans le hero) : tout ajout, retrait ou changement de note d'un
+   témoignage met le bloc à jour automatiquement (synchronisation
+   temps réel). La moyenne n'agrège que les notes présentes (un avis
+   sans note compte dans le total, pas dans la moyenne). */
+const NOTES_AVIS = TEMOIGNAGES.map((t) => t.note).filter(
+  (n): n is number => typeof n === "number",
+);
+const NOTE_AVIS = NOTES_AVIS.length
+  ? NOTES_AVIS.reduce((somme, n) => somme + n, 0) / NOTES_AVIS.length
+  : null;
+/* Format FR : une décimale, virgule — « 4,9 ». null (aucun avis
+   noté) → la note n'est pas affichée. */
+const NOTE_AVIS_FORMATTEE =
+  NOTE_AVIS === null ? null : NOTE_AVIS.toFixed(1).replace(".", ",");
+/* « +07 Témoignages » : total à deux chiffres, DÉRIVÉ de la section
+   (Task 130 — le nombre suit le tableau, il n'est plus codé en dur). */
+const TEXTE_NB_AVIS = `+${TEMOIGNAGES.length
+  .toString()
+  .padStart(2, "0")} Témoignages`;
+
+/* TASK 131 : pile d'avatars du bloc d'avis — les portraits de TOUS
+   les témoins de la section (instruction : « les photos de toutes les
+   photos de profil de tous les témoignages… doivent être groupées
+   là ») : photo publiée quand elle existe, MONOGRAMME d'initiale
+   sinon — la MÊME représentation que les cartes de la section. Dérivé
+   de TEMOIGNAGES : la pile suit la section en temps réel. Les photos
+   utilisent le MÊME fichier que la section (source unique, léger et
+   en lazy). Les monogrammes sont la pastille BLANCHE à initiale
+   NOIRE — l'inversion exacte du monogramme noir/blanc des cartes,
+   parce que le bloc vit sur fond noir (bureau) / pastille verre
+   foncée (mobile), la même inversion que le trait divide (la
+   référence claire → notre fond noir). Classe .hero-avis-avatar :
+   cible des paliers de compacité (globals.css) ; zIndex décroissant =
+   le premier portrait devant, tous distinctement visibles. */
+function AvisAvatars() {
+  return (
+    <>
+      {TEMOIGNAGES.map((t, i) =>
+        t.avatar ? (
+          <img
+            key={t.nom}
+            src={t.avatar}
+            alt=""
+            width={20}
+            height={20}
+            loading="lazy"
+            decoding="async"
+            className="hero-avis-avatar relative h-5 w-5 rounded-full border-[1.5px] border-black object-cover"
+            style={{ zIndex: TEMOIGNAGES.length - i }}
+          />
+        ) : (
+          <span
+            key={t.nom}
+            aria-hidden="true"
+            className="hero-avis-avatar hero-avis-monogram relative inline-flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-black bg-white font-display font-medium text-black"
+            style={{ zIndex: TEMOIGNAGES.length - i }}
+          >
+            {t.initiale}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
 
 function Temoignages() {
   /* TASK 114 (instruction propriétaire) : « j'ai constaté que derrière

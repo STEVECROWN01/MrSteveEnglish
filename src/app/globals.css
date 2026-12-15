@@ -1459,7 +1459,7 @@ a.cta-with-arrow[aria-disabled="true"]:active {
    (hauteur ≤ 480 px). Le bloc reste HORS de tout @layer pour les
    règles conservées. — */
 /* TASK 104 — INSTANCE ÉPINGLÉE (mobile/tablette vertical < lg) : FOND
-   VERRE + RANGEMENT 2-RANGÉES + TÊTE DÉGAGÉE (instructions
+   VERRE + RANGEMENT EN RANGÉES + TÊTE DÉGAGÉE (instructions
    propriétaire : « le bloc d'avis client épinglé sur l'image doit
    avoir un arrière-plan et un fond arrondi — un fond effet verre
    transparent, pour que le texte soit lisible » + « le bloc doit
@@ -1470,27 +1470,47 @@ a.cta-with-arrow[aria-disabled="true"]:active {
    cartes de la section témoignages). La
    pastille verre arrondie vit sur l'instance JSX (rounded-full
    bg-black/75 backdrop-blur-sm px-2 py-1, même recette que le badge
-   nom bas-droit) RÉORGANISÉE en deux rangées : [avatars | trait |
-   5 étoiles] puis texte « +03 Témoignages » (devenu « +07 Témoignages »
-   en Task 130 : synchronisé sur les sept cartes) centré dessous — le
-   texte vit SOUS les étoiles SANS déborder de leur niveau (retour
-   propriétaire) et la pastille est assez ÉTROITE (~123 px) pour
-   rester entièrement à droite de la tête (bbox tête dans le master
-   source : 43-59 % de la largeur). CETTE règle compacte les tailles
+   nom bas-droit). TASK 131 (instructions propriétaire : photos de
+   profil de TOUS les témoignages groupées + note d'avis à la droite
+   des cinq étoiles) : réorganisée en TROIS rangées — [7 portraits
+   groupés] puis [5 étoiles + note « 4,9/5 »] puis total « +07
+   Témoignages » (DÉRIVÉ) centré dessous — la rangée unique
+   [avatars | trait | étoiles + note] serait trop LARGE pour rester
+   à droite de la tête (bbox tête dans le master source : 43-59 % de
+   la largeur) ; la pastille ÉTROITE (~103 px, la rangée
+   étoiles+note la plus large) tient entièrement à droite de la
+   tête. Le texte vit SOUS les étoiles SANS déborder de leur
+   niveau (retour propriétaire). CETTE règle compacte les tailles
    de l'instance épinglée sur TOUS les écrans verticaux : avatars
-   16 px, étoiles 10 px, texte 9,5 px (tailles intégrales
-   20/12/10-11 px de l'instance de flux au bureau, comme la
-   référence qui ne compacte jamais — l'épinglage est Notre design :
-   le propriétaire exige la tête dégagée). :where() donne à la règle
+   16 px, monogrammes 7 px, étoiles 10 px, texte et note 9,5 px
+   (tailles intégrales 20/9/12/10-11 px de l'instance de flux au
+   bureau, comme la référence qui ne compacte jamais — l'épinglage
+   est Notre design : le propriétaire exige la tête dégagée).
+   :where() donne à la règle
    une spécificité INFÉRIEURE aux paliers de compacité ci-dessous
    (convention du bloc : CSS non layeré l'emporte sur les utilitaires
    Tailwind, et les PALIERS l'emportent sur cette règle sur les
    téléphones courts/étroits) ; placée AVANT eux pour le même
    résultat sur le texte (spécificité égale, le dernier gagne). */
+/* TASK 131 — MONOGRAMMES du bloc d'avis (témoins sans photo
+   publiée — même représentation que la section) : initiale noire
+   sur pastille blanche (l'inversion du monogramme des cartes,
+   parce que le bloc vit sur fond noir / pastille verre foncée —
+   même inversion que le trait divide). La taille de police est
+   PROPORTIONNELLE à l'avatar (20 px → 9 px) et suit les paliers
+   ci-dessous (16 px → 7 px, 10 px → 5 px). */
+#hero .hero-avis .hero-avis-monogram {
+  font-size: 9px;
+}
+/* TASK 131 — note « 4,9/5 » à droite des étoiles : même traitement
+   de compacité que le texte du total (9,5 px épinglé, 8,5 px ≤ 340). */
 @media (max-width: 1023.98px) {
-  #hero :where(.hero-avis.hero-anim-name) img {
+  #hero :where(.hero-avis.hero-anim-name) .hero-avis-avatar {
     height: 16px;
     width: 16px;
+  }
+  #hero :where(.hero-avis.hero-anim-name) .hero-avis-monogram {
+    font-size: 7px;
   }
   #hero :where(.hero-avis.hero-anim-name) svg {
     height: 10px;
@@ -1499,24 +1519,32 @@ a.cta-with-arrow[aria-disabled="true"]:active {
   #hero :where(.hero-avis.hero-anim-name) .hero-avis-text {
     font-size: 9.5px;
   }
+  #hero :where(.hero-avis.hero-anim-name) .hero-avis-note {
+    font-size: 9.5px;
+  }
 }
 /* TASK 98 — PALIER ULTRA-COMPACT (≤ 340 px de large, ex. 320×568,
    Galaxy Fold fermé) : le badge d'avis (désormais en flux au-dessus
    du titre — Task 100) se réduit d'un cran DE PLUS (avatars 10 px,
-   étoiles 9 px, texte 8,5 px) pour que le hero reste entièrement
-   visible sur l'écran le plus étroit. AUCUN scale() /
-   transform permanent (leçon netteté Task 95).
+   monogrammes 5 px, étoiles 9 px, texte/note 8,5 px) pour que le hero
+   reste entièrement visible sur l'écran le plus étroit. AUCUN scale()
+   / transform permanent (leçon netteté Task 95).
    TASK 104 — la PASTILLE ÉPINGLÉE (seule visible sur ces largeurs,
    le flux étant caché < lg) resserre en plus son padding horizontal
-   (8 → 6 px) et ses dégagements internes : l'image 16:9 pleine
-   largeur d'un 300 px (écran de couverture Galaxy Fold) laisse ~95 px
-   à droite de la tête — la pastille passe de 100 à ~88 px (mesuré :
-   dégagement ≥ 6 px à 300×640, ~15 px à 320×568). Sélecteur
-   .hero-anim-name = instance épinglée uniquement. */
+   (8 → 6 px). TASK 131 — pastille TROIS rangées (7 portraits /
+   étoiles + note / total) : la plus large des rangées (étoiles 9 px
+   + note 8,5 px ≈ 79 px) fixe la largeur ≈ 91 px avec le padding —
+   l'image 16:9 pleine largeur d'un 300 px (écran de couverture
+   Galaxy Fold) laisse ~95 px à droite de la tête : dégagement
+   préservé (à revérifier par la géométrie object-position de la QA).
+   Sélecteur .hero-anim-name = instance épinglée uniquement. */
 @media (max-width: 340px) {
-  #hero .hero-avis img {
+  #hero .hero-avis .hero-avis-avatar {
     height: 10px;
     width: 10px;
+  }
+  #hero .hero-avis .hero-avis-monogram {
+    font-size: 5px;
   }
   #hero .hero-avis svg {
     height: 9px;
@@ -1525,21 +1553,36 @@ a.cta-with-arrow[aria-disabled="true"]:active {
   #hero .hero-avis-text {
     font-size: 8.5px;
   }
+  #hero .hero-avis .hero-avis-note {
+    font-size: 8.5px;
+  }
   #hero .hero-avis.hero-anim-name .hero-avis-link {
     padding-left: 6px;
     padding-right: 6px;
   }
-  /* Dégagements autour du trait vertical resserrés (6 → 4 px) et
-     chevauchement des avatars renforcé (-6 → -8 px) : la pastille
-     passe à ~88 px — marge mesurée ≥ 6 px à droite de la tête sur
-     l'écran de couverture Galaxy Fold (300×640), ~15 px à 320×568. */
-  #hero .hero-avis.hero-anim-name .hero-avis-link .-space-x-1\.5 {
-    padding-right: 4px;
+  /* TASK 131 — chevauchement des portraits renforcé (-6 → -8 px) :
+     (1) NEUTRALISE d'abord la marge du moteur -space-x-1.5 (Tailwind v4
+     la pose côté END — margin-inline-end: -6px — sur tout enfant sauf
+     le dernier) : sinon elle se SUPERPOSERAIT à notre margin-left
+     (7 avatars → 6 × -6 + 6 × -8 = -84 px de marges sur 70 px de
+     portraits → rangée COLLÉE à 0 px, avatars écrasés à ~2 px —
+     maladie silencieuse du palier Task 104, mesurée et corrigée ici) ;
+     (2) pose le chevauchement renforcé côté START sur tous les
+     portraits sauf le premier — la rangée des 7 portraits tient sur
+     ~22 px. */
+  #hero
+    .hero-avis.hero-anim-name
+    .hero-avis-link
+    .-space-x-1\.5
+    > :not(:last-child) {
+    margin-inline-end: 0;
   }
-  #hero .hero-avis.hero-anim-name .hero-avis-link .pl-1\.5 {
-    padding-left: 4px;
-  }
-  #hero .hero-avis.hero-anim-name .hero-avis-link .-space-x-1\.5 img + img {
+  #hero
+    .hero-avis.hero-anim-name
+    .hero-avis-link
+    .-space-x-1\.5
+    .hero-avis-avatar
+    + .hero-avis-avatar {
     margin-left: -8px;
   }
 }

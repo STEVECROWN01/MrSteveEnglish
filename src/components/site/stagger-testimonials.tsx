@@ -98,6 +98,12 @@ export type TemoignageItem = {
   avatarAlt?: string;
   /** Initiale du monogramme quand aucun avatar n'est publié. */
   initiale: string;
+  /** TASK 131 : note sur 5 donnée par le témoin (ex. 4,5) — nourrit la
+   *  MOYENNE affichée dans le bloc d'avis du hero (moyenne VRAIE des
+   *  avis, mise à jour en temps réel). Optionnelle : un avis sans note
+   *  compte dans le nombre total de témoignages (synchronisé) mais pas
+   *  dans la moyenne. */
+  note?: number;
 };
 
 /** Carte interne : témoin + clé de rotation (régénérée à chaque
