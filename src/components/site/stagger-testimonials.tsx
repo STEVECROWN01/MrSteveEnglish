@@ -65,6 +65,20 @@ import { cn } from "@/lib/utils";
  *  largeur et prend la hauteur de son contenu (rien n'est coupé, mais
  *  elle est alors plus haute que large).
  *
+ * TASK 130 (instruction propriétaire : « je veux qu'on ait au total sept
+ *  témoignages… sept cartes de témoignages dans la section ») : SEPT
+ *  cartes = pile symétrique à TROIS RANGS par côté (positions −3…+3).
+ *  AVANT, poseFor plafonnait au rang 2 : une 7e carte (rang 3) aurait
+ *  pris EXACTEMENT la pose du rang 2 — pile cachée derrière elle,
+ *  invisible. NOUVEAU rang 3 : carte du fond de la pile — plus petite
+ *  (échelle 0,62), plus haute (−38 px), plus inclinée (7°), décalée
+ *  jusqu'à la marge du conteneur ; le rang 2 RECULE vers l'intérieur
+ *  (interpolation entre les positions des rangs 1 et 3) pour que le
+ *  rang 3 dépasse nettement au-delà de lui. À 5 cartes ou moins, le
+ *  rang 2 reste à la marge comme avant : le rendu des piles ≤ 5 cartes
+ *  est INCHANGÉ au pixel (les rangs 0/1/2 et les décalages x1/x2
+ *  conservent leurs formules d'origine).
+ *
  * ADAPTATION des tokens shadcn du composant d'origine vers le design
  * system du site (globals.css) : bg-primary → noir pur (l'accent rouge
  * reste réservé aux CTA), bg-card → blanc, border-border → #e5e5ea.
@@ -120,16 +134,29 @@ function octogoneArrondi(w: number, h: number, cut = 50, r1 = 12, r2 = 8) {
 }
 
 /* TASK 114 : pose d'une carte selon son rang dans la pile (0 = devant,
-   1 = voisine, 2 = fond). Échelle décroissante → les cartes latérales
+   1 = voisine, 2 = fond, 3 = tout au fond — Task 130, 7 cartes).
+   Échelle décroissante → les cartes latérales
    sont plus petites que la carte de devant ; elles remontent et
    s'inclinent légèrement en éventail (le coin extérieur dépasse en
-   haut). x1 / x2 : décalages horizontaux mesurés (voir plus bas). */
-function poseFor(rank: number, side: number, x1: number, x2: number) {
+   haut). x1 / x2 / x3 : décalages horizontaux mesurés (voir plus
+   bas). */
+function poseFor(
+  rank: number,
+  side: number,
+  x1: number,
+  x2: number,
+  x3: number,
+) {
   if (rank === 0) return { x: 0, y: 0, rot: 0, scale: 1, z: 10 };
   if (rank === 1) {
     return { x: side * x1, y: -14, rot: side * -2.5, scale: 0.86, z: 5 };
   }
-  return { x: side * x2, y: -26, rot: side * -5, scale: 0.74, z: 2 };
+  if (rank === 2) {
+    return { x: side * x2, y: -26, rot: side * -5, scale: 0.74, z: 2 };
+  }
+  /* TASK 130 : carte du FOND de la pile (rang 3 — 7 cartes) — la
+     plus petite, la plus haute, la plus inclinée ; z le plus bas. */
+  return { x: side * x3, y: -38, rot: side * -7, scale: 0.62, z: 1 };
 }
 
 /* TASK 115 : côté de DÉPART des cartes carrées — celui de l'état
@@ -150,6 +177,8 @@ interface TestimonialCardProps {
   /** décalages horizontaux (px) des voisines et des cartes du fond */
   x1: number;
   x2: number;
+  /** TASK 130 : décalage horizontal (px) du 3e rang (7 cartes). */
+  x3: number;
   /** TASK 115 : côté mesuré des cartes (null → avant la mesure). */
   cote: CoteCarte | null;
 }
@@ -160,11 +189,12 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
   handleMove,
   x1,
   x2,
+  x3,
   cote,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const isCenter = position === 0;
-  const pose = poseFor(Math.abs(position), position < 0 ? -1 : 1, x1, x2);
+  const pose = poseFor(Math.abs(position), position < 0 ? -1 : 1, x1, x2, x3);
 
   /* TASK 114 : la découpe octogonale suit les dimensions RÉELLES de la
      carte — mesurées à chaque changement de taille (ResizeObserver),
@@ -301,8 +331,13 @@ export const StaggerTestimonials: React.FC<{
      « ça doit respecter le margin du site ») :
      - voisines (échelle 0,86, inclinées 2,5°) : elles dépassent de la
        carte de devant sans coller la marge (72 % du libre disponible) ;
-     - cartes du fond (échelle 0,74, inclinées 5°) : elles vont jusqu'à
-       2 px de la marge, pour rester visibles au-delà des voisines.
+     - cartes du 2e rang (échelle 0,74, inclinées 5°) : à 5 cartes ou
+       moins elles vont jusqu'à 2 px de la marge pour rester visibles
+       au-delà des voisines (formule d'origine, INCHANGÉE) ;
+     - TASK 130 — 7 cartes : le 3e rang (échelle 0,62, incliné 7°) va
+       jusqu'à 2 px de la marge, et le 2e rang RECULE vers l'intérieur
+       (milieu exact des positions des rangs 1 et 3) pour que le 3e
+       rang dépasse nettement au-delà de lui.
      Le débordement d'une carte inclinée dépend de sa taille : la
      demi-largeur occupée tient compte de l'inclinaison. À zéro (avant
      la mesure), les cartes latérales sont centrées derrière la carte de
@@ -310,7 +345,7 @@ export const StaggerTestimonials: React.FC<{
      s'ouvre en douceur. */
   const rootRef = useRef<HTMLDivElement>(null);
   const [cote, setCote] = useState<CoteCarte | null>(null);
-  const [offsets, setOffsets] = useState({ x1: 0, x2: 0 });
+  const [offsets, setOffsets] = useState({ x1: 0, x2: 0, x3: 0 });
 
   /* TASK 115 : mesure AVANT le premier affichage (useLayoutEffect) —
      la page n'est jamais montrée avec les cartes de départ trop
@@ -396,14 +431,30 @@ export const StaggerTestimonials: React.FC<{
       const x1 = Math.round(
         Math.max(0, (demi - extent(mesure.w, hMax, 0.86, 0.0436) - 2) * 0.72),
       );
-      const x2 = Math.round(
+      /* 2e rang : à la MARGE (formule d'origine — piles ≤ 5 cartes,
+      rendu inchangé au pixel)… */
+      const x2Marge = Math.round(
         Math.max(0, demi - extent(mesure.w, hMax, 0.74, 0.0873) - 2),
       );
+      /* …ou RECULÉ vers l'intérieur avec 7 cartes (Task 130) :
+      interpolation au milieu entre les positions des rangs 1 et 3 —
+      le 3e rang dépasse alors nettement au-delà du 2e. */
+      /* TASK 130 : 3e rang — jusqu'à 2 px de la marge du conteneur
+      (7° d'inclinaison = 0,1222 rad). */
+      const x3 = Math.round(
+        Math.max(0, demi - extent(mesure.w, hMax, 0.62, 0.1222) - 2),
+      );
+      const x2 =
+        items.length > 5
+          ? Math.round(x1 + (x3 - x1) * 0.5)
+          : x2Marge;
       setCote((prev) =>
         prev && prev.w === mesure.w && prev.h === mesure.h ? prev : mesure,
       );
       setOffsets((prev) =>
-        prev.x1 === x1 && prev.x2 === x2 ? prev : { x1, x2 },
+        prev.x1 === x1 && prev.x2 === x2 && prev.x3 === x3
+          ? prev
+          : { x1, x2, x3 },
       );
     };
 
@@ -481,6 +532,7 @@ export const StaggerTestimonials: React.FC<{
               position={position}
               x1={offsets.x1}
               x2={offsets.x2}
+              x3={offsets.x3}
               cote={cote}
             />
           );

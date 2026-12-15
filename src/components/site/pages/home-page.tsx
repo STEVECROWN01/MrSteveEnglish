@@ -224,10 +224,12 @@ function HeroTypewriter() {
      Task 93) ; ensuite balancement continu du bloc épinglé
      (.mockup-sway). PAS de mockup épinglé (instruction) — c'est le bloc
      d'avis qui est épinglé, dans un box, avec nos DONNÉES RÉELLES :
-     les 3 avatars des témoignages publiés (/resultats), avatars +
-     étoiles sur la première ligne, texte « +03 apprenants témoignent »
-     DESSOUS les étoiles (Task 93 : même rangement que le bloc de
-     preuve sociale de la référence), lien vers /resultats.
+     les 3 avatars publiés (Sarah, David, Michael), avatars +
+     étoiles sur la première ligne, texte « +07 Témoignages » (nombre
+     SYNCHRONISÉ sur les 7 cartes de la section — Task 130) DESSOUS
+     les étoiles (Task 93 : même rangement que le bloc de
+     preuve sociale de la référence), lien d'ancre vers #temoignages
+     (clic = scroll direct vers la section — Task 130).
      FOND : noir plein + nappes maison rouge/bleu (langage des sections
      noires du site) — le header transparent garde son texte blanc.
      IMAGE : l'ancien HERO-01 de fond est supprimé du site — remplacé
@@ -313,8 +315,14 @@ function EtoileAvis() {
    et le texte « +03 apprenants témoignent » vit DESSOUS les étoiles
    (avatars + étoiles en première ligne) — même rangement que le bloc
    de preuve sociale de la référence. DONNÉES RÉELLES : les 3 avatars
-   des témoignages publiés sur /resultats, le bloc ENTIER est un lien
-   vers /resultats. w-fit : la largeur du box est exactement son
+   publiés (Sarah, David, Michael — il n'existe pas d'avatar publié
+   pour les autres témoins : ils portent des monogrammes dans la
+   section). TASK 130 (instruction propriétaire : « lorsqu'on clique sur
+   le bloc d'avis… lorsqu'on clique sur les photos de profil, ça doit
+   ramener directement, scroller down et ramener directement dans la
+   section de témoignages ») : le bloc ENTIER est un LIEN D'ANCRE vers
+   la section (#temoignages) — clic = défilement direct. w-fit : la
+   largeur du box est exactement son
    contenu (aucune coupure de texte). Balancement continu
    .mockup-sway autour du point d'appui haut — comme une vraie image
    épinglée au mur. */
@@ -399,9 +407,11 @@ function Hero() {
                 AU-DESSUS DU TITRE, preuve sociale d'ouverture de la
                 colonne de texte (mobile comme bureau). Structure
                 conservée (Task 93) : avatars empilés + 5 étoiles jaunes
-                ligne 1, « +03 apprenants témoignent » ligne 2 DESSOUS
-                les étoiles, bloc entier = lien vers /resultats (nos 3
-                témoignages publiés). Plus de contrainte de coin ni de
+                ligne 1, « +07 Témoignages » (synchronisé sur les 7
+                cartes — Task 130) ligne 2 DESSOUS
+                les étoiles, bloc entier = lien d'ANCRE vers la section
+                témoignages #temoignages (clic = scroll direct, Task
+                130). Plus de contrainte de coin ni de
                 dégagement du visage : tailles confortables sur toutes
                 tailles (avatars 20 px, étoiles 12 px, texte 10 px sur
                 UNE ligne — les replis/compactages de coin Task 98 sont
@@ -453,8 +463,21 @@ function Hero() {
               <Link
                 href="#temoignages"
                 className="hero-avis-link flex w-fit items-center divide-x divide-white/25 text-white"
+                onClick={() => {
+                  /* TASK 130 (instruction propriétaire : « lorsqu'on
+                     clique sur le bloc d'avis… sur les photos de
+                     profil, ça doit ramener directement, scroller down
+                     et ramener directement dans la section de
+                     témoignages ») : un clic RÉPÉTÉ (ancre déjà active
+                     dans l'URL) ne déclenche PAS la navigation native du
+                     navigateur — scrollIntoView garantit le retour à la
+                     section À CHAQUE clic (scroll-mt respecté, Lenis se
+                     synchronise aux scrolls natifs). */
+                  document.getElementById("temoignages")?.scrollIntoView();
+                }}
               >
-                {/* Avatars empilés (les 3 témoignages publiés) —
+                {/* Avatars empilés (les 3 avatars publiés : Sarah, David,
+                    Michael) —
                     TAILLE RÉFÉRENCE : 20 px à TOUTES les tailles
                     d'écran, chevauchement -space-x-1.5, padding 8 px
                     avant le trait vertical (pr-2 = pl-2 du groupe
@@ -494,9 +517,12 @@ function Hero() {
                       « +03 Témoignages » — plus court, il ne déborde
                       plus sous les étoiles (le texte dépassait le
                       niveau gauche et droit des cinq étoiles sur
-                      mobile) ; MÊME position DESSOUS les étoiles. */}
+                      mobile) ; MÊME position DESSOUS les étoiles.
+                      TASK 130 (instruction propriétaire) : le nombre est
+                      SYNCHRONISÉ sur les cartes de la section —
+                      « +07 Témoignages » pour les sept cartes. */}
                   <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                    +03 Témoignages
+                    +07 Témoignages
                   </span>
                 </span>
               </Link>
@@ -664,7 +690,9 @@ function Hero() {
                   rend le texte lisible SANS masquer la photo ; (2) TEXTE
                   « +03 Témoignages » (plus court, ne déborde plus
                   sous les étoiles — le texte dépassait le niveau
-                  gauche/droit des cinq étoiles) ; (3) PAS DE
+                  gauche/droit des cinq étoiles ; devenu « +07
+                  Témoignages » en Task 130 : nombre synchronisé sur les
+                  SEPT cartes de la section) ; (3) PAS DE
                   CHEVAUCHEMENT DE LA TÊTE — le bloc reste épinglé au
                   coin haut-droit MAIS il est réorganisé en DEUX
                   RANGÉES pour être ASSEZ ÉTROIT : rangée 1 =
@@ -684,6 +712,12 @@ function Hero() {
                 <Link
                   href="#temoignages"
                   className="hero-avis-link flex w-fit flex-col items-center gap-0.5 rounded-full bg-black/75 px-2 py-1 text-white backdrop-blur-sm"
+                  onClick={() => {
+                    /* TASK 130 : scroll garanti à CHAQUE clic (un clic
+                       répété ne redéclenche pas la navigation d'ancre
+                       native) — voir l'instance de flux au bureau. */
+                    document.getElementById("temoignages")?.scrollIntoView();
+                  }}
                 >
                   {/* Rangée 1 : avatars | trait | étoiles (le rangement
                       avatars-puis-étoiles de la référence, sur UNE
@@ -712,14 +746,16 @@ function Hero() {
                       <EtoileAvis />
                     </span>
                   </span>
-                  {/* Rangée 2 : texte « +03 Témoignages » SOUS les
+                  {/* Rangée 2 : texte « +03 Témoignages » (devenu « +07
+                      Témoignages » en Task 130 : synchronisé sur les SEPT
+                      cartes de la section) SOUS les
                       étoiles, centré dans la pastille — ne déborde
                       plus à gauche ni à droite des étoiles (retour
                       propriétaire Task 104), reste lisible sur le
                       fond verre. Classe hero-avis-text : cible des
                       paliers de compacité (globals.css). */}
                   <span className="hero-avis-text text-[10px] font-medium leading-[1.4] tracking-[0.02em] text-white sm:text-[11px]">
-                    +03 Témoignages
+                    +07 Témoignages
                   </span>
                 </Link>
               </span>
@@ -1509,7 +1545,14 @@ function CeQueTuAchetes() {
      valider ou remplacer par les retours réels du propriétaire.
      5e carte (Aminata, entrepreneure) : cas-type rédigé par défaut —
      nombre IMPAIR de cartes → pile symétrique (-2/-1/0/+1/+2), la
-     carte centrale exactement au milieu de la scène. — */
+     carte centrale exactement au milieu de la scène.
+     TASK 130 (instruction propriétaire : « je veux qu'on ait au total
+     sept témoignages… en synchronisation on aura sept ») : le tableau
+     passe à SEPT cartes (Sarah, David, Michael, le professionnel ~40
+     ans, Aminata + les cas-types par défaut Esther et Serge) — pile
+     symétrique à TROIS rangs par côté (−3…+3, voir
+     stagger-testimonials.tsx), et le nombre du bloc d'avis du hero est
+     synchronisé sur « +07 Témoignages ». — */
 const TEMOIGNAGES: TemoignageItem[] = [
   {
     nom: "Sarah",
@@ -1553,6 +1596,30 @@ const TEMOIGNAGES: TemoignageItem[] = [
       "« Mes fournisseurs sont anglophones et je dépendais des autres pour négocier. Depuis le programme, je traite mes commandes moi-même, en anglais. »",
     avatar: null,
     initiale: "A",
+  },
+  /* TASK 130 (instruction propriétaire : « je veux qu'on ait au total
+     sept témoignages… sept cartes de témoignages dans la section ») :
+     DEUX cartes supplémentaires, rédigées PAR DÉFAUT comme les cas-types
+     Aminata et le professionnel ~40 ans (Task 110) — à valider ou
+     remplacer par les retours réels du propriétaire. Monogrammes (aucun
+     avatar publié pour ces personas). Le total passe à SEPT cartes, le
+     nombre affiché dans le bloc d'avis du hero suit (synchronisation
+     « +07 Témoignages »). */
+  {
+    nom: "Esther",
+    niveau: "infirmière — patients anglophones",
+    quote:
+      "« Devant un patient anglophone, je laissais toujours une collègue parler à ma place. Aujourd’hui, je l’accueille, je le rassure et je lui explique les soins, en anglais. »",
+    avatar: null,
+    initiale: "E",
+  },
+  {
+    nom: "Serge",
+    niveau: "technicien — missions à l’étranger",
+    quote:
+      "« En mission à l’étranger, je dépendais d’un collègue pour traduire. Aujourd’hui, j’installe les équipements et je forme les équipes locales, en anglais. »",
+    avatar: null,
+    initiale: "S",
   },
 ];
 

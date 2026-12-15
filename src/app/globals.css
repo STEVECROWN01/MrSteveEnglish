@@ -1465,11 +1465,14 @@ a.cta-with-arrow[aria-disabled="true"]:active {
    transparent, pour que le texte soit lisible » + « le bloc doit
    toujours rester épinglé dans l'angle supérieur droit de l'image
    MAIS sans chevaucher la tête du personnage » + le texte devient
-   « +03 Témoignages », pas « +03 apprenants témoignent »). La
+   « +03 Témoignages », pas « +03 apprenants témoignent » — devenu
+   « +07 Témoignages » en Task 130 : nombre synchronisé sur les SEPT
+   cartes de la section témoignages). La
    pastille verre arrondie vit sur l'instance JSX (rounded-full
    bg-black/75 backdrop-blur-sm px-2 py-1, même recette que le badge
    nom bas-droit) RÉORGANISÉE en deux rangées : [avatars | trait |
-   5 étoiles] puis texte « +03 Témoignages » centré dessous — le
+   5 étoiles] puis texte « +03 Témoignages » (devenu « +07 Témoignages »
+   en Task 130 : synchronisé sur les sept cartes) centré dessous — le
    texte vit SOUS les étoiles SANS déborder de leur niveau (retour
    propriétaire) et la pastille est assez ÉTROITE (~123 px) pour
    rester entièrement à droite de la tête (bbox tête dans le master
