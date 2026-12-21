@@ -76,7 +76,16 @@ import { AnneeCourante } from "../annee-courante";
  *   message, l'onglet de cette page de remerciement se FERME et se
  *   SUPPRIME automatiquement dans le navigateur du client (au
  *   rechargement, le formulaire revient — un nouveau reçu reste
- *   possible).
+ *   possible) ;
+ * — TASK 137 (instruction propriétaire : « il faut ajouter une
+ *   icône de flèche dirigeant vers le bas qui sera totalement à
+ *   droite afin que l'utilisateur puisse vite comprendre que c'est
+ *   un dropdown ») : le champ « La tranche payée » porte un chevron
+ *   vers le bas à son extrémité DROITE — le select stylé .form-input
+ *   est en appearance-none (flèche native masquée), l'utilisateur
+ *   voit d'un coup d'œil que le champ est un dropdown. Icône
+ *   décorative (aria-hidden) et non interactive (pointer-events
+ *   none : le clic traverse et rejoint le select).
  */
 
 /* — L'échéancier des tranches, source unique des affichages de la
@@ -469,36 +478,67 @@ export function ThanksPage() {
                     *
                   </span>
                 </label>
-                <select
-                  id="recu-tranche"
-                  value={tranche}
-                  onChange={(e) => {
-                    setTranche(e.target.value as "" | TrancheId);
-                    sauverClient({ tranche: e.target.value as "" | TrancheId });
-                  }}
-                  onBlur={() =>
-                    setTouches((t) => ({ ...t, tranche: true }))
-                  }
-                  aria-invalid={touches.tranche && !trancheOk}
-                  aria-describedby={
-                    touches.tranche && !trancheOk
-                      ? "err-recu-tranche"
-                      : undefined
-                  }
-                  className={cn(
-                    "form-input mt-2 appearance-none",
-                    touches.tranche && !trancheOk && "border-red-button",
-                  )}
-                >
-                  <option value="">
-                    Sélectionne la tranche que tu viens de payer
-                  </option>
-                  {OPTIONS_TRANCHES.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.libelle}
+                <div className="relative mt-2">
+                  <select
+                    id="recu-tranche"
+                    value={tranche}
+                    onChange={(e) => {
+                      setTranche(e.target.value as "" | TrancheId);
+                      sauverClient({
+                        tranche: e.target.value as "" | TrancheId,
+                      });
+                    }}
+                    onBlur={() =>
+                      setTouches((t) => ({ ...t, tranche: true }))
+                    }
+                    aria-invalid={touches.tranche && !trancheOk}
+                    aria-describedby={
+                      touches.tranche && !trancheOk
+                        ? "err-recu-tranche"
+                        : undefined
+                    }
+                    className={cn(
+                      "form-input appearance-none pr-12",
+                      touches.tranche && !trancheOk && "border-red-button",
+                    )}
+                  >
+                    <option value="">
+                      Sélectionne la tranche que tu viens de payer
                     </option>
-                  ))}
-                </select>
+                    {OPTIONS_TRANCHES.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.libelle}
+                      </option>
+                    ))}
+                  </select>
+                  {/* TASK 137 (instruction propriétaire : « il faut
+                      ajouter une icône de flèche dirigeant vers le
+                      bas qui sera totalement à droite afin que
+                      l'utilisateur puisse vite comprendre que c'est
+                      un dropdown ») — le select est en
+                      appearance-none (flèche native masquée par le
+                      style .form-input du site) : le chevron vers le
+                      bas, posé à l'extrémité droite du champ,
+                      signale d'un coup d'œil le dropdown. Icône
+                      décorative (aria-hidden) et NON interactive
+                      (pointer-events-none : le clic traverse et
+                      REJOINT le select). pr-12 sur le select garde
+                      le texte de l'option choisie à distance de
+                      l'icône. */}
+                  <svg
+                    data-fleche-tranche
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3.5 6l4.5 4.5L12.5 6" />
+                  </svg>
+                </div>
                 {touches.tranche && !trancheOk ? (
                   <p
                     id="err-recu-tranche"

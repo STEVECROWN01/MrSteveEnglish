@@ -1,4 +1,4 @@
-import { INSCRIPTION_EMAIL, FORMSUBMIT_ENDPOINT } from "./inscription-email";
+import { FORMSUBMIT_ENDPOINT } from "./inscription-email";
 import { INCLUS } from "./inclusions";
 import { formaterLocal, indicatifDuPays } from "./indicateurs-tel";
 
@@ -72,6 +72,23 @@ import { formaterLocal, indicatifDuPays } from "./indicateurs-tel";
  * définitive, aucun remboursement). L'e-mail au coach continue de
  * recevoir l'âge, la profession et la ville du formulaire
  * d'inscription (seul le reçu change).
+ * TASK 137 (instruction propriétaire) : IDENTITÉ DE MARQUE des reçus
+ * (supplante la règle « identité STEVENS AKPOVI, plus aucune mention
+ * « Mr Steve English » » posée par la Task 37) : (a) en-tête à
+ * gauche — « STEVENS AKPOVI » devient « MR STEVE ENGLISH », « Coach
+ * d'anglais professionnel » devient « De COMPRENDRE à PARLER » ;
+ * (b) ligne contact de l'en-tête — l'e-mail SEUL
+ * mrsteveenglishusa@gmail.com (avant : stevensakpovi@gmail.com ·
+ * mrsteveenglish.vercel.app) ; (c) pied de page — « © {année}
+ * Stevens AKPOVI · mrsteveenglish.vercel.app · stevensakpovi@gmail.com
+ * » devient « © {année} MrSteveEnglish · mrsteveenglishusa@gmail.com »,
+ * l'année en TEMPS RÉEL (new Date().getFullYear() au moment de la
+ * génération = du téléchargement : 2026 en 2026, 2027 en 2027) ;
+ * (d) INSCRIPTION_EMAIL (stevensakpovi@gmail.com) reste la
+ * destination FONCTIONNELLE de la copie FormSubmit au coach — il
+ * n'apparaît PLUS nulle part sur le reçu. Règle valable pour TOUS
+ * les reçus (page de remerciement /thanks ET page de bienvenue,
+ * programme et pre-launch).
  *
  * Le client qui arrive sur #/bienvenue après son paiement peut
  * télécharger un reçu PDF TRÈS haute qualité : A4 vectoriel,
@@ -197,6 +214,13 @@ const M = 46; // marge gauche/droite (pt)
 const PAGE_W = 595.28;
 const PAGE_H = 841.89;
 const X_END = PAGE_W - M; // 549.28
+
+/* TASK 137 — e-mail de contact AFFICHÉ sur le reçu (en-tête + pied de
+   page, instruction propriétaire). NB : ce n'est PAS l'adresse de
+   livraison de la copie FormSubmit au coach — celle-là reste
+   INSCRIPTION_EMAIL (stevensakpovi@gmail.com) ; seule l'identité
+   AFFICHÉE sur le document change. */
+const EMAIL_CONTACT = "mrsteveenglishusa@gmail.com";
 const NBSP = "\u00A0";
 
 /* ============================================================
@@ -483,19 +507,21 @@ export async function buildReceiptPdf(
   doc.rect(0, 0, PAGE_W, 7, "F");
 
   /* — En-tête — */
-  /* Task 38 : « STEVENS AKPOVI » à la MÊME taille que « REÇU DE
-     PAIEMENT » (15 pt) — avant 20 pt. */
+  /* Task 38 : l'identité à la MÊME taille que « REÇU DE PAIEMENT »
+     (15 pt) — avant 20 pt. TASK 137 : la marque devient « MR STEVE
+     ENGLISH », le rôle « De COMPRENDRE à PARLER » et le contact
+     l'e-mail SEUL mrsteveenglishusa@gmail.com. */
   doc.setFont("times", "bold");
   doc.setFontSize(15);
   doc.setTextColor(...INK);
-  doc.text("STEVENS AKPOVI", M, 56, { charSpace: 2.2 });
+  doc.text("MR STEVE ENGLISH", M, 56, { charSpace: 2.2 });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...GRAY);
-  doc.text("Coach d'anglais professionnel", M, 76);
+  doc.text("De COMPRENDRE à PARLER", M, 76);
   doc.setFontSize(8);
-  doc.text("stevensakpovi@gmail.com  ·  mrsteveenglish.vercel.app", M, 90);
+  doc.text(EMAIL_CONTACT, M, 90);
 
   doc.setFont("times", "bold");
   doc.setFontSize(15);
@@ -885,8 +911,12 @@ export async function buildReceiptPdf(
     798,
     { align: "center" },
   );
+  /* TASK 137 : pied de page à la nouvelle identité — « © {année}
+     MrSteveEnglish · mrsteveenglishusa@gmail.com » ; l'année est
+     TEMPS RÉEL (new Date().getFullYear() au moment de la génération
+     = du téléchargement : 2026 en 2026, 2027 en 2027). */
   doc.text(
-    `© ${new Date().getFullYear()} Stevens AKPOVI · mrsteveenglish.vercel.app · ${INSCRIPTION_EMAIL}`,
+    `© ${new Date().getFullYear()} MrSteveEnglish · ${EMAIL_CONTACT}`,
     PAGE_W / 2,
     809,
     { align: "center" },
