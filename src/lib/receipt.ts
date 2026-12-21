@@ -89,6 +89,22 @@ import { formaterLocal, indicatifDuPays } from "./indicateurs-tel";
  * n'apparaît PLUS nulle part sur le reçu. Règle valable pour TOUS
  * les reçus (page de remerciement /thanks ET page de bienvenue,
  * programme et pre-launch).
+ * TASK 138 (instruction propriétaire) : (a) en-tête gauche — PLUS
+ * AUCUN espacement de lettres sur « MR STEVE ENGLISH » (charSpace
+ * retiré — l'interlettrage redevient exactement celui, naturel, de
+ * « REÇU DE PAIEMENT ») ; le rôle devient « De COMPRENDRE à
+ * PARLER™ » — EXACTEMENT le nom du programme de la désignation,
+ * ™ compris, sans guillemets ; (b) bloc de gauche — l'étiquette
+ * « REÇU DE » devient « APPRENANT » et chaque ligne porte son
+ * libellé à gauche (« Nom : », « Tel : », « Pays : », « Email : ») ;
+ * (c) bloc de droite — nouvelle paire PRESTATION / « Coaching en
+ * ligne » ; (d) la bande « PAIEMENT » (Task 136) porte désormais le
+ * LIBELLÉ du paiement — « PAIEMENT EN 03 TRANCHES » pour les
+ * tranches, « PAIEMENT UNIQUE » pour programme/pre-launch — et le
+ * libellé vert qui vivait sous la bande est SUPPRIMÉ : seule reste
+ * la mention italique, VERTE pour les tranches, à l'encre pour
+ * « Pas de frais cachés. » ; les mentions de tranches écrivent
+ * « Tranche N sur 3 » (plus de « sur 03 »).
  *
  * Le client qui arrive sur #/bienvenue après son paiement peut
  * télécharger un reçu PDF TRÈS haute qualité : A4 vectoriel,
@@ -261,9 +277,13 @@ type ConfigOffre = {
   titre: string;
   /** Montant affiché dans les totaux (espaces insécables). */
   prix: string;
-  /** Libellé du bloc de gauche des totaux — en vert (Task 125). */
+  /** TASK 136 : bande au-dessus des totaux ; TASK 138 : la bande
+   *  porte le LIBELLÉ DU PAIEMENT (« PAIEMENT EN 03 TRANCHES » /
+   *  « PAIEMENT UNIQUE ») — l'ancien libellé vert sous la bande est
+   *  supprimé. */
   paiementLabel: string;
-  /** Mention italique sous ce libellé (Task 125). */
+  /** Mention italique sous la bande — VERTE pour les tranches
+   *  (Task 125 puis Task 138). */
   paiementMention: string;
   /** Durée affichée dans la colonne droite. */
   duree: string;
@@ -362,15 +382,16 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
   /* — TASK 133 : les trois offres de tranches (page /thanks —
      paiements en tranches du programme). La désignation porte LA
      tranche réglée, le TOTAL PAYÉ est le montant de la tranche
-     (25 000 / 25 000 / 20 000 FCFA — total 70 000 FCFA), le
-     libellé vert des totaux devient « PAIEMENT EN 03 TRANCHES » et
+     (25 000 / 25 000 / 20 000 FCFA — total 70 000 FCFA), la bande
+     « PAIEMENT » porte « PAIEMENT EN 03 TRANCHES » (Task 138 —
+     l'ancien libellé vert sous la bande est supprimé) et
      les confirmations sont DÉRIVÉES du reste à payer (Task 135,
      confirmationsTranche — jamais de montants inventés). — */
   tranche1: {
     titre: "Première tranche — Programme « De COMPRENDRE à PARLER™ »",
     prix: `25${NBSP}000${NBSP}FCFA`,
     paiementLabel: "PAIEMENT EN 03 TRANCHES",
-    paiementMention: "Tranche 1 sur 03 — à l'inscription.",
+    paiementMention: "Tranche 1 sur 3 — à l'inscription.",
     duree: "03 mois",
     dureeLabel: "DURÉE DU PROGRAMME",
     lignes: [
@@ -386,7 +407,7 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     titre: "Deuxième tranche — Programme « De COMPRENDRE à PARLER™ »",
     prix: `25${NBSP}000${NBSP}FCFA`,
     paiementLabel: "PAIEMENT EN 03 TRANCHES",
-    paiementMention: "Tranche 2 sur 03 — un mois après la tranche d'inscription.",
+    paiementMention: "Tranche 2 sur 3 — un mois après la tranche d'inscription.",
     duree: "03 mois",
     dureeLabel: "DURÉE DU PROGRAMME",
     lignes: [
@@ -402,7 +423,7 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     titre: "Troisième tranche — Programme « De COMPRENDRE à PARLER™ »",
     prix: `20${NBSP}000${NBSP}FCFA`,
     paiementLabel: "PAIEMENT EN 03 TRANCHES",
-    paiementMention: "Tranche 3 sur 03 — dernière tranche.",
+    paiementMention: "Tranche 3 sur 3 — dernière tranche.",
     duree: "03 mois",
     dureeLabel: "DURÉE DU PROGRAMME",
     lignes: [
@@ -510,16 +531,22 @@ export async function buildReceiptPdf(
   /* Task 38 : l'identité à la MÊME taille que « REÇU DE PAIEMENT »
      (15 pt) — avant 20 pt. TASK 137 : la marque devient « MR STEVE
      ENGLISH », le rôle « De COMPRENDRE à PARLER » et le contact
-     l'e-mail SEUL mrsteveenglishusa@gmail.com. */
+     l'e-mail SEUL mrsteveenglishusa@gmail.com. TASK 138 : le
+     charSpace est RETIRÉ de la marque — l'interlettrage redevient
+     exactement celui, naturel, de « REÇU DE PAIEMENT » (avant :
+     2,2 pt de survide entre chaque lettre). */
   doc.setFont("times", "bold");
   doc.setFontSize(15);
   doc.setTextColor(...INK);
-  doc.text("MR STEVE ENGLISH", M, 56, { charSpace: 2.2 });
+  doc.text("MR STEVE ENGLISH", M, 56);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...GRAY);
-  doc.text("De COMPRENDRE à PARLER", M, 76);
+  /* TASK 138 : « De COMPRENDRE à PARLER™ » — EXACTEMENT le nom du
+     programme tel qu'il est écrit dans la DÉSIGNATION (avec le ™),
+     sans guillemets. */
+  doc.text("De COMPRENDRE à PARLER™", M, 76);
   doc.setFontSize(8);
   doc.text(EMAIL_CONTACT, M, 90);
 
@@ -554,7 +581,9 @@ export async function buildReceiptPdf(
      Paiement unique » est SUPPRIMÉE (demande propriétaire) — le
      cachet vert plus bas et le badge « Paiement unique » suffisent. */
 
-  /* — REÇU DE / méta — Task 37 : « FACTURÉ À » devient « REÇU DE ».
+  /* — APPRENANT / méta — Task 37 : « FACTURÉ À » devient « REÇU DE » ;
+     TASK 138 : « REÇU DE » devient « APPRENANT » — le bloc de gauche
+     porte le profil de l'apprenant.
      La colonne droite est réalignée — jsPDF N'INCLUT PAS charSpace
      dans le calcul de align:"right" (les étiquettes débordaient de
      ~20 pt dans la marge droite) — et espacée régulièrement :
@@ -570,7 +599,7 @@ export async function buildReceiptPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
-  doc.text("REÇU DE", M, 160, { charSpace: 1.2 });
+  doc.text("APPRENANT", M, 160, { charSpace: 1.2 });
   /* TASK 136 : PAS de ligne de date dans le bloc de droite (elle vit
      désormais dans l'en-tête, sous le n° de reçu) — le bloc ne porte
      plus que MODE DE PAIEMENT et la durée, re-répartis sur les
@@ -580,8 +609,10 @@ export async function buildReceiptPdf(
   doc.setFontSize(13);
   doc.setTextColor(...INK);
   /* Task 72 : nom COMPLET « Prénom Nom » (pre-launch) — pour le
-     programme (sans prénom) la valeur est inchangée. */
-  doc.text(dash(nomComplet(data) || data.nom), M, 180);
+     programme (sans prénom) la valeur est inchangée. TASK 138 :
+     chaque ligne du bloc porte son LIBELLÉ à gauche (« Nom : »,
+     « Tel : », « Pays : », « Email : »). */
+  doc.text(`Nom : ${dash(nomComplet(data) || data.nom)}`, M, 180);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
@@ -591,28 +622,31 @@ export async function buildReceiptPdf(
      le reçu » — ni l'âge ni la profession (données du formulaire
      d'inscription) n'y figurent plus.
      • sous le nom : le NUMÉRO DE TÉLÉPHONE du formulaire de reçu ; */
-  doc.text(dash(telLisible(data)), M, 197);
+  doc.text(`Tel : ${dash(telLisible(data))}`, M, 197);
   /* • ligne suivante : le PAYS SEUL (aucune ville n'est saisie dans le
        formulaire de reçu). */
-  doc.text(dash(data.pays), M, 212);
+  doc.text(`Pays : ${dash(data.pays)}`, M, 212);
   /* • ligne contact : l'ADRESSE E-MAIL SEULE — le téléphone, désormais
      sous le nom, n'est plus répété ici. Sans e-mail (tunnel
      pre-launch), la ligne n'est pas dessinée. */
   if (data.email.trim()) {
-    doc.text(data.email.trim(), M, 227);
+    doc.text(`Email : ${data.email.trim()}`, M, 227);
   }
 
-  /* — Bloc de droite (TASK 136 : la date en est retirée) — */
+  /* — Bloc de droite (TASK 136 : la date en est retirée ; TASK 138 :
+     nouvelle paire PRESTATION / « Coaching en ligne ») — */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
   labelRight("MODE DE PAIEMENT", 160);
   labelRight(cfg.dureeLabel, 193);
+  labelRight("PRESTATION", 226);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
   doc.text("Paiement en ligne sécurisé", X_END, 175, { align: "right" });
   doc.text(cfg.duree, X_END, 208, { align: "right" });
+  doc.text("Coaching en ligne", X_END, 241, { align: "right" });
 
   /* — Tableau : bandeau d'en-têtes — */
   doc.setFillColor(...BAND);
@@ -698,27 +732,28 @@ export async function buildReceiptPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
-  doc.text("PAIEMENT", M + 10, yBandePaiement + 14, { charSpace: 1 });
+  /* TASK 138 : la bande porte le LIBELLÉ DU PAIEMENT (instruction
+     propriétaire — « corrige la bande PAIEMENT en PAIEMENT EN 03
+     TRANCHES ») : « PAIEMENT EN 03 TRANCHES » pour les tranches,
+     « PAIEMENT UNIQUE » pour programme/pre-launch. Le libellé vert
+     qui vivait sous la bande est SUPPRIMÉ (plus de doublon). */
+  doc.text(cfg.paiementLabel, M + 10, yBandePaiement + 14, { charSpace: 1 });
 
-  /* — Totaux (droite) + paiement unique (gauche) — */
-  /* TASK 125 (instruction propriétaire) : la ligne « Aucun autre frais —
-     pas d'abonnement… », le badge « Paiement unique » et les deux filets
-     qui les encadraient sont SUPPRIMÉS. À gauche des totaux, le libellé
-     « MONTANT EN LETTRES » devient « PAIEMENT UNIQUE » (en vert) et le
-     montant en lettres devient la mention italique « Pas de frais
-     cachés. ». Le bloc des totaux vit désormais sous le bandeau
-     « PAIEMENT » (TASK 136) — 20 pt sous la bande, même rythme que
-     la désignation. */
+  /* — Totaux (droite) + mention (gauche) — */
+  /* TASK 125 : la ligne « Aucun autre frais — pas d'abonnement… », le
+     badge « Paiement unique » et leurs filets étaient SUPPRIMÉS ; le
+     libellé vert « PAIEMENT UNIQUE »/« PAIEMENT EN 03 TRANCHES » et
+     la mention italique vivaient sous la bande. TASK 138 : le
+     libellé est monté DANS la bande ci-dessus (plus dessiné ici) —
+     seule la mention italique reste, à 20 pt sous la bande (même
+     rythme bande → 20 pt → contenu que la désignation), VERTE pour
+     les reçus de tranches (instruction propriétaire) et à l'encre
+     pour « Pas de frais cachés. ». */
   const yTotaux = yInclusTitre + 120;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.setTextColor(...GREEN);
-  doc.text(cfg.paiementLabel, M, yTotaux, { charSpace: 1 });
-
   doc.setFont("helvetica", "italic");
   doc.setFontSize(9.5);
-  doc.setTextColor(...INK);
-  doc.text(cfg.paiementMention, M, yTotaux + 16);
+  doc.setTextColor(...(cfg.tranche ? GREEN : INK));
+  doc.text(cfg.paiementMention, M, yTotaux);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
