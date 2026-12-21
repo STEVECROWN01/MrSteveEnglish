@@ -51,6 +51,11 @@ export function MetaPixelPageView() {
       return;
     }
     if (pathname?.startsWith("/bienvenue")) return; // Task 60
+    /* TASK 133 — la page /thanks (remerciement des paiements en
+     *  tranches) est une page post-paiement : AUCUN PageView non
+     *  plus (même convention que /bienvenue — les entonnoirs Meta du
+     *  site restent propres). */
+    if (pathname?.startsWith("/thanks")) return; // Task 133
     void trackPixelWithCAPI("PageView", undefined, {
       eventId: pixelEventId("pv"),
     });

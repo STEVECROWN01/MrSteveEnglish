@@ -202,7 +202,26 @@ const NBSP = "\u00A0";
  * l'offre, durée, montant réellement payé — SANS inventer de
  * politique de remboursement ni de données de transaction.
  * ============================================================ */
-export type OffreId = "programme" | "prelaunch";
+/* ============================================================
+ * TASK 133 — REÇUS DES PAIEMENTS EN TRANCHES (page /thanks —
+ * instruction propriétaire) : le coût total du programme
+ * (70 000 FCFA) peut être réglé en 03 tranches — tranche 1 :
+ * 25 000 FCFA à l'inscription ; tranche 2 : 25 000 FCFA
+ * exactement un mois après la tranche 1 ; tranche 3 : 20 000 FCFA
+ * exactement deux mois après la tranche 1 (un mois après la
+ * tranche 2). Chaque reçu est construit EXACTEMENT comme celui
+ * de la page de bienvenue (mêmes bandes, cachet PAYÉ, grille des
+ * inclusions, totaux) et documente LA tranche réglée : la
+ * DÉSIGNATION porte la tranche, le TOTAL PAYÉ porte le montant de
+ * la tranche, et « CE QUE CE REÇU CONFIRME » rappelle la position
+ * exacte dans l'échéancier — tranches déjà soldées avec leurs
+ * dates, prochaine(s) échéance(s) avec leurs dates, coût total de
+ * 70 000 FCFA. Les dates dérivent de l'échéancier EXACT d'un
+ * mois appliqué à la DATE DE PAIEMENT (ancre = premier
+ * téléchargement, stable au re-téléchargement) — aucun montant
+ * ni aucune date de transaction inventés.
+ * ============================================================ */
+export type OffreId = "programme" | "prelaunch" | "tranche1" | "tranche2" | "tranche3";
 
 type ConfigOffre = {
   /** Ligne DÉSIGNATION du tableau. */
@@ -227,8 +246,17 @@ type ConfigOffre = {
   /** Préfixe du n° de reçu : MSE-YYMM-XXXX (programme) /
    * MSE-PL-YYMM-XXXX (pre-launch — distinguable au premier regard). */
   recuPrefix: string;
-  /** Coches « CE QUE CE REÇU CONFIRME ». */
-  confirmations: string[];
+  /** Coches « CE QUE CE REÇU CONFIRME » — optionnelles pour les
+   *  tranches (confirmations DÉRIVÉES de l'échéancier, Task 133). */
+  confirmations?: string[];
+  /** Libellé de la colonne de droite du haut : « DATE
+   *  D'INSCRIPTION » (programme/pre-launch — valeur = date
+   *  d'émission, TASK 125) ; « DATE DE PAIEMENT » (tranches —
+   *  valeur = date de paiement ancrée, Task 133). */
+  dateLabel: string;
+  /** TASK 133 — 1/2/3 pour un reçu de tranche : confirmations
+   *  dérivées de l'échéancier et date colonne = date de paiement. */
+  tranche?: 1 | 2 | 3;
 };
 
 const OFFRES: Record<OffreId, ConfigOffre> = {
@@ -250,6 +278,7 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE",
+    dateLabel: "DATE D'INSCRIPTION",
     confirmations: [
       "Vous êtes maintenant apprenant du programme « De COMPRENDRE à PARLER™ » 03 mois de Coaching d'anglais 100% en ligne.",
       "Le règlement intégral de 70 000 FCFA a bien été reçu — aucun autre montant ne vous est demandé.",
@@ -292,6 +321,7 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
       "Formation 100 % en ligne",
     ],
     recuPrefix: "MSE-PL",
+    dateLabel: "DATE D'INSCRIPTION",
     confirmations: [
       "Votre inscription à l'offre Pre-launch est terminée et votre place réservée pour 02 mois.",
       "Le règlement intégral de 15 000 FCFA a bien été reçu — aucun autre montant ne vous est demandé pour cette offre.",
@@ -302,7 +332,105 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
       "Vous êtes désormais un apprenant du Pre-launch • De COMPRENDRE à PARLER™.",
     ],
   },
+  /* — TASK 133 : les trois offres de tranches (page /thanks —
+     paiements en tranches du programme). La désignation porte LA
+     tranche réglée, le TOTAL PAYÉ est le montant de la tranche
+     (25 000 / 25 000 / 20 000 FCFA — total 70 000 FCFA), le
+     libellé vert des totaux devient « PAIEMENT EN 03 TRANCHES » et
+     les confirmations sont DÉRIVÉES de l'échéancier
+     (confirmationsTranche) — jamais de montants inventés. — */
+  tranche1: {
+    titre: "Première tranche — Programme « De COMPRENDRE à PARLER™ »",
+    prix: `25${NBSP}000${NBSP}FCFA`,
+    paiementLabel: "PAIEMENT EN 03 TRANCHES",
+    paiementMention: "Tranche 1 sur 03 — à l'inscription.",
+    duree: "03 mois",
+    dureeLabel: "DURÉE DU PROGRAMME",
+    lignes: [
+      "Tranche d'inscription — règlement du programme en 03 tranches",
+      "03 mois de coaching d'anglais en ligne — 03 séances de 1h30 par semaine",
+    ],
+    inclusTitre: "CE QUE COMPREND LE PROGRAMME",
+    inclus: INCLUS.map((item) => item.titre),
+    recuPrefix: "MSE-TR1",
+    dateLabel: "DATE DE PAIEMENT",
+    tranche: 1,
+  },
+  tranche2: {
+    titre: "Deuxième tranche — Programme « De COMPRENDRE à PARLER™ »",
+    prix: `25${NBSP}000${NBSP}FCFA`,
+    paiementLabel: "PAIEMENT EN 03 TRANCHES",
+    paiementMention: "Tranche 2 sur 03 — un mois après la tranche d'inscription.",
+    duree: "03 mois",
+    dureeLabel: "DURÉE DU PROGRAMME",
+    lignes: [
+      "Règlement du programme en 03 tranches — deuxième tranche, un mois après l'inscription",
+      "03 mois de coaching d'anglais en ligne — 03 séances de 1h30 par semaine",
+    ],
+    inclusTitre: "CE QUE COMPREND LE PROGRAMME",
+    inclus: INCLUS.map((item) => item.titre),
+    recuPrefix: "MSE-TR2",
+    dateLabel: "DATE DE PAIEMENT",
+    tranche: 2,
+  },
+  tranche3: {
+    titre: "Troisième tranche — Programme « De COMPRENDRE à PARLER™ »",
+    prix: `20${NBSP}000${NBSP}FCFA`,
+    paiementLabel: "PAIEMENT EN 03 TRANCHES",
+    paiementMention: "Tranche 3 sur 03 — dernière tranche.",
+    duree: "03 mois",
+    dureeLabel: "DURÉE DU PROGRAMME",
+    lignes: [
+      "Règlement du programme en 03 tranches — troisième et dernière tranche",
+      "03 mois de coaching d'anglais en ligne — 03 séances de 1h30 par semaine",
+    ],
+    inclusTitre: "CE QUE COMPREND LE PROGRAMME",
+    inclus: INCLUS.map((item) => item.titre),
+    recuPrefix: "MSE-TR3",
+    dateLabel: "DATE DE PAIEMENT",
+    tranche: 3,
+  },
 };
+
+/* — TASK 133 — date d'une échéance de l'échéancier des tranches :
+ * date de paiement ancrée ± n mois calendaires (« exactement un
+ * mois après » / « deux mois après » — l'échéancier du
+ * propriétaire). */
+function dateEcheance(iso: string, mois: number): string {
+  const d = new Date(iso || Date.now());
+  d.setMonth(d.getMonth() + mois);
+  return dateLong(d.toISOString());
+}
+
+/* — TASK 133 — confirmations des reçus de tranches : ce qui vient
+ * d'être payé, ce qui reste avec les dates exactes de l'échéancier,
+ * et le coût total de 70 000 FCFA — demandes explicites du
+ * propriétaire, tranche par tranche, sans surcharger le reçu. */
+function confirmationsTranche(
+  tranche: 1 | 2 | 3,
+  datePaiement: string,
+): string[] {
+  if (tranche === 1) {
+    return [
+      "Ce reçu confirme le paiement de la première tranche (tranche d'inscription) de 25 000 FCFA.",
+      `Deux tranches restent à payer : la deuxième tranche de 25 000 FCFA, le ${dateEcheance(datePaiement, 1)}, puis la troisième tranche de 20 000 FCFA, le ${dateEcheance(datePaiement, 2)}.`,
+      "Le coût total de la formation est de 70 000 FCFA.",
+    ];
+  }
+  if (tranche === 2) {
+    return [
+      `La première tranche (tranche d'inscription) de 25 000 FCFA a déjà été payée le ${dateEcheance(datePaiement, -1)}.`,
+      "Ce reçu confirme le paiement de la deuxième tranche de 25 000 FCFA — 50 000 FCFA du coût total sont désormais soldés.",
+      `Une dernière tranche reste à payer : la troisième tranche de 20 000 FCFA, le ${dateEcheance(datePaiement, 1)}, exactement un mois après cette deuxième tranche.`,
+      "Le coût total de la formation est de 70 000 FCFA.",
+    ];
+  }
+  return [
+    "Les première et deuxième tranches ont déjà été payées (25 000 FCFA chacune) — 50 000 FCFA soldés avant ce paiement.",
+    "Ce reçu confirme le paiement de la troisième tranche de 20 000 FCFA — la dernière tranche du programme.",
+    "Le coût total de la formation (70 000 FCFA) est désormais entièrement soldé : plus aucun solde ne vous est demandé.",
+  ];
+}
 
 /* Palette */
 const INK: [number, number, number] = [26, 26, 30];
@@ -403,7 +531,10 @@ export async function buildReceiptPdf(
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
   doc.text("REÇU DE", M, 160, { charSpace: 1.2 });
-  labelRight("DATE D'INSCRIPTION", 160);
+  /* TASK 133 : libellé paramétré par offre — « DATE D'INSCRIPTION »
+     (programme/pre-launch, valeur = date d'émission TASK 125) ou
+     « DATE DE PAIEMENT » (tranches, valeur = date de paiement ancrée). */
+  labelRight(cfg.dateLabel, 160);
 
   doc.setFont("times", "bold");
   doc.setFontSize(13);
@@ -435,8 +566,16 @@ export async function buildReceiptPdf(
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
   /* TASK 125 : sous le libellé « DATE D'INSCRIPTION » (conservé), la
-     valeur affichée est la DATE D'ÉMISSION du reçu. */
-  doc.text(emisLeCourt, X_END, 175, { align: "right" });
+     valeur affichée est la DATE D'ÉMISSION du reçu.
+     TASK 133 : sur un reçu de TRANCHE, la colonne porte la DATE DE
+     PAIEMENT ancrée de la tranche (premier téléchargement — stable
+     au re-téléchargement) ; la date d'émission reste sur le cachet. */
+  doc.text(
+    cfg.tranche ? dateShort(data.dateInscription) : emisLeCourt,
+    X_END,
+    175,
+    { align: "right" },
+  );
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
@@ -669,7 +808,9 @@ export async function buildReceiptPdf(
      frontières de mots — jamais au-delà de la marge droite — et sa
      suite se place sur la ligne suivante, au rythme de 17 pt du bloc
      (une coche par confirmation, sur sa première ligne). */
-  const confirmations = cfg.confirmations;
+  const confirmations = cfg.tranche
+    ? confirmationsTranche(cfg.tranche, data.dateInscription)
+    : (cfg.confirmations ?? []);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
@@ -831,15 +972,41 @@ export function sendReceiptPdfCopy(
      PROGRAMME principal (70 000 FCFA — 03 mois) d'un participant du
      PRE-LAUNCH (15 000 FCFA — 02 mois — première cohorte). */
   const estPrelaunch = offre === "prelaunch";
-  const annonce = estPrelaunch
-    ? "Un participant de la PREMIÈRE COHORTE PRE-LAUNCH vient de finaliser son inscription au « Pre-launch • De COMPRENDRE à PARLER™ » (02 mois — 15 000 FCFA). Son paiement a été effectué et validé."
-    : "Un nouveau client vient de finaliser son inscription au programme d'accompagnement « De Comprendre à Parler™ » (03 mois). Son paiement a été effectué et validé.";
-  const ligneMontant = estPrelaunch
-    ? `Montant : 15${NBSP}000${NBSP}FCFA (paiement unique — offre Pre-launch)`
-    : `Montant : 70${NBSP}000${NBSP}FCFA (paiement unique)`;
-  const etapeSuivante = estPrelaunch
-    ? "Le client a été invité à rejoindre la communauté WhatsApp dédiée à la première cohorte."
-    : "Le client a été invité à vous contacter sur WhatsApp pour planifier le démarrage de son accompagnement.";
+  /* TASK 133 : pour un reçu de tranche, le message au coach
+     identifie la tranche réglée, l'état de l'échéancier (soldé,
+     restant, dates) et le coût total — et n'emprunte plus les
+     champs du formulaire d'inscription (profession/âge/ville),
+     absents du tunnel des tranches. */
+  const numeroTranche =
+    offre === "tranche1" || offre === "tranche2" || offre === "tranche3"
+      ? Number(offre.slice(-1))
+      : 0;
+  const echeance = (mois: number) => dateEcheance(data.dateInscription, mois);
+  const annonce =
+    numeroTranche === 1
+      ? "Un client vient de régler la première tranche d'inscription (25 000 FCFA) du programme « De COMPRENDRE à PARLER™ » — paiement du programme en 03 tranches (coût total 70 000 FCFA)."
+      : numeroTranche === 2
+        ? "Un client vient de régler la deuxième tranche (25 000 FCFA) du programme « De COMPRENDRE à PARLER™ » — 50 000 FCFA du coût total (70 000 FCFA) sont désormais soldés."
+        : numeroTranche === 3
+          ? "Un client vient de régler la troisième et dernière tranche (20 000 FCFA) du programme « De COMPRENDRE à PARLER™ » — le coût total de 70 000 FCFA est désormais entièrement soldé."
+          : estPrelaunch
+            ? "Un participant de la PREMIÈRE COHORTE PRE-LAUNCH vient de finaliser son inscription au « Pre-launch • De COMPRENDRE à PARLER™ » (02 mois — 15 000 FCFA). Son paiement a été effectué et validé."
+            : "Un nouveau client vient de finaliser son inscription au programme d'accompagnement « De Comprendre à Parler™ » (03 mois). Son paiement a été effectué et validé.";
+  const ligneMontant =
+    numeroTranche === 1
+      ? `Montant : 25${NBSP}000${NBSP}FCFA (tranche 1 sur 03 — paiement en tranches du programme, coût total 70 000 FCFA)`
+      : numeroTranche === 2
+        ? `Montant : 25${NBSP}000${NBSP}FCFA (tranche 2 sur 03 — 50 000 FCFA soldés au total, reste la tranche 3)`
+        : numeroTranche === 3
+          ? `Montant : 20${NBSP}000${NBSP}FCFA (tranche 3 sur 03 — dernière tranche, coût total 70 000 FCFA)`
+          : estPrelaunch
+            ? `Montant : 15${NBSP}000${NBSP}FCFA (paiement unique — offre Pre-launch)`
+            : `Montant : 70${NBSP}000${NBSP}FCFA (paiement unique)`;
+  const etapeSuivante = numeroTranche
+    ? "Le client a téléchargé son reçu depuis la page de remerciement dédiée aux paiements en tranches du programme."
+    : estPrelaunch
+      ? "Le client a été invité à rejoindre la communauté WhatsApp dédiée à la première cohorte."
+      : "Le client a été invité à vous contacter sur WhatsApp pour planifier le démarrage de son accompagnement.";
 
   /* Message professionnel « système → Coach » : salutation,
      annonce du nouveau client, coordonnées, détails du paiement,
@@ -854,10 +1021,14 @@ export function sendReceiptPdfCopy(
     "",
     `Nom : ${nomFamille}`,
     ...(data.prenom?.trim() ? [`Prénom : ${data.prenom.trim()}`] : []),
-    `Profession : ${renseigne(data.profession)}`,
-    `Âge : ${renseigne(data.age, " ans")}`,
-    `Pays : ${renseigne(data.pays)}`,
-    `Ville : ${renseigne(data.ville)}`,
+    ...(numeroTranche
+      ? [`Pays : ${renseigne(data.pays)}`]
+      : [
+          `Profession : ${renseigne(data.profession)}`,
+          `Âge : ${renseigne(data.age, " ans")}`,
+          `Pays : ${renseigne(data.pays)}`,
+          `Ville : ${renseigne(data.ville)}`,
+        ]),
     `Adresse e-mail : ${renseigne(data.email)}`,
     ...(tel ? [`Numéro de téléphone : ${tel}`] : []),
     "",
@@ -865,7 +1036,22 @@ export function sendReceiptPdfCopy(
     "",
     ligneMontant,
     "Mode de paiement : Paiement en ligne sécurisé",
-    `Date d'inscription : ${dateLong(data.dateInscription)}`,
+    numeroTranche
+      ? `Date de paiement (tranche ${numeroTranche}) : ${dateLong(data.dateInscription)}`
+      : `Date d'inscription : ${dateLong(data.dateInscription)}`,
+    ...(numeroTranche === 1
+      ? [
+          `Échéancier : reste la deuxième tranche (25 000 FCFA) le ${echeance(1)}, puis la troisième tranche (20 000 FCFA) le ${echeance(2)}.`,
+        ]
+      : numeroTranche === 2
+        ? [
+            `Échéancier : reste la troisième tranche (20 000 FCFA) le ${echeance(1)} — le coût total de 70 000 FCFA sera alors soldé.`,
+          ]
+        : numeroTranche === 3
+          ? [
+              "Échéancier : aucune tranche restante — le coût total de 70 000 FCFA est entièrement soldé.",
+            ]
+          : []),
     `Reçu N° ${receiptNo} — émis le ${emisLe}`,
     "",
     `Vous trouverez le reçu de paiement du client en pièce jointe de cet e-mail (fichier « ${filename} »).`,
@@ -879,9 +1065,11 @@ export function sendReceiptPdfCopy(
   const fd = new FormData();
   fd.set(
     "_subject",
-    estPrelaunch
-      ? `Nouveau participant PRE-LAUNCH — ${complet} — Reçu ${receiptNo} en pièce jointe`
-      : `Nouveau client — ${complet} — Reçu ${receiptNo} en pièce jointe`,
+    numeroTranche
+      ? `Paiement en tranches (tranche ${numeroTranche}/03) — ${complet} — Reçu ${receiptNo} en pièce jointe`
+      : estPrelaunch
+        ? `Nouveau participant PRE-LAUNCH — ${complet} — Reçu ${receiptNo} en pièce jointe`
+        : `Nouveau client — ${complet} — Reçu ${receiptNo} en pièce jointe`,
   );
   fd.set("_template", "basic");
   fd.set("_captcha", "false");

@@ -16,4 +16,8 @@ Allow: /
 # Page post-paiement : privée, ne doit pas apparaître sur Google
 Disallow: /bienvenue
 
+# Page remerciement des paiements en tranches (Task 133) : privée,
+# accessible uniquement via son URL, ne doit pas apparaître sur Google
+Disallow: /thanks
+
 Sitemap: https://mrsteveenglish.vercel.app/sitemap.xml
