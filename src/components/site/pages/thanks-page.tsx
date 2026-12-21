@@ -68,6 +68,15 @@ import { AnneeCourante } from "../annee-courante";
  *   ni leurs dates) — seulement le RESTE À PAYER (45 000 / 20 000)
  *   et la PROCHAINE ÉCHÉANCE, exactement un mois après la date du
  *   reçu ; T3 : c'est la dernière tranche, tout est soldé.
+ * — TASK 136 (instruction propriétaire) : UNE FOIS le reçu
+ *   téléchargé avec succès sur l'appareil, le formulaire ENTIER
+ *   (avec sa phrase d'introduction « Renseigne tes vraies
+ *   informations… ») est REMPLACÉ par un simple message de
+ *   téléchargement réussi ; et 05 secondes après l'affichage de ce
+ *   message, l'onglet de cette page de remerciement se FERME et se
+ *   SUPPRIME automatiquement dans le navigateur du client (au
+ *   rechargement, le formulaire revient — un nouveau reçu reste
+ *   possible).
  */
 
 /* — L'échéancier des tranches, source unique des affichages de la
@@ -104,6 +113,13 @@ type TranchesClient = {
 };
 
 const TEL_PAYS_DEFAUT = "";
+
+/* — TASK 136 (instruction propriétaire) : « [03 ou] 05 secondes
+ *  après l'affichage du [message de succès], l'onglet de cette
+ *  page de remerciement se ferme automatiquement » — 05 secondes
+ *  retenues (valeur donnée en premier, laisse le temps de lire le
+ *  message) ; constante unique, triviale à ajuster. — */
+const FERMETURE_ONGLET_MS = 5000;
 
 /* — Validation email : le MÊME moteur que le tunnel programme de
  *  la page de bienvenue (Task 117). — */
@@ -165,6 +181,10 @@ export function ThanksPage() {
   >("idle");
   /** Garde-fou anti double-clic : un seul envoi email par 4 s. */
   const lastClickRef = useRef(0);
+  /** TASK 136 : vrai si le navigateur REFUSE la fermeture de
+   *  l'onglet (règle anti-spoofing des onglets non ouverts par
+   *  script) — le libellé sous le message s'adapte honnêtement. */
+  const [fermetureRefusee, setFermetureRefusee] = useState(false);
 
   /* Champs obligatoires du formulaire du reçu (le même que le
    *  tunnel programme de la page de bienvenue) + la TRANCHE. */
@@ -332,6 +352,36 @@ export function ThanksPage() {
   const ancreAffichee =
     (tranche ? ancres[tranche] : undefined) ?? new Date().toISOString();
 
+  /* TASK 136 (instruction propriétaire) : 05 secondes après
+   *  l'affichage du message de succès, l'onglet se ferme et se
+   *  supprime tout seul. NB de sécurité navigateur : window.close()
+   *  ne ferme QUE les onglets ouverts par script dans la plupart des
+   *  navigateurs (règle anti-spoofing) — l'onglet remonté par le
+   *  système de paiement ne sera donc fermé que si le navigateur
+   *  l'autorise (mobile WebView : souvent oui ; Chrome/Firefox
+   *  bureau : non) ; si la fermeture est refusée, la page reste
+   *  posée sur le message de succès et le libellé s'adapte — aucune
+   * erreur visible. Le marqueur data-fermeture-recu atteste que la
+   *  fermeture a bien été DÉCLENCHÉE (audit QA). */
+  useEffect(() => {
+    if (receiptState !== "done") return;
+    const t = window.setTimeout(() => {
+      document.documentElement.setAttribute("data-fermeture-recu", "1");
+      try {
+        window.close();
+        if (!window.closed) {
+          /* parade classique pour les onglets récalcitrants */
+          window.open("", "_self");
+          window.close();
+        }
+      } catch {
+        /* ignoré — jamais d'erreur visible pour le client */
+      }
+      if (!window.closed) setFermetureRefusee(true);
+    }, FERMETURE_ONGLET_MS);
+    return () => window.clearTimeout(t);
+  }, [receiptState]);
+
   return (
     <div className="on-dark flex min-h-screen flex-col bg-black text-white">
       {/* Task 34 (retour propriétaire) : particules de feu d'artifice
@@ -373,7 +423,29 @@ export function ThanksPage() {
               nom, prénom, email et numéro WhatsApp — mêmes classes,
               même conteneur 42 rem que la page de bienvenue
               (Task 123 : le bouton s'aligne exactement sur les
-              champs). */}
+              champs).
+              TASK 136 (instruction propriétaire) : une fois le reçu
+              téléchargé avec succès, ce formulaire ENTIER (avec sa
+              phrase d'introduction) est REMPLACÉ par un simple
+              message de téléchargement réussi — plus aucun
+              formulaire à l'écran, l'onglet se ferme tout seul
+              05 secondes plus tard. */}
+          {receiptState === "done" ? (
+            <div
+              data-recu-succes
+              className="hero-line mx-auto mt-8 max-w-[42rem] rounded-2xl border border-[#008000]/40 bg-[#008000]/10 px-6 py-8 text-center"
+            >
+              <p className="t-body text-white/90">
+                Ton reçu de paiement a bien été téléchargé sur ton appareil.
+              </p>
+              <p className="t-caption mt-3 text-white/55">
+                {fermetureRefusee
+                  ? "Ton reçu est téléchargé — tu peux fermer cette page."
+                  : "Cette page se ferme automatiquement dans quelques secondes."}
+              </p>
+            </div>
+          ) : (
+            <>
           <div className="mx-auto mt-8 max-w-[42rem] text-left">
             <p className="t-caption text-white/70">
               Renseigne tes vraies informations et sélectionne la tranche payée
@@ -641,6 +713,8 @@ export function ThanksPage() {
               </p>
             ) : null}
           </div>
+            </>
+          )}
         </Container>
       </section>
 

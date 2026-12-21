@@ -53,8 +53,15 @@ import { formaterLocal, indicatifDuPays } from "./indicateurs-tel";
  *     libellé conservé « DATE D'INSCRIPTION » (à la place de la date
  *     du formulaire) ;
  * (5) bandeau gris : plus de colonne « MONTANT » — le bloc est
- *     réservé à la seule DÉSIGNATION, et plus aucun montant ne
- *     s'affiche sous le titre de la désignation ;
+ *     réservé à la seule DÉSIGNATION ;
+ * TASK 136 (instruction propriétaire) : (a) bandeau « PAIEMENT » au-
+ *     dessus du bloc des montants (sous-total / TVA / TOTAL PAYÉ),
+ *     comme le bandeau « DÉSIGNATION » au-dessus de la désignation ;
+ *     (b) la ligne de date du bloc de droite (DATE D'INSCRIPTION /
+ *     DATE DE PAIEMENT) est SUPPRIMÉE — la date s'affiche désormais
+ *     dans l'EN-TÊTE, sous le n° de reçu, simplement la date, sans
+ *     libellé ; le bloc de droite ne porte plus que MODE DE PAIEMENT
+ *     et la durée du programme.
  * (6) ligne « Aucun autre frais… » + badge « Paiement unique » + ses
  *     deux filets : SUPPRIMÉS ; le bloc de gauche des totaux porte
  *     le libellé vert « PAIEMENT UNIQUE » et la mention italique
@@ -251,13 +258,9 @@ type ConfigOffre = {
   /** Coches « CE QUE CE REÇU CONFIRME » — optionnelles pour les
    *  tranches (confirmations DÉRIVÉES de l'échéancier, Task 133). */
   confirmations?: string[];
-  /** Libellé de la colonne de droite du haut : « DATE
-   *  D'INSCRIPTION » (programme/pre-launch — valeur = date
-   *  d'émission, TASK 125) ; « DATE DE PAIEMENT » (tranches —
-   *  valeur = date de paiement ancrée, Task 133). */
-  dateLabel: string;
   /** TASK 133 — 1/2/3 pour un reçu de tranche : confirmations
-   *  dérivées de l'échéancier et date colonne = date de paiement. */
+   *  dérivées de l'échéancier ; TASK 136 : la date d'en-tête d'un
+   *  reçu de tranche est sa date de paiement ancrée. */
   tranche?: 1 | 2 | 3;
 };
 
@@ -280,7 +283,6 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE",
-    dateLabel: "DATE D'INSCRIPTION",
     confirmations: [
       "Vous êtes maintenant apprenant du programme « De COMPRENDRE à PARLER™ » 03 mois de Coaching d'anglais 100% en ligne.",
       "Le règlement intégral de 70 000 FCFA a bien été reçu — aucun autre montant ne vous est demandé.",
@@ -323,7 +325,6 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
       "Formation 100 % en ligne",
     ],
     recuPrefix: "MSE-PL",
-    dateLabel: "DATE D'INSCRIPTION",
     confirmations: [
       "Votre inscription à l'offre Pre-launch est terminée et votre place réservée pour 02 mois.",
       "Le règlement intégral de 15 000 FCFA a bien été reçu — aucun autre montant ne vous est demandé pour cette offre.",
@@ -355,7 +356,6 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE-TR1",
-    dateLabel: "DATE DE PAIEMENT",
     tranche: 1,
   },
   tranche2: {
@@ -372,7 +372,6 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE-TR2",
-    dateLabel: "DATE DE PAIEMENT",
     tranche: 2,
   },
   tranche3: {
@@ -389,7 +388,6 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
     inclusTitre: "CE QUE COMPREND LE PROGRAMME",
     inclus: INCLUS.map((item) => item.titre),
     recuPrefix: "MSE-TR3",
-    dateLabel: "DATE DE PAIEMENT",
     tranche: 3,
   },
 };
@@ -473,9 +471,11 @@ export async function buildReceiptPdf(
   const cfg = OFFRES[offre];
 
   const noRecu = receiptNumberFor(data, offre);
-  /* TASK 125 : la DATE D'ÉMISSION du reçu (maintenant) s'affiche dans la
-     colonne de droite sous « DATE D'INSCRIPTION » et sur le cachet —
-     la mention « Émis le … » de l'en-tête est supprimée. */
+  /* TASK 125 : la DATE D'ÉMISSION du reçu (maintenant) s'affiche sur le
+     cachet — la mention « Émis le … » de l'en-tête est supprimée.
+     TASK 136 : plus AUCUNE colonne de date à droite — la date (d'émission
+     pour programme/pre-launch, de paiement ancrée pour les tranches)
+     remonte dans l'EN-TÊTE, sous le n° de reçu, simplement. */
   const emisLeCourt = dateShort("");
 
   /* — Bande noire haute (Task 37 : rouge → noir #000000) — */
@@ -505,9 +505,19 @@ export async function buildReceiptPdf(
   doc.setFontSize(10);
   doc.setTextColor(...INK);
   doc.text(`Reçu N° ${noRecu}`, X_END, 74, { align: "right" });
-  /* TASK 125 (instruction propriétaire) : la ligne « Émis le … » de
-     l'en-tête est SUPPRIMÉE — la date d'émission est affichée une
-     seule fois, dans la colonne de droite (voir plus bas). */
+  /* TASK 136 (instruction propriétaire) : « la date sera désormais
+     affichée dans l'en-tête en dessous du numéro de reçu… on affiche
+     simplement la date » — tranches : DATE DE PAIEMENT ancrée ;
+     programme/pre-launch : date d'émission. Aucun libellé. */
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(...GRAY);
+  doc.text(
+    cfg.tranche ? dateShort(data.dateInscription) : emisLeCourt,
+    X_END,
+    90,
+    { align: "right" },
+  );
 
   /* — Filet séparateur — */
   doc.setDrawColor(...INK);
@@ -535,10 +545,10 @@ export async function buildReceiptPdf(
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
   doc.text("REÇU DE", M, 160, { charSpace: 1.2 });
-  /* TASK 133 : libellé paramétré par offre — « DATE D'INSCRIPTION »
-     (programme/pre-launch, valeur = date d'émission TASK 125) ou
-     « DATE DE PAIEMENT » (tranches, valeur = date de paiement ancrée). */
-  labelRight(cfg.dateLabel, 160);
+  /* TASK 136 : PAS de ligne de date dans le bloc de droite (elle vit
+     désormais dans l'en-tête, sous le n° de reçu) — le bloc ne porte
+     plus que MODE DE PAIEMENT et la durée, re-répartis sur les
+     emplacements réguliers de la colonne. */
 
   doc.setFont("times", "bold");
   doc.setFontSize(13);
@@ -566,31 +576,17 @@ export async function buildReceiptPdf(
     doc.text(data.email.trim(), M, 227);
   }
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.setTextColor(...INK);
-  /* TASK 125 : sous le libellé « DATE D'INSCRIPTION » (conservé), la
-     valeur affichée est la DATE D'ÉMISSION du reçu.
-     TASK 133 : sur un reçu de TRANCHE, la colonne porte la DATE DE
-     PAIEMENT ancrée de la tranche (premier téléchargement — stable
-     au re-téléchargement) ; la date d'émission reste sur le cachet. */
-  doc.text(
-    cfg.tranche ? dateShort(data.dateInscription) : emisLeCourt,
-    X_END,
-    175,
-    { align: "right" },
-  );
-
+  /* — Bloc de droite (TASK 136 : la date en est retirée) — */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GRAY);
-  labelRight("MODE DE PAIEMENT", 193);
-  labelRight(cfg.dureeLabel, 226);
+  labelRight("MODE DE PAIEMENT", 160);
+  labelRight(cfg.dureeLabel, 193);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  doc.text("Paiement en ligne sécurisé", X_END, 208, { align: "right" });
-  doc.text(cfg.duree, X_END, 241, { align: "right" });
+  doc.text("Paiement en ligne sécurisé", X_END, 175, { align: "right" });
+  doc.text(cfg.duree, X_END, 208, { align: "right" });
 
   /* — Tableau : bandeau d'en-têtes — */
   doc.setFillColor(...BAND);
@@ -662,15 +658,32 @@ export async function buildReceiptPdf(
     doc.text(`—  ${item}`, x, y);
   });
 
+  /* — TASK 136 (instruction propriétaire) : bandeau « PAIEMENT » au-
+     dessus du bloc des montants (sous-total / TVA / TOTAL PAYÉ),
+     comme le bandeau « DÉSIGNATION » au-dessus de la partie
+     désignation — même bande grise, mêmes coins arrondis, même
+     typographie (libellé seul, à gauche). Il se place 15 pt sous
+     la dernière inclusion ; le bloc des totaux descend de 16 pt
+     pour garder le même rythme vertical que la désignation
+     (bande → 20 pt → contenu). — */
+  const yBandePaiement = yInclusTitre + 78;
+  doc.setFillColor(...BAND);
+  doc.roundedRect(M, yBandePaiement, X_END - M, 22, 4, 4, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.setTextColor(...GRAY);
+  doc.text("PAIEMENT", M + 10, yBandePaiement + 14, { charSpace: 1 });
+
   /* — Totaux (droite) + paiement unique (gauche) — */
   /* TASK 125 (instruction propriétaire) : la ligne « Aucun autre frais —
      pas d'abonnement… », le badge « Paiement unique » et les deux filets
      qui les encadraient sont SUPPRIMÉS. À gauche des totaux, le libellé
      « MONTANT EN LETTRES » devient « PAIEMENT UNIQUE » (en vert) et le
      montant en lettres devient la mention italique « Pas de frais
-     cachés. ». Le bloc des totaux remonte sous la dernière inclusion
-     (41 pt sous elle — il était fixé à 476/492/502/520 pt). */
-  const yTotaux = yInclusTitre + 104;
+     cachés. ». Le bloc des totaux vit désormais sous le bandeau
+     « PAIEMENT » (TASK 136) — 20 pt sous la bande, même rythme que
+     la désignation. */
+  const yTotaux = yInclusTitre + 120;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...GREEN);
