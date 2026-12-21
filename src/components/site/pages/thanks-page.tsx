@@ -63,9 +63,11 @@ import { AnneeCourante } from "../annee-courante";
  *   bienvenue, Task 43/44) ;
  * — LE REÇU PDF est construit par lib/receipt.ts (offre tranche1 /
  *   tranche2 / tranche3) : désignation portant la tranche, TOTAL
- *   PAYÉ = montant de la tranche, échéancier complet avec dates
- *   dérivées de l'échéancier exact d'un mois, coût total 70 000
- *   FCFA.
+ *   PAYÉ = montant de la tranche ; « CE QUE CE REÇU CONFIRME »
+ *   N'ÉVOQUE JAMAIS LES TRANCHES PASSÉES (Task 135 : ni leur prix,
+ *   ni leurs dates) — seulement le RESTE À PAYER (45 000 / 20 000)
+ *   et la PROCHAINE ÉCHÉANCE, exactement un mois après la date du
+ *   reçu ; T3 : c'est la dernière tranche, tout est soldé.
  */
 
 /* — L'échéancier des tranches, source unique des affichages de la
@@ -138,18 +140,22 @@ function sousTitrePour(tranche: "" | TrancheId): string {
   }
 }
 
-/* — Récapitulatif de l'échéancier sous le dropdown (temps réel) :
- *  ce qui est déjà soldé, ce qui reste, les dates exactes, le coût
- *  total — exactement l'information que le reçu imprimera. — */
+/* — Récapitulatif sous le dropdown (temps réel) : MÊME information
+ *  que le reçu imprimera — Task 135 (instruction propriétaire) :
+ *  AUCUNE mention des tranches passées (ni leur prix, ni leurs
+ *  dates, ni leur cumul soldé) ; seule compte ce qui RESTE à
+ *  payer (45 000 après la tranche 1, 20 000 après la tranche 2)
+ *  et la PROCHAINE échéance, exactement un mois après la date de
+ *  ce paiement ; T3 : dernière tranche, tout est soldé. — */
 function recapPour(tranche: TrancheId, ancreIso: string): string {
   const d = (mois: number) => dateLongueFr(datePlusMois(ancreIso, mois));
   switch (tranche) {
     case "tranche1":
-      return `Restent à payer : la tranche 2 (25 000 FCFA) le ${d(1)}, puis la tranche 3 (20 000 FCFA) le ${d(2)}. Coût total de la formation : ${COUT_TOTAL}.`;
+      return `Reste à payer : 45 000 FCFA sur le coût total de 70 000 FCFA. Prochaine échéance : la tranche 2 (25 000 FCFA), le ${d(1)} — exactement un mois après la date de ce reçu.`;
     case "tranche2":
-      return `Tranche 1 déjà payée (25 000 FCFA). Reste la tranche 3 (20 000 FCFA) le ${d(1)}. Coût total de la formation : ${COUT_TOTAL}.`;
+      return `Reste à payer : 20 000 FCFA sur le coût total de 70 000 FCFA. Prochaine échéance : la tranche 3 (20 000 FCFA), le ${d(1)} — exactement un mois après la date de ce reçu.`;
     default:
-      return `Tranches 1 et 2 déjà payées (50 000 FCFA). Le coût total de la formation (${COUT_TOTAL}) est désormais entièrement soldé.`;
+      return `C'est la dernière tranche : le coût total de la formation (${COUT_TOTAL}) est entièrement soldé — plus rien à payer.`;
   }
 }
 
@@ -430,10 +436,11 @@ export function ThanksPage() {
                     Sélectionne la tranche payée pour personnaliser ton reçu.
                   </p>
                 ) : null}
-                {/* Récapitulatif de l'échéancier — TEMPS RÉEL : suit
-                    la tranche sélectionnée, exactement l'information
-                    que le reçu imprimera (dates de l'échéancier
-                    exact d'un mois, coût total 70 000 FCFA). */}
+                {/* Récapitulatif — TEMPS RÉEL : suit la tranche
+                    sélectionnée, exactement l'information que le reçu
+                    imprimera (Task 135 : seulement le RESTE À PAYER
+                    et la PROCHAINE éCHÉANCE à +1 mois — aucune
+                    mention des tranches passées). */}
                 {tranche ? (
                   <p className="t-caption mt-3 text-white/55">
                     {recapPour(tranche, ancreAffichee)}

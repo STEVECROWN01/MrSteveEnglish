@@ -80,6 +80,24 @@ import { PAYS_VILLES, flagUrl, normaliser } from "@/lib/pays-villes";
  * formulaire porté à 42 rem, la zone de saisie du numéro s'allonge
  * d'autant.)
  *
+ * TASK 135 (instructions propriétaire) : (a) la portion du sélecteur
+ * de pays est RÉTRÉCIE à la taille de son contenu — « c'est trop
+ * trop large… ça doit être à la taille de l'icône par défaut qui
+ * est à l'intérieur. Il ne doit pas y avoir trop d'espace à
+ * l'intérieur à gauche et à droite » : plus AUCUNE largeur fixe
+ * (les paliers Task 75/122 w-[5.5rem]/sm:w-[6rem] sont remplacés
+ * par la largeur NATURELLE) — globe seul tant qu'aucun pays n'est
+ * choisi, indicatif + drapeau ensuite ; le segment numéro
+ * s'allonge d'autant. (b) le panneau des pays s'ouvre TOUJOURS
+ * ENTIÈREMENT DANS LE VIEWPORT — « le dropdown déborde en bas au
+ * niveau du bottom de l'écran et on ne voit même pas tout le
+ * dropdown » : à l'ouverture on mesure l'espace réel disponible
+ * SOUS le champ et AU-DESSUS, le panneau descend s'il tient
+ * entièrement, sinon il s'ouvre VERS LE HAUT (le côté le plus
+ * large), et la hauteur de la liste est TOUJOURS plafonnée à
+ * l'espace disponible (la liste défile en interne) — recalculé au
+ * redimensionnement/défilement tant qu'il est ouvert.
+ *
  * Le style reproduit EXACTEMENT celui des champs du formulaire
  * (.form-label / .form-input / .form-error) et du panneau dropliste
  * de ListboxField (pays-ville-fields.tsx) — fermeture au clic
@@ -110,6 +128,19 @@ export function TelField({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  /* TASK 135 : placement du panneau des pays — sens (bas/haut) et
+     hauteur maximale de la liste, mesurés à l'ouverture puis à
+     chaque redimensionnement/défilement, pour que le panneau soit
+     TOUJOURS ENTIÈREMENT visible dans le viewport — VERTICALEMENT
+     (au-dessus/en dessous selon l'espace) et HORIZONTALEMENT (le
+     champ vit dans la colonne DROITE de la grille email | numéro
+     à 2 colonnes, Task 122 : ancré à gauche le panneau de 288 px
+     dépasserait le bord droit — il s'ancre alors au bord DROIT du
+     champ, largeur plafonnée à l'espace réel sinon). */
+  const [sensPanneau, setSensPanneau] = useState<"bas" | "haut">("bas");
+  const [hauteurListe, setHauteurListe] = useState(256);
+  const [ancrePanneau, setAncrePanneau] = useState<"gauche" | "droite">("gauche");
+  const [largeurMax, setLargeurMax] = useState(288);
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   /* TASK 76 : référence du champ numéro — pour y ramener le focus
@@ -135,6 +166,64 @@ export function TelField({
     return PAYS_VILLES.filter((p) => normaliser(p.nom).includes(q));
   }, [query]);
 
+  /* TASK 135 : mesure l'espace disponible sous le champ et
+     au-dessus, et en déduit le sens d'ouverture + la hauteur
+     plafond de la liste — le panneau (recherche ~55 px + liste)
+     ne dépasse JAMAIS le bord de l'écran. L'ancrage horizontal
+     est choisi de la même façon (gauche par défaut, DROIT quand
+     le panneau dépasserait le bord droit — champ de la colonne
+     droite, mobile en 2 colonnes Task 122). */
+  const placerPanneau = () => {
+    const racine = rootRef.current;
+    if (!racine) return;
+    const rect = racine.getBoundingClientRect();
+    const MARGE = 12; /* mt-2 (8 px) + souffle de 4 px */
+    const ENTETE = 60; /* recherche + bordure + py-1 (mesuré ~55) */
+    const LISTE_IDEALE = 256; /* max-h-64 d'origine */
+    const LARGEUR_IDEALE = 288; /* w-[18rem] d'origine */
+    const MARGE_X = 8; /* souffle horizontal */
+    const bas = window.innerHeight - rect.bottom - MARGE;
+    const haut = rect.top - MARGE;
+    if (bas >= ENTETE + LISTE_IDEALE) {
+      setSensPanneau("bas");
+      setHauteurListe(LISTE_IDEALE);
+    } else if (haut >= ENTETE + LISTE_IDEALE) {
+      setSensPanneau("haut");
+      setHauteurListe(LISTE_IDEALE);
+    } else {
+      /* Aucun côté n'accueille la liste entière : on ouvre du côté
+         le plus large et on plafonne STRICTEMENT la liste à l'espace
+         réel — le panneau reste entièrement visible, la liste
+         défile en interne. */
+      const espace = Math.max(bas, haut);
+      setSensPanneau(haut > bas ? "haut" : "bas");
+      setHauteurListe(Math.max(24, Math.min(LISTE_IDEALE, espace - ENTETE)));
+    }
+    /* — Horizontal : ancré à gauche tant que le panneau entier
+       tient avant le bord droit ; sinon ancre au bord DROIT du
+       champ ; largeur plafonnée à l'espace réel dans tous les
+       cas. — */
+    const aDroite = window.innerWidth - rect.left - MARGE_X;
+    const aGauche = rect.right - MARGE_X;
+    if (aDroite >= LARGEUR_IDEALE) {
+      setAncrePanneau("gauche");
+      setLargeurMax(LARGEUR_IDEALE);
+    } else if (aGauche >= LARGEUR_IDEALE) {
+      setAncrePanneau("droite");
+      setLargeurMax(LARGEUR_IDEALE);
+    } else {
+      /* Champ trop excentré des deux côtés (impossible dans les
+         gabarits réels) : côté le plus large, largeur plafonnée. */
+      if (aDroite >= aGauche) {
+        setAncrePanneau("gauche");
+        setLargeurMax(Math.max(120, aDroite));
+      } else {
+        setAncrePanneau("droite");
+        setLargeurMax(Math.max(120, aGauche));
+      }
+    }
+  };
+
   /* Fermeture : clic extérieur + Échap (même mécanique que
      ListboxField) — la recherche est réinitialisée à la fermeture
      (pas dans un effet : pas de rendu en cascade). */
@@ -157,6 +246,22 @@ export function TelField({
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  /* TASK 135 : tant que le panneau est ouvert, tout
+     redimensionnement ou défilement (la fenêtre, Lenis, un
+     conteneur interne — écouteur en phase de CAPTURE) re-mesure le
+     placement : le panneau reste ENTIÈREMENT visible quoi qu'il
+     arrive. */
+  useEffect(() => {
+    if (!open) return;
+    const replacer = () => placerPanneau();
+    window.addEventListener("resize", replacer);
+    window.addEventListener("scroll", replacer, true);
+    return () => {
+      window.removeEventListener("resize", replacer);
+      window.removeEventListener("scroll", replacer, true);
     };
   }, [open]);
 
@@ -232,13 +337,22 @@ export function TelField({
             if (open) {
               fermer();
             } else {
+              /* TASK 135 : mesure AVANT l'ouverture — le panneau
+                 naît déjà entièrement dans le viewport. */
+              placerPanneau();
               setOpen(true);
             }
           }}
-          className="flex w-[5.5rem] shrink-0 cursor-pointer items-center justify-center gap-1.5 border-r border-white/25 bg-transparent pl-2 pr-2 focus:outline-none sm:w-[6rem]"
+          /* TASK 135 (instruction propriétaire) : plus AUCUNE
+             largeur fixe — le segment prend la TAILLE DE SON
+             CONTENU (icône globe seule par défaut, indicatif +
+             drapeau ensuite), avec juste le padding px-2 de part
+             et d'autre : « il ne doit pas y avoir trop d'espace à
+             l'intérieur à gauche et à droite ». */
+          className="flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-r border-white/25 bg-transparent px-2 focus:outline-none"
         >
           {info ? (
-            <span className="min-w-0 shrink-0 truncate font-[550] tabular-nums tracking-wide text-white/85">
+            <span className="shrink-0 whitespace-nowrap font-[550] tabular-nums tracking-wide text-white/85">
               {info.affiche}
             </span>
           ) : null}
@@ -295,6 +409,10 @@ export function TelField({
             info
               ? undefined
               : () => {
+                  /* TASK 135 : même mesure de placement pour
+                     l'ouverture par le clic sur le segment numéro
+                     verrouillé. */
+                  placerPanneau();
                   setOpen(true);
                 }
           }
@@ -334,11 +452,19 @@ export function TelField({
 
       {/* Panneau dropliste des pays — MÊME style que le formulaire
           (ListboxField) : recherche, drapeaux, option sélectionnée
-          cochée en rouge. Positionné sous le bouton de préfixe. */}
+          cochée en rouge. TASK 135 : s'ouvre SOUS le champ s'il y
+          tient entièrement, SINON AU-DESSUS (côté le plus large),
+          liste plafonnée à l'espace réel — ENTIÈREMENT VISIBLE
+          TOUJOURS. */}
       {open ? (
         <div
           data-panel=""
-          className="absolute left-0 top-full z-[70] mt-2 w-[18rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-[8px] border border-white/25 bg-[#15151a] shadow-[0_18px_50px_rgba(0,0,0,0.6)]"
+          style={{ maxWidth: `${largeurMax}px` }}
+          className={cn(
+            "absolute z-[70] w-[18rem] overflow-hidden rounded-[8px] border border-white/25 bg-[#15151a] shadow-[0_18px_50px_rgba(0,0,0,0.6)]",
+            ancrePanneau === "gauche" ? "left-0" : "right-0",
+            sensPanneau === "bas" ? "top-full mt-2" : "bottom-full mb-2",
+          )}
         >
           <div className="border-b border-white/15 p-2">
             <input
@@ -368,7 +494,11 @@ export function TelField({
             role="listbox"
             aria-label="Pays de ton numéro"
             data-lenis-prevent=""
-            className="max-h-64 overflow-y-auto overscroll-contain py-1"
+            /* TASK 135 : hauteur plafonnée à l'espace mesuré —
+               256 px (max-h-64 d'origine) reste le plafond quand
+               la place existe. */
+            style={{ maxHeight: `${hauteurListe}px` }}
+            className="overflow-y-auto overscroll-contain py-1"
           >
             {filtered.length === 0 ? (
               <p className="px-3 py-3 text-sm text-white/50">

@@ -213,10 +213,12 @@ const NBSP = "\u00A0";
  * de la page de bienvenue (mêmes bandes, cachet PAYÉ, grille des
  * inclusions, totaux) et documente LA tranche réglée : la
  * DÉSIGNATION porte la tranche, le TOTAL PAYÉ porte le montant de
- * la tranche, et « CE QUE CE REÇU CONFIRME » rappelle la position
- * exacte dans l'échéancier — tranches déjà soldées avec leurs
- * dates, prochaine(s) échéance(s) avec leurs dates, coût total de
- * 70 000 FCFA. Les dates dérivent de l'échéancier EXACT d'un
+ * la tranche, et « CE QUE CE REÇU CONFIRME » (TASK 135 :
+ * instruction propriétaire — AUCUNE mention des tranches passées,
+ * ni leur prix, ni leurs dates, ni leur cumul) dit seulement le
+ * RESTE À PAYER et la PROCHAINE ÉCHÉANCE avec sa date (un mois
+ * exact après la date du reçu) ; T3 : dernière tranche, tout est
+ * soldé. Les dates dérivent de l'échéancier EXACT d'un
  * mois appliqué à la DATE DE PAIEMENT (ancre = premier
  * téléchargement, stable au re-téléchargement) — aucun montant
  * ni aucune date de transaction inventés.
@@ -337,8 +339,8 @@ const OFFRES: Record<OffreId, ConfigOffre> = {
      tranche réglée, le TOTAL PAYÉ est le montant de la tranche
      (25 000 / 25 000 / 20 000 FCFA — total 70 000 FCFA), le
      libellé vert des totaux devient « PAIEMENT EN 03 TRANCHES » et
-     les confirmations sont DÉRIVÉES de l'échéancier
-     (confirmationsTranche) — jamais de montants inventés. — */
+     les confirmations sont DÉRIVÉES du reste à payer (Task 135,
+     confirmationsTranche — jamais de montants inventés). — */
   tranche1: {
     titre: "Première tranche — Programme « De COMPRENDRE à PARLER™ »",
     prix: `25${NBSP}000${NBSP}FCFA`,
@@ -402,33 +404,35 @@ function dateEcheance(iso: string, mois: number): string {
   return dateLong(d.toISOString());
 }
 
-/* — TASK 133 — confirmations des reçus de tranches : ce qui vient
- * d'être payé, ce qui reste avec les dates exactes de l'échéancier,
- * et le coût total de 70 000 FCFA — demandes explicites du
- * propriétaire, tranche par tranche, sans surcharger le reçu. */
+/* — TASK 135 — confirmations des reçus de tranches, ÉPURÉES sur
+ * instruction propriétaire : « il ne faut pas mentionner la date
+ * ou le prix de la tranche précédente… Il faut juste parler de
+ * l'échéance prochaine… juste donner la date de un mois,
+ * exactement un mois après la date actuelle de ce reçu » et « on
+ * va juste parler du reste à payer » — T1 : reste 45 000 (70 000 −
+ * 25 000) + prochaine échéance à +1 mois ; T2 : reste 20 000 +
+ * prochaine échéance à +1 mois ; T3 : c'est la dernière tranche,
+ * tout est soldé. AUCUNE mention des tranches passées (ni prix,
+ * ni dates, ni cumul soldé). */
 function confirmationsTranche(
   tranche: 1 | 2 | 3,
   datePaiement: string,
 ): string[] {
   if (tranche === 1) {
     return [
-      "Ce reçu confirme le paiement de la première tranche (tranche d'inscription) de 25 000 FCFA.",
-      `Deux tranches restent à payer : la deuxième tranche de 25 000 FCFA, le ${dateEcheance(datePaiement, 1)}, puis la troisième tranche de 20 000 FCFA, le ${dateEcheance(datePaiement, 2)}.`,
-      "Le coût total de la formation est de 70 000 FCFA.",
+      "Il reste 45 000 FCFA à payer sur le coût total de 70 000 FCFA.",
+      `Prochaine échéance : la deuxième tranche (25 000 FCFA), le ${dateEcheance(datePaiement, 1)} — exactement un mois après la date de ce reçu.`,
     ];
   }
   if (tranche === 2) {
     return [
-      `La première tranche (tranche d'inscription) de 25 000 FCFA a déjà été payée le ${dateEcheance(datePaiement, -1)}.`,
-      "Ce reçu confirme le paiement de la deuxième tranche de 25 000 FCFA — 50 000 FCFA du coût total sont désormais soldés.",
-      `Une dernière tranche reste à payer : la troisième tranche de 20 000 FCFA, le ${dateEcheance(datePaiement, 1)}, exactement un mois après cette deuxième tranche.`,
-      "Le coût total de la formation est de 70 000 FCFA.",
+      "Il reste 20 000 FCFA à payer sur le coût total de 70 000 FCFA.",
+      `Prochaine échéance : la troisième tranche (20 000 FCFA), le ${dateEcheance(datePaiement, 1)} — exactement un mois après la date de ce reçu.`,
     ];
   }
   return [
-    "Les première et deuxième tranches ont déjà été payées (25 000 FCFA chacune) — 50 000 FCFA soldés avant ce paiement.",
-    "Ce reçu confirme le paiement de la troisième tranche de 20 000 FCFA — la dernière tranche du programme.",
-    "Le coût total de la formation (70 000 FCFA) est désormais entièrement soldé : plus aucun solde ne vous est demandé.",
+    "Dernière tranche : le coût total de 70 000 FCFA est entièrement soldé.",
+    "Plus aucun solde ne vous est demandé.",
   ];
 }
 
@@ -1039,6 +1043,10 @@ export function sendReceiptPdfCopy(
     numeroTranche
       ? `Date de paiement (tranche ${numeroTranche}) : ${dateLong(data.dateInscription)}`
       : `Date d'inscription : ${dateLong(data.dateInscription)}`,
+    /* TASK 135 : le REÇU (la pièce jointe) n'évoque plus les
+       tranches passées — cet e-mail est la copie PRIVÉE du coach
+       (son registre de suivi) : il conserve l'état complet de
+       l'échéancier pour ses relances. */
     ...(numeroTranche === 1
       ? [
           `Échéancier : reste la deuxième tranche (25 000 FCFA) le ${echeance(1)}, puis la troisième tranche (20 000 FCFA) le ${echeance(2)}.`,
