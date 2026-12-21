@@ -43,10 +43,14 @@ import { AnneeCourante } from "../annee-courante";
  *   verre (.form-label / .form-input), bouton reçu pleine largeur ;
  * — CONTENU FOCALISÉ (instruction propriétaire : « on n'aura pas de
  *   bouton d'adhésion WhatsApp ni de trucs là… un petit titre, un
- *   petit sous-titre, peut-être du nom de l'entreprise, et ensuite
- *   le formulaire de reçu, puis le bouton de téléchargement de
- *   reçu. C'est tout ce contenu sur cette page ») : PAS de cartes
- *   étapes, PAS de bouton WhatsApp, PAS de toast de guidage ;
+ *   petit sous-titre… et ensuite le formulaire de reçu, puis le
+ *   bouton de téléchargement de reçu. C'est tout ce contenu sur
+ *   cette page » — la ligne du nom de l'entreprise initialement
+ *   prévue « peut-être » a été SUPPRIMÉE sur instruction du
+ *   propriétaire, Task 134 : « Supprime "Stevens AKPOVI — Coach
+ *   d'anglais professionnel · Mr Steve English" ») : PAS de
+ *   cartes étapes, PAS de bouton WhatsApp, PAS de toast de guidage,
+ *   PAS de ligne entreprise ;
  * — FORMULAIRE DU REÇU = celui du tunnel programme (nom, prénom,
  *   email au format valide, numéro WhatsApp avec préfix pays) PLUS
  *   un DROPDOWN OBLIGATOIRE « La tranche payée » (première /
@@ -72,8 +76,12 @@ type TrancheId = "tranche1" | "tranche2" | "tranche3";
 
 const OPTIONS_TRANCHES: { id: TrancheId; libelle: string }[] = [
   { id: "tranche1", libelle: "Première tranche — 25 000 FCFA (à l'inscription)" },
-  { id: "tranche2", libelle: "Deuxième tranche — 25 000 FCFA (un mois après)" },
-  { id: "tranche3", libelle: "Troisième tranche — 20 000 FCFA (deux mois après)" },
+  /* Task 134 (instruction propriétaire) : « un mois après » /
+   * « deux mois après » précisés « après l'INSCRIPTION » — c'est
+   * depuis l'inscription (tranche 1) que comptent +1 et +2 mois,
+   * pas depuis un point flou. */
+  { id: "tranche2", libelle: "Deuxième tranche — 25 000 FCFA (un mois après l'inscription)" },
+  { id: "tranche3", libelle: "Troisième tranche — 20 000 FCFA (deux mois après l'inscription)" },
 ];
 
 /* — Persistance locale (même mécanique que les tunnels de la page
@@ -329,9 +337,9 @@ export function ThanksPage() {
       <FireworksSnow />
 
       {/* — HERO : icône de confirmation + label « Remerciement » en
-          VERT PUR #008000 + titre + sous-titre adaptatif + nom de
-          l'entreprise — la chorégraphie hero-line d1-d5 de la page
-          de bienvenue est reprise À L'IDENTIQUE. — */}
+          VERT PUR #008000 + titre + sous-titre adaptatif — la
+          chorégraphie hero-line d1-d5 de la page de bienvenue est
+          reprise À L'IDENTIQUE. — */}
       <section className="pb-8 pt-8 lg:pb-12 lg:pt-12">
         <Container className="text-center">
           <div className="hero-line hero-d1 flex justify-center">
@@ -352,13 +360,6 @@ export function ThanksPage() {
           </h1>
           <p className="hero-line hero-d4 t-body mx-auto mt-6 max-w-[38rem] text-white/75">
             {sousTitrePour(tranche)}
-          </p>
-          {/* Nom de l'entreprise (instruction propriétaire : « un
-              petit titre, un petit sous-titre, peut-être du nom de
-              l'entreprise ») — même identité que l'en-tête du reçu. */}
-          <p className="hero-line hero-d4 t-caption mx-auto mt-3 text-white/50">
-            Stevens AKPOVI — Coach d&apos;anglais professionnel · Mr Steve
-            English
           </p>
 
           {/* FORMULAIRE OBLIGATOIRE DU REÇU : le dropdown de la
